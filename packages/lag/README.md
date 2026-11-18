@@ -1,12 +1,12 @@
 # @mark1russell7/lag
 
 [![npm](https://img.shields.io/npm/v/@mark1russell7/lag)](https://www.npmjs.com/package/@mark1russell7/lag)
-[![CI](https://github.com/mark1russell7/lag/actions/workflows/ci.yml/badge.svg)](https://github.com/mark1russell7/lag/actions/workflows/ci.yml)
-[![license](https://img.shields.io/npm/l/@mark1russell7/lag)](https://github.com/mark1russell7/lag/blob/main/packages/lag/LICENSE)
+[![CI](https://github.com/metrograph-labs/lag/actions/workflows/ci.yml/badge.svg)](https://github.com/metrograph-labs/lag/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/@mark1russell7/lag)](https://github.com/metrograph-labs/lag/blob/main/packages/lag/LICENSE)
 
 `@mark1russell7/lag` measures the lag of the main thread in browser apps, on the devices of real users. It sends the results as OpenTelemetry metrics, events and spans.
 
-The website has the documentation, a live playground, the thesis and the test results: <https://mark1russell7.github.io/lag/>.
+The website has the documentation, a live playground, the thesis and the test results: <https://metrograph-labs.github.io/lag/>.
 
 ## What the monitors measure
 
@@ -17,7 +17,7 @@ The website has the documentation, a live playground, the thesis and the test re
 - **Core Web Vitals.** The monitors give INP, CLS, LCP, FCP and TTFB for each page view, also after a restore from the back/forward cache.
 - **The device and the clocks.** Other monitors measure the frames, the idle time, the memory, the compute pressure, the garbage collections, the timer throttling and the clock jumps.
 
-`setupAllMonitors()` starts each monitor that the browser can support. The [monitor overview](https://mark1russell7.github.io/lag/docs/monitors) lists each monitor with its browser support and its cost.
+`setupAllMonitors()` starts each monitor that the browser can support. The [monitor overview](https://metrograph-labs.github.io/lag/docs/monitors) lists each monitor with its browser support and its cost.
 
 ## Why this library
 
@@ -92,7 +92,7 @@ The code does these steps:
 
 To stop the monitors, use `monitors.stop()`, then `worker.terminate()`. The worker is yours: the monitors do not stop it.
 
-For the events, the spans and the hang reports of the worker, refer to the [quick start](https://mark1russell7.github.io/lag/docs/getting-started) on the website. The [OpenTelemetry setup](https://mark1russell7.github.io/lag/docs/operations/opentelemetry) gives the SDK settings for the metrics of many browsers, for example exponential histograms.
+For the events, the spans and the hang reports of the worker, refer to the [quick start](https://metrograph-labs.github.io/lag/docs/getting-started) on the website. The [OpenTelemetry setup](https://metrograph-labs.github.io/lag/docs/operations/opentelemetry) gives the SDK settings for the metrics of many browsers, for example exponential histograms.
 
 ## Exports
 
@@ -106,16 +106,16 @@ For the events, the spans and the hang reports of the worker, refer to the [quic
 
 The types of the meter, the attributes and the span context come from `@opentelemetry/api`, as types only. Thus the bundle gets no code from it. For the TypeScript types, install `@opentelemetry/api` 1.9 or later, an optional peer dependency.
 
-The [API reference](https://mark1russell7.github.io/lag/docs/api) lists each export.
+The [API reference](https://metrograph-labs.github.io/lag/docs/api) lists each export.
 
 ## Documentation
 
-- [Quick start](https://mark1russell7.github.io/lag/docs/getting-started)
-- [Monitors](https://mark1russell7.github.io/lag/docs/monitors)
-- [Measurement validity](https://mark1russell7.github.io/lag/docs/concepts/measurement-validity)
-- [OpenTelemetry setup](https://mark1russell7.github.io/lag/docs/operations/opentelemetry)
-- [API reference](https://mark1russell7.github.io/lag/docs/api)
-- [Playground](https://mark1russell7.github.io/lag/playground): the monitors in your browser, with synthetic load
+- [Quick start](https://metrograph-labs.github.io/lag/docs/getting-started)
+- [Monitors](https://metrograph-labs.github.io/lag/docs/monitors)
+- [Measurement validity](https://metrograph-labs.github.io/lag/docs/concepts/measurement-validity)
+- [OpenTelemetry setup](https://metrograph-labs.github.io/lag/docs/operations/opentelemetry)
+- [API reference](https://metrograph-labs.github.io/lag/docs/api)
+- [Playground](https://metrograph-labs.github.io/lag/playground): the monitors in your browser, with synthetic load
 
 ## License
 

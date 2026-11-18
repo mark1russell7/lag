@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolveSiteUrl, routeUrl } from "./site-url";
 import { robotsTxt, sitemapXml } from "./sitemap";
 
-const FALLBACK = "https://mark1russell7.github.io/lag/";
+const FALLBACK = "https://metrograph-labs.github.io/lag/";
 
 describe("site URL", () => {
     it("uses SITE_URL, with a slash at the end and a host in lower case", () => {
@@ -23,9 +23,9 @@ describe("site URL", () => {
 
     it("gives the absolute URL of a route, as the links of the app give it", () => {
         expect(routeUrl(FALLBACK, "")).toBe(FALLBACK);
-        expect(routeUrl(FALLBACK, "docs/monitors/drift-lag")).toBe("https://mark1russell7.github.io/lag/docs/monitors/drift-lag");
-        expect(routeUrl(FALLBACK, "/docs/")).toBe("https://mark1russell7.github.io/lag/docs");
-        expect(routeUrl(FALLBACK, "docs/a b")).toBe("https://mark1russell7.github.io/lag/docs/a%20b");
+        expect(routeUrl(FALLBACK, "docs/monitors/drift-lag")).toBe("https://metrograph-labs.github.io/lag/docs/monitors/drift-lag");
+        expect(routeUrl(FALLBACK, "/docs/")).toBe("https://metrograph-labs.github.io/lag/docs");
+        expect(routeUrl(FALLBACK, "docs/a b")).toBe("https://metrograph-labs.github.io/lag/docs/a%20b");
     });
 });
 

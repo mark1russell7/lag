@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   schedule:
     # Every Monday at 06:23 UTC
-    - cron: "44 6 * * 1"
+    - cron: "24 6 * * 1"
 
 permissions:
   actions: read

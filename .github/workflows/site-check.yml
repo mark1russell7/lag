@@ -31,7 +31,7 @@ jobs:
       playwright-browsers: chromium
       playwright-command: pnpm --filter @lag/site exec playwright
       out: packages/site/dist
-      env: '{"SITE_BASE": "lag", "SITE_URL": "https://mark1russell7.github.io/lag/"}'
+      env: '{"SITE_BASE": "lag", "SITE_URL": "https://metrograph-labs.github.io/lag/"}'
       node-version: "24"
       packages: "@mark1russell7/lag"
       site-name: lag

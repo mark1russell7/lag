@@ -26,14 +26,14 @@
   ],
   "license": "MIT",
   "author": "Mark Russell",
-  "homepage": "https://mark1russell7.github.io/lag/",
+  "homepage": "https://metrograph-labs.github.io/lag/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mark1russell7/lag.git",
+    "url": "git+https://github.com/metrograph-labs/lag.git",
     "directory": "packages/lag"
   },
   "bugs": {
-    "url": "https://github.com/mark1russell7/lag/issues"
+    "url": "https://github.com/metrograph-labs/lag/issues"
   },
   "type": "module",
   "sideEffects": [

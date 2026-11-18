@@ -128,7 +128,7 @@ A real report shows a common error: the [Daintree issue](https://github.com/dain
 
 Each product learns about a block after it ends. PerformanceObserver callbacks, timers and rAF all operate on the blocked thread. Thus no client SDK reports a permanent freeze, or a tab that closes while it is hung. The only signal is the `unresponsive` crash report of Chrome on the server.
 
-The library measures the main thread from a worker ([`WorkerLagMonitor.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag/src/WorkerLagMonitor.ts), [`lag-worker.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag/src/lag-worker.ts)). These are its properties:
+The library measures the main thread from a worker ([`WorkerLagMonitor.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag/src/WorkerLagMonitor.ts), [`lag-worker.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag/src/lag-worker.ts)). These are its properties:
 
 - The worker sends a heartbeat from its own timer, by default each second. The delay until the main thread handles the heartbeat is the time that the main thread was blocked.
 - When a heartbeat waits 5 s for its acknowledgement from the main thread, the worker detects a hang. With a report target, the worker reports the start of the hang itself, through `fetch` with `keepalive`, while the hang continues. WebKit and Safari are an exception: they complete the request only after the hang ([experiment E4](/research/local-experiments)).
@@ -141,7 +141,7 @@ The pages [worker lag](/docs/monitors/worker-lag) and [shared liveness](/docs/mo
 
 A page that closes or crashes during a hang cannot report the end of the hang. Thus the longest hangs are the hangs that a monitor loses.
 
-When a hang starts, the worker of the library writes a record to IndexedDB ([`hang-journal.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag/src/hang-journal.ts)). It writes the record again each second while the hang continues. At the end of the hang, it removes the record. The next page of the same origin finds each record that nobody updated for 30 s. It reports the record as a hang with the outcome `abandoned`, with the attributes of the earlier page. An atomic take gives each record to one page only, also when two pages start at the same time.
+When a hang starts, the worker of the library writes a record to IndexedDB ([`hang-journal.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag/src/hang-journal.ts)). It writes the record again each second while the hang continues. At the end of the hang, it removes the record. The next page of the same origin finds each record that nobody updated for 30 s. It reports the record as a hang with the outcome `abandoned`, with the attributes of the earlier page. An atomic take gives each record to one page only, also when two pages start at the same time.
 
 In WebKit and Safari, the write of the worker completes only when the main thread operates again, also in a service worker. Thus there, the journal cannot keep a hang that the page does not survive ([experiment E4](/research/local-experiments)). The other output APIs of a worker also wait (E6).
 
@@ -153,11 +153,11 @@ The research found no other tool that uses the Web Locks API for this. The metho
 
 ### Page-view identity for main-thread data
 
-The web-vitals library splits the Core Web Vitals at soft navigations, but no vendor splits LoAF, long-task or blocking aggregates by page view. In the library, each event of each monitor carries `lag.page_view.id`. The page view is the same page view as the vitals. It starts at a load, at a restore from the back/forward cache, or at a soft navigation when the option `softNavigations` is true. The worker gets the ID for its hang reports, and `window.crashReport` gets it for the crash reports of Chrome ([`instrumented/page-view-context.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag/src/instrumented/page-view-context.ts)). The metrics do not carry the ID, because an ID is not a metric attribute.
+The web-vitals library splits the Core Web Vitals at soft navigations, but no vendor splits LoAF, long-task or blocking aggregates by page view. In the library, each event of each monitor carries `lag.page_view.id`. The page view is the same page view as the vitals. It starts at a load, at a restore from the back/forward cache, or at a soft navigation when the option `softNavigations` is true. The worker gets the ID for its hang reports, and `window.crashReport` gets it for the crash reports of Chrome ([`instrumented/page-view-context.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag/src/instrumented/page-view-context.ts)). The metrics do not carry the ID, because an ID is not a metric attribute.
 
 ### Measurement validity
 
-The existing tools gate only the Core Web Vitals on the lifecycle. The confounders are many. Hidden pages throttle timers, and rAF stops. The back/forward cache freezes JavaScript, prerendered documents are hidden, and sleep stops `performance.now()` on most systems. The library has an explicit gate for each sample ([`measurement-conditions.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag/src/measurement-conditions.ts)):
+The existing tools gate only the Core Web Vitals on the lifecycle. The confounders are many. Hidden pages throttle timers, and rAF stops. The back/forward cache freezes JavaScript, prerendered documents are hidden, and sleep stops `performance.now()` on most systems. The library has an explicit gate for each sample ([`measurement-conditions.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag/src/measurement-conditions.ts)):
 
 - The lifecycle states `hidden` and `frozen` open intervals that are not valid. The timer, rAF, idle, message and worker probes pause during them.
 - A worker timer that is late by 5 s or more is evidence of a suspend. A forward jump of the wall clock of 1 s or more is evidence too.

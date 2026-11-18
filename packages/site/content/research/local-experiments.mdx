@@ -37,7 +37,7 @@ E4 and E6 found a limit of the hang reports and of the hang journal in WebKit an
 
 Later, the state machine became the package `page-lifecycle-tracker`, with a tracker that the page shares. The otel-ts library flushes in its `export` phase, after the monitors recorded the transition.
 
-Refer to [`setup-all-monitors.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag/src/setup-all-monitors.ts), [`LifecycleStateMachine.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag/src/LifecycleStateMachine.ts) and the [quick start](/docs/getting-started). The browser test [`lifecycle.test.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag-integration-tests/src/lifecycle.test.ts) keeps a check of the `document` case.
+Refer to [`setup-all-monitors.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag/src/setup-all-monitors.ts), [`LifecycleStateMachine.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag/src/LifecycleStateMachine.ts) and the [quick start](/docs/getting-started). The browser test [`lifecycle.test.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag-integration-tests/src/lifecycle.test.ts) keeps a check of the `document` case.
 
 ## E2: the timers of an idle page
 
@@ -62,11 +62,11 @@ Refer to [`setup-all-monitors.ts`](https://github.com/mark1russell7/lag/blob/mai
 - A `setTimeout(0)` from a nested timer gets the 4 ms clamp in Chromium, and the system tick in Firefox and WebKit. From a message task, Chromium and Firefox start it at once.
 - The WebKit build for Windows is not Safari on macOS. Safari on macOS aligns nested timers to a grid of 4 ms, and of 30 ms in Low Power Mode ([WebKit `DOMTimer.cpp`](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/page/DOMTimer.cpp)).
 
-**Change in the library.** MacrotaskLag and SchedulingFairness start each measurement in a message task ([`message-task.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag/src/message-task.ts)). A message task has the timer nesting level 0, thus the `setTimeout(0)` measures the queue and not the clamp. Without `MessageChannel`, MacrotaskLag starts the measurement in its `setInterval` callback and has a floor of approximately 4 ms.
+**Change in the library.** MacrotaskLag and SchedulingFairness start each measurement in a message task ([`message-task.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag/src/message-task.ts)). A message task has the timer nesting level 0, thus the `setTimeout(0)` measures the queue and not the clamp. Without `MessageChannel`, MacrotaskLag starts the measurement in its `setInterval` callback and has a floor of approximately 4 ms.
 
 ## E3: the calibrated DriftLag
 
-**Change.** DriftLag subtracts the idle duration of one step. The baseline is the mean of the recent steps that are not longer than the median plus max(4 ms, half of the median). The lag of a window is its duration minus the number of steps multiplied by the baseline ([`DriftLag.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag/src/DriftLag.ts)).
+**Change.** DriftLag subtracts the idle duration of one step. The baseline is the mean of the recent steps that are not longer than the median plus max(4 ms, half of the median). The lag of a window is its duration minus the number of steps multiplied by the baseline ([`DriftLag.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag/src/DriftLag.ts)).
 
 **Method.** The experiment used the same machine and engines as E2. It recorded approximately 30 idle windows, then blocked the main thread for 300 ms.
 
@@ -89,7 +89,7 @@ Refer to [`setup-all-monitors.ts`](https://github.com/mark1russell7/lag/blob/mai
 
 A first version used the median as the baseline. It gave an idle median lag of 3.3 ms in Chromium, because timer jitter is skewed to the right. Thus the baseline is a mean of the steps that are not blocks.
 
-**Check in the repository.** The browser test [`drift-accuracy.test.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag-integration-tests/src/drift-accuracy.test.ts) keeps a check of the two properties. The idle median must be less than 5 ms from 0, or 10 ms in a window without focus. On macOS, the timers of an app that is not in front can be late. After a 300 ms block, the largest lag must be more than 300 ms minus the baseline minus 10 ms, and less than 340 ms. Without focus, the margin is 20 ms, because some steps of Safari are late and its baseline is longer than its usual step.
+**Check in the repository.** The browser test [`drift-accuracy.test.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag-integration-tests/src/drift-accuracy.test.ts) keeps a check of the two properties. The idle median must be less than 5 ms from 0, or 10 ms in a window without focus. On macOS, the timers of an app that is not in front can be late. After a 300 ms block, the largest lag must be more than 300 ms minus the baseline minus 10 ms, and less than 340 ms. Without focus, the margin is 20 ms, because some steps of Safari are late and its baseline is longer than its usual step.
 
 **A later finding.** The granularity can change while a page is open. The CDP tests found such a change in Chromium on Windows. After the page was hidden and shown again, the steps took 15.6 ms instead of 5.5 ms. The baseline of the last 100 steps followed the change slowly, and DriftLag reported windows of 160 ms of lag on an idle page. Thus DriftLag accepts a row of 10 steps that agree with each other as a new granularity ([DriftLag](/docs/monitors/drift-lag)).
 
@@ -97,7 +97,7 @@ A first version used the median as the baseline. It gave an idle median lag of 3
 
 **Question.** Can a worker write to IndexedDB and send a request while the main thread of its page is blocked? The hang report and the hang journal of the [worker monitor](/docs/monitors/worker-lag) depend on it.
 
-**Method.** The probes are in [`worker-io.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag-integration-tests/src/worker-io.ts). Each probe starts an operation in a worker, and then it blocks the main thread for 2 s. It records when the operation completes, as the time after the start of the block. The experiment used the Playwright builds on Windows 11, with these probes:
+**Method.** The probes are in [`worker-io.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag-integration-tests/src/worker-io.ts). Each probe starts an operation in a worker, and then it blocks the main thread for 2 s. It records when the operation completes, as the time after the start of the block. The experiment used the Playwright builds on Windows 11, with these probes:
 
 - A dedicated worker writes one record to IndexedDB.
 - A dedicated worker sends a `fetch` with `keepalive`.
@@ -121,7 +121,7 @@ In WebKit and Safari, the timer of the worker continues, thus the worker detects
 
 **Change in the library.** The code does not change. The pages [worker lag](/docs/monitors/worker-lag) and [survivorship bias](/docs/concepts/survivorship) give the limit.
 
-**Check in the repository.** The browser test [`worker-io.test.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag-integration-tests/src/worker-io.test.ts) operates the four probes in Chromium, Firefox, WebKit and Chrome, and in the CI job in Safari. In WebKit and Safari, it expects that the write and the fetch complete after the block. It also expects that the shared worker and the service worker complete no operation during the block there.
+**Check in the repository.** The browser test [`worker-io.test.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag-integration-tests/src/worker-io.test.ts) operates the four probes in Chromium, Firefox, WebKit and Chrome, and in the CI job in Safari. In WebKit and Safari, it expects that the write and the fetch complete after the block. It also expects that the shared worker and the service worker complete no operation during the block there.
 
 In the other browsers, it expects the write and the fetch before the end of the block. A completion 25 ms or less before the end of the block counts as a wait, because the worker and the page read different clocks. On a busy CI runner, a write of Firefox completed after 1141 ms of a block of 2000 ms: slow, but not a wait. It also expects more than 5 operations of the shared worker and of the service worker there. Thus the test fails if an engine changes its behavior.
 
@@ -148,7 +148,7 @@ There were two loads. In the first, each task of 20 ms starts the next task with
 - **Messages wait in WebKit for Windows.** A chain of messages posted 84 messages in 100 ms there, and more than 13,000 in Chromium and Firefox. After an idle period, the first message waited 12 ms to 17 ms: the next timer tick of the system. Thus the probe finds no idle step there, and DriftLag operates as before the change.
 - **Irregular steps in Firefox.** For some seconds after a load, the steps changed between 8 ms and 16 ms. A first version lowered the confirmed value to the recent baseline of one window. Then each window had 6 ms to 10 ms of lag. Thus the confirmed value decreases only to the highest recent baseline of 3 windows.
 
-**Result.** The browser test [`drift-load.test.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag-integration-tests/src/drift-load.test.ts) uses a load of 3 s. The table gives the lag in the second half of the load. The rows of Windows 11 come from three runs of four browsers at the same time. The rows of GitHub runners come from the logs of one CI run:
+**Result.** The browser test [`drift-load.test.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag-integration-tests/src/drift-load.test.ts) uses a load of 3 s. The table gives the lag in the second half of the load. The rows of Windows 11 come from three runs of four browsers at the same time. The rows of GitHub runners come from the logs of one CI run:
 
 | Browser | Platform | Message tasks of 20 ms | Timer tasks of 30 ms, 4 ms apart |
 |---|---|---|---|
@@ -175,7 +175,7 @@ The unit tests of `DriftLag.load.test.ts` use a simulated thread with a timer qu
 
 **Question.** E4 found that IndexedDB and `fetch` of a worker wait for the main thread in WebKit. Can a worker of a blocked page write or send through another API? Each one could keep the hang journal in WebKit and Safari.
 
-**Method.** The probes are in [`worker-io.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag-integration-tests/src/worker-io.ts). The worker first prepares the operation, for example it opens the file. Then the page posts a message that starts the operation, and it blocks its main thread for 2 s. The worker records when the operation completes.
+**Method.** The probes are in [`worker-io.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag-integration-tests/src/worker-io.ts). The worker first prepares the operation, for example it opens the file. Then the page posts a message that starts the operation, and it blocks its main thread for 2 s. The worker records when the operation completes.
 
 For a WebSocket, a server in Node (`commands/probe-socket.ts`) records when the message arrives, with the wall clock of the machine. The page uses the same wall clock, through `performance.timeOrigin`.
 
@@ -198,13 +198,13 @@ In Firefox, the storage APIs of a worker complete during the block, but an `XMLH
 
 **Change in the library.** The code of the journal does not change. The [peer hang watch](/docs/monitors/peer-hang-watch) uses another page of the origin instead of a worker (E7).
 
-**Check in the repository.** [`worker-io.test.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag-integration-tests/src/worker-io.test.ts) operates each probe in Chromium, Firefox, WebKit and Chrome, and in the CI job in Safari. It expects each operation after the block in WebKit and Safari. In Firefox, it expects an `XMLHttpRequest` and a WebSocket message after the block. It expects all others during the block. A test skips itself where the worker does not have the API.
+**Check in the repository.** [`worker-io.test.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag-integration-tests/src/worker-io.test.ts) operates each probe in Chromium, Firefox, WebKit and Chrome, and in the CI job in Safari. It expects each operation after the block in WebKit and Safari. In Firefox, it expects an `XMLHttpRequest` and a WebSocket message after the block. It expects all others during the block. A test skips itself where the worker does not have the API.
 
 ## E7: what another page of the origin sees of a hang
 
 **Question.** E6 found no output API that a worker can use during a hang in WebKit. Another page of the origin has its own main thread. Can it see the hang of a page, and the end of a page that closes during its hang?
 
-**Method.** The test page watches a peer page ([`peer-tab.test.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag-integration-tests/src/peer-tab.test.ts)). A command opens the peer page as a second top-level page: with Playwright, or as a new window with WebdriverIO in Safari. The peer page holds a Web Lock until it closes. Its main thread and a dedicated worker each send a heartbeat through a BroadcastChannel each 100 ms. It also sends a message in `pagehide`.
+**Method.** The test page watches a peer page ([`peer-tab.test.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag-integration-tests/src/peer-tab.test.ts)). A command opens the peer page as a second top-level page: with Playwright, or as a new window with WebdriverIO in Safari. The peer page holds a Web Lock until it closes. Its main thread and a dedicated worker each send a heartbeat through a BroadcastChannel each 100 ms. It also sends a message in `pagehide`.
 
 The peer page then blocks its main thread for 4 s, and the test page records the heartbeats and examines the lock.
 
@@ -232,7 +232,7 @@ The engines end a page that the user closes during a hang in three ways:
 
 **Change in the library.** The [peer hang watch](/docs/monitors/peer-hang-watch) uses both paths. A visible page holds a Web Lock and sends a heartbeat each second. Another page reports a page whose lock comes free after 5 s or more without a heartbeat (`lag.hang.source: "peer"`). A page that closes at the end of a hang reports its own hang (`lag.hang.source: "self"`).
 
-**Check in the repository.** `peer-tab.test.ts` keeps the measurements of each engine. It expects the silence, the held lock, the BroadcastChannel of a worker, and the way in which each engine ends a closed page. [`peer-hang-watch.test.ts`](https://github.com/mark1russell7/lag/blob/main/packages/lag-integration-tests/src/peer-hang-watch.test.ts) operates the library in two pages, and expects the report of the right page in each engine. It skips itself in Safari on iOS, because Safari there operates only the visible tab.
+**Check in the repository.** `peer-tab.test.ts` keeps the measurements of each engine. It expects the silence, the held lock, the BroadcastChannel of a worker, and the way in which each engine ends a closed page. [`peer-hang-watch.test.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/lag-integration-tests/src/peer-hang-watch.test.ts) operates the library in two pages, and expects the report of the right page in each engine. It skips itself in Safari on iOS, because Safari there operates only the visible tab.
 
 ## E8: the cost of an async context in the browser
 
@@ -242,7 +242,7 @@ How much main-thread time does each one cost? Does it change the values that the
 
 The answer is necessary for two decisions: the default context manager of otel-ts, and an add-on of lag that uses async-browser-context. In Firefox and Safari, no Long Animation Frames entry names the script of a long task. An async context could name the operation that caused the lag.
 
-**Method.** The package [`@lag/experiments`](https://github.com/mark1russell7/lag/tree/main/packages/experiments) builds one page with Vite in four setups. Only the setup module and the options of the build are different:
+**Method.** The package [`@lag/experiments`](https://github.com/metrograph-labs/lag/tree/main/packages/experiments) builds one page with Vite in four setups. Only the setup module and the options of the build are different:
 
 - **A. No async context.** The option of otel-ts is `contextManager: "stack"`. The `StackContextManager` patches nothing. The build replaces `@opentelemetry/context-zone` with a module without zone.js.
 - **B. Zone.js.** The option of otel-ts is `contextManager: "zone"`, the default of otel-ts at this time. The zone.js library patches `Promise`, the timers and the event listeners.
@@ -275,7 +275,7 @@ The workloads are fixed amounts of asynchronous work:
 
 A round does one page run of each setup. Each round has a different order: `A B C D`, `B C D A`, `C D A B`, `D A B C` and `D C B A`. The load of the machine can change during a measurement, thus a fixed order can make one setup look slower ([performance of async-browser-context](https://github.com/mark1russell7/AsyncBrowserContext/blob/main/docs/performance.md)). A table cell gives the median of 5 rounds and, in parentheses, the lowest and the highest round. A factor compares a setup with setup A of the same round.
 
-The measurement of 2026-10-12 used Chromium 145.0.7632.6, Firefox 146.0.1 and WebKit 26.0 of Playwright 1.58.2, with 5 rounds in each engine. Chromium operated in the new headless mode. Firefox and WebKit have no CDP, thus they give no main-thread time and no idle cost. They also have no Long Animation Frames entries. The packages were otel-ts 0.0.1 (commit `92cd393`), `@opentelemetry/context-zone` 2.6.1, zone.js 0.16.1, async-browser-context 0.2.0 and Vite 7.3.1. The results file has the data of all 60 page runs ([`local-experiments.e8.json`](https://github.com/mark1russell7/lag/blob/main/packages/site/content/research/local-experiments.e8.json)).
+The measurement of 2026-10-12 used Chromium 145.0.7632.6, Firefox 146.0.1 and WebKit 26.0 of Playwright 1.58.2, with 5 rounds in each engine. Chromium operated in the new headless mode. Firefox and WebKit have no CDP, thus they give no main-thread time and no idle cost. They also have no Long Animation Frames entries. The packages were otel-ts 0.0.1 (commit `92cd393`), `@opentelemetry/context-zone` 2.6.1, zone.js 0.16.1, async-browser-context 0.2.0 and Vite 7.3.1. The results file has the data of all 60 page runs ([`local-experiments.e8.json`](https://github.com/metrograph-labs/lag/blob/main/packages/site/content/research/local-experiments.e8.json)).
 
 **The load of the machine.** The machine was a computer with Windows 11, an AMD Ryzen AI 7 PRO 350 (16 logical cores) and 28 GiB of memory, on AC power. Other programs used the CPU during the measurement: WSL and Docker (approximately 12% of the CPU), a type checker, Microsoft Defender and VS Code. The runner records the load of the whole machine during each page run, also the browser of the run:
 
@@ -546,7 +546,7 @@ After a stop, `--resume=<file>` takes the results of a results file or of `packa
 
 **Question.** A document in a frame (an iframe) can be off the screen while its `visibilityState` stays `visible`. Thus the lifecycle of the page does not pause its monitors. What do the animation frames, the idle callbacks and the timers of such a frame do? Does an `IntersectionObserver` in the frame see the change, also while the browser does not render the frame?
 
-**Method.** The runner is [`e9-offscreen-frame/runner/run.ts`](https://github.com/mark1russell7/lag/blob/main/packages/experiments/src/e9-offscreen-frame/runner/run.ts) (`pnpm --filter @lag/experiments e9`).
+**Method.** The runner is [`e9-offscreen-frame/runner/run.ts`](https://github.com/metrograph-labs/lag/blob/main/packages/experiments/src/e9-offscreen-frame/runner/run.ts) (`pnpm --filter @lag/experiments e9`).
 
 A top-level page on `127.0.0.1` has a frame of 300 × 300 px from `localhost`, which is a different origin. The frame records each animation frame, each idle callback and a timer of 100 ms. An `IntersectionObserver` on its `documentElement` records each notification. The runner scrolls the frame off the screen for 4 s, and then back. The headless builds of Playwright operated on Windows 11, in three runs for each engine (2026-10-16).
 

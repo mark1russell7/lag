@@ -9,7 +9,7 @@ on:
         default: false
   schedule:
     # Every Sunday at 03:41 UTC
-    - cron: "2 3 * * 0"
+    - cron: "9 3 * * 0"
 
 permissions:
   contents: read

@@ -13,7 +13,7 @@ on:
     branches: [main]
   # Each day, so that the results on the site are at most one day old. The data stamp below holds this.
   schedule:
-    - cron: "58 5 * * *"
+    - cron: "17 5 * * *"
   workflow_dispatch:
 
 # The jobs install and run the code of the repository, so they get only read permissions.

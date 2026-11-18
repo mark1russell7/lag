@@ -11,10 +11,10 @@ export const HOME_TITLE = `${SITE_NAME}: browser main-thread lag monitoring with
 export const HOME_HEADING = "Measure how long the main thread makes users wait";
 
 /** The repository of the project. */
-export const REPOSITORY_URL = "https://github.com/mark1russell7/lag";
+export const REPOSITORY_URL = "https://github.com/metrograph-labs/lag";
 
 /** The address of the published site. The build uses the `SITE_URL` environment variable first. */
-export const PUBLISHED_URL = "https://mark1russell7.github.io/lag/";
+export const PUBLISHED_URL = "https://metrograph-labs.github.io/lag/";
 
 /** The SPDX ID of the license of the project, for the structured data of the site. */
 export const LICENSE = "MIT";
