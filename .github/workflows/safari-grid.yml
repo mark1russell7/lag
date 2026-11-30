@@ -4,15 +4,12 @@ name: Safari grid
 # Then the load cases of drift-load.test.ts get no window, and the required check of Safari fails.
 # This workflow reads the grid in each arm of a setting, more than one time, and writes one line for each job.
 # A grid is random in each job, so one job is no read of an arm: compare the counts of the arms.
-# The line of each job has the runner image: on 30 November, image 20261111.635 had the grid in 25 of 41 jobs,
-# and image 20261123.0526.1 had it in 0 of 8.
+# The line of each job has the runner image. On 30 November, drift-load.test.ts alone in a new session had the
+# grid in 0 of 8 jobs. After 18 other files in one session, it had the grid in 25 of 41 jobs of CI.
 
+# A read costs 8 macOS jobs, so it starts only by hand: for example on a new runner image or a new Safari.
 on:
   workflow_dispatch:
-  # The first read of a change to this file is in its pull request
-  pull_request:
-    paths:
-      - .github/workflows/safari-grid.yml
 
 permissions:
   contents: read
@@ -32,6 +29,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         # none: App Nap is off, and WebKit keeps its throttle.
         # no-throttle: WebKit does not throttle the timers of a page that it thinks is hidden or visually idle (the CI job).
