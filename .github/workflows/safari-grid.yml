@@ -4,6 +4,8 @@ name: Safari grid
 # Then the load cases of drift-load.test.ts get no window, and the required check of Safari fails.
 # This workflow reads the grid in each arm of a setting, more than one time, and writes one line for each job.
 # A grid is random in each job, so one job is no read of an arm: compare the counts of the arms.
+# The line of each job has the runner image: on 30 November, image 20261111.635 had the grid in 25 of 41 jobs,
+# and image 20261123.0526.1 had it in 0 of 8.
 
 on:
   workflow_dispatch:
@@ -31,10 +33,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # none: the settings of the CI job only.
-        # no-throttle: WebKit does not throttle the timers of a page that it thinks is hidden or visually idle.
-        # front: Safari comes to the front each 2 s during the tests.
-        arm: [none, no-throttle, front]
+        # none: App Nap is off, and WebKit keeps its throttle.
+        # no-throttle: WebKit does not throttle the timers of a page that it thinks is hidden or visually idle (the CI job).
+        # An arm that started Safari with "open -a Safari" before the session stopped each WebDriver session, so it is not here.
+        arm: [none, no-throttle]
         repeat: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -69,9 +71,6 @@ jobs:
           REPEAT: ${{ matrix.repeat }}
         run: |
           caffeinate -dimsu -t 1200 &
-          if [ "$ARM" = front ]; then
-            ( while true; do open -a Safari >/dev/null 2>&1; osascript -e 'tell application "Safari" to activate' >/dev/null 2>&1; sleep 2; done ) &
-          fi
           log="$RUNNER_TEMP/drift-load.log"
           set +e
           LAG_SAFARI=1 pnpm exec vitest run --project "browser (safari)" src/drift-load.test.ts 2>&1 | tee "$log"

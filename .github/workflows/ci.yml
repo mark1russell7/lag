@@ -140,6 +140,15 @@ jobs:
         run: |
           defaults write com.apple.Safari NSAppSleepDisabled -bool YES
           defaults write NSGlobalDomain NSAppSleepDisabled -bool YES
+      # WebKit aligns the timers of a page to 1 s when the window server tells that the windows of Safari stopped
+      # changing, and a runner with no screen can tell that (issue #161). This setting of WebKit stops that alignment.
+      # The probe safari-grid.yml read it on image 20261123.0526.1 only, where the grid did not come in any arm.
+      - name: Turn off the timer throttle of WebKit
+        run: |
+          for key in WebKitHiddenPageDOMTimerThrottlingEnabled com.apple.Safari.ContentPageGroupIdentifier.WebKit2HiddenPageDOMTimerThrottlingEnabled \
+            WebKitHiddenPageDOMTimerThrottlingAutoIncreases com.apple.Safari.ContentPageGroupIdentifier.WebKit2HiddenPageDOMTimerThrottlingAutoIncreases; do
+            defaults write com.apple.Safari "$key" -bool NO
+          done
       - name: Browser tests in Safari
         working-directory: packages/lag-integration-tests
         shell: bash
