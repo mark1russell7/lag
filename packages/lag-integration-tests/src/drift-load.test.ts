@@ -6,7 +6,7 @@ import { environment, recordMeasurement } from "./commands.js";
 import { pageState } from "./animation-frames.js";
 import { gapsBetween, watchTimers } from "./timer-watch.js";
 import { MIN_IDLE_MESSAGES, idleProbe } from "./idle-probe.js";
-import { loadRead } from "./load-read.js";
+import { chainOnGrid } from "./load-read.js";
 import { addAnimation, readPeriod, type Period } from "./grid-read.js";
 
 /**
@@ -128,16 +128,14 @@ async function measureLoad(test : TestContext, kind : "message" | "timer", taskM
             `${afterSteps.meanMs.toFixed(2)} ms after it, longest gap ${idleSteps.maxGapMs.toFixed(0)} ms before and ${afterSteps.maxGapMs.toFixed(0)} ms after; ` +
             `${stalled} of ${idleAll.length + afterAll.length} windows overlap a gap of more than ${STALL_MS} ms`);
         console.log(`Page state in the load test: ${pageState()}`);
-        // load-read.ts decides this from the gaps of the timer chain, the version of Safari and the date. See its flips.
-        const read = loadRead({ lateWindows : late.length, stalls : timers.stalls, userAgent : navigator.userAgent, now : Date.now() });
+        // A page on the grid of 1 s gives no window in the load (issue #161). load-read.ts finds the grid in the gaps of
+        // the timer chain, so the failure names its cause. The CI job starts this file first, in a new session.
         const gaps = timers.stalls.map(stall => Math.round(stall.end - stall.start)).join(" ");
         if (late.length === 0) console.log(`Gaps of the chain with no window in the load: ${gaps}`);
-        if (read !== "read") {
-            console.log(`drift-load cannot decide: no read of ${kind} tasks of ${taskMs} ms, ${timers.count} callbacks, ${navigator.userAgent}`);
-        }
-        expect(read, "The no read of the load cases passed its end date: find a page that the browser does not throttle (issue #161).").not.toBe("no-read-ended");
-        test.skip(read === "no-read",
-            `No read: the browser held the timers of the page on a grid of 1 s, and no window ended in the load. Gaps of the chain: ${gaps} (${pageState()}).`);
+        const onGrid = late.length === 0 && chainOnGrid(timers.stalls);
+        if (onGrid) console.log(`drift-load on the grid: ${kind} tasks of ${taskMs} ms, ${timers.count} callbacks, ${navigator.userAgent}`);
+        expect(onGrid, `The browser held the timers of the page on a grid of 1 s, and no window ended in the load. ` +
+            `Start this file early in a new session (issue #161). Gaps of the chain: ${gaps} (${pageState()}).`).toBe(false);
         await recordMeasurement(`drift-load/${kind}-${taskMs}ms/lag_fraction`, "%", [100 * lagFraction], { scenario : `${kind}-${taskMs}ms` });
 
         expect(late.length).toBeGreaterThan(0);
