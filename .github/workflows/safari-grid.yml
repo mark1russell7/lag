@@ -74,7 +74,7 @@ jobs:
           LAG_SAFARI=1 pnpm exec vitest run --project "browser (safari)" src/drift-load.test.ts 2>&1 | tee "$log"
           code=${PIPESTATUS[0]}
           set -e
-          grid=$(grep -c "drift-load cannot decide" "$log" || true)
+          grid=$(grep -c "drift-load on the grid" "$log" || true)
           callbacks=$(grep -oE "Timer chain of 5 ms \([0-9]+ callbacks\)" "$log" | grep -oE "[0-9]+ callbacks" | tr "\n" " " || true)
           safari=$(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString)
           line="safari-grid arm=$ARM repeat=$REPEAT grid=$grid exit=$code chain=[$callbacks] safari=$safari image=$ImageVersion"
