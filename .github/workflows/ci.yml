@@ -143,10 +143,16 @@ jobs:
       - name: Browser tests in Safari
         working-directory: packages/lag-integration-tests
         shell: bash
-        # caffeinate keeps the display awake: WebKit slows the timers of a window that it does not show
+        # caffeinate keeps the display awake: WebKit slows the timers of a window that it does not show.
+        # One run of vitest keeps one Safari session for all the files. Late in a long session, Safari can hold the
+        # page on a timer grid of 1 s (issue #161). The load cases of drift-load.test.ts got the grid in 25 of 41 jobs
+        # after 18 other files, and in 0 of 8 jobs of the probe safari-grid.yml in a new session. So they run first.
         run: |
           caffeinate -dimsu -t 3600 &
-          pnpm run test:safari 2>&1 | tee "$RUNNER_TEMP/safari-tests.log"
+          status=0
+          LAG_SAFARI=1 pnpm exec vitest run --project "browser (safari)" src/drift-load.test.ts 2>&1 | tee "$RUNNER_TEMP/safari-tests.log" || status=1
+          LAG_SAFARI=1 pnpm exec vitest run --project "browser (safari)" --exclude "**/drift-load.test.ts" 2>&1 | tee -a "$RUNNER_TEMP/safari-tests.log" || status=1
+          exit "$status"
       # A read with no check: the chain of 5 ms timers over time, on a page with no load, in a new session.
       - name: Read the grid of the timers over time
         if: always()

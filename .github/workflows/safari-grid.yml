@@ -1,0 +1,82 @@
+name: Safari grid
+
+# Safari 27.2 on a CI runner holds the test page on a timer grid of 1 s in some jobs (issue #161).
+# Then the load cases of drift-load.test.ts get no window, and the required check of Safari fails.
+# This workflow reads the grid in each arm of a setting, more than one time, and writes one line for each job.
+# A grid is random in each job, so one job is no read of an arm: compare the counts of the arms.
+# The line of each job has the runner image. On 30 November, drift-load.test.ts alone in a new session had the
+# grid in 0 of 8 jobs. After 18 other files in one session, it had the grid in 25 of 41 jobs of CI.
+
+# A read costs 8 macOS jobs, so it starts only by hand: for example on a new runner image or a new Safari.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  read:
+    name: Safari grid (${{ matrix.arm }}, ${{ matrix.repeat }})
+    runs-on: macos-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        # none: App Nap is off, and WebKit keeps its throttle.
+        # no-throttle: WebKit does not throttle the timers of a page that it thinks is hidden or visually idle (the CI job).
+        # An arm that started Safari with "open -a Safari" before the session stopped each WebDriver session, so it is not here.
+        arm: [none, no-throttle]
+        repeat: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Enable safaridriver
+        run: sudo safaridriver --enable
+      # The same setting as the Safari job of CI
+      - name: Turn off App Nap
+        run: |
+          defaults write com.apple.Safari NSAppSleepDisabled -bool YES
+          defaults write NSGlobalDomain NSAppSleepDisabled -bool YES
+      # WebKit aligns the timers of a page to 1 s when the window server tells that the windows of Safari
+      # stopped changing. A runner with no screen can tell that. This setting of WebKit stops that alignment.
+      - name: Turn off the timer throttle of WebKit
+        if: matrix.arm == 'no-throttle'
+        run: |
+          for key in WebKitHiddenPageDOMTimerThrottlingEnabled com.apple.Safari.ContentPageGroupIdentifier.WebKit2HiddenPageDOMTimerThrottlingEnabled \
+            WebKitHiddenPageDOMTimerThrottlingAutoIncreases com.apple.Safari.ContentPageGroupIdentifier.WebKit2HiddenPageDOMTimerThrottlingAutoIncreases; do
+            defaults write com.apple.Safari "$key" -bool NO
+          done
+          defaults read com.apple.Safari | grep -i throttl || echo "The domain of Safari has no key of the throttle."
+      - name: Read the load cases of drift-load
+        working-directory: packages/lag-integration-tests
+        env:
+          ARM: ${{ matrix.arm }}
+          REPEAT: ${{ matrix.repeat }}
+        run: |
+          caffeinate -dimsu -t 1200 &
+          log="$RUNNER_TEMP/drift-load.log"
+          set +e
+          LAG_SAFARI=1 pnpm exec vitest run --project "browser (safari)" src/drift-load.test.ts 2>&1 | tee "$log"
+          code=${PIPESTATUS[0]}
+          set -e
+          grid=$(grep -c "drift-load cannot decide" "$log" || true)
+          callbacks=$(grep -oE "Timer chain of 5 ms \([0-9]+ callbacks\)" "$log" | grep -oE "[0-9]+ callbacks" | tr "\n" " " || true)
+          safari=$(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString)
+          line="safari-grid arm=$ARM repeat=$REPEAT grid=$grid exit=$code chain=[$callbacks] safari=$safari image=$ImageVersion"
+          echo "::notice title=Safari grid::$line"
+          echo "$line" >> "$GITHUB_STEP_SUMMARY"
