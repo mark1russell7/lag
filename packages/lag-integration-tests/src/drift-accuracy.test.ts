@@ -9,6 +9,11 @@ import { recordMeasurement } from "./commands.js";
  * lag for each window in Chromium and more than 200 ms in Firefox and WebKit
  * on Windows (their timers use the 15.6 ms tick of the system).
  */
+/** The bounds of a window with no focus (drift-accuracy-read of 43 Safari jobs: the worst plus one deviation). */
+const NO_FOCUS_IDLE_MS = 13;
+const NO_FOCUS_SHORT_MS = 28;
+const NO_FOCUS_LONG_MS = 51;
+
 describe("DriftLag accuracy", () => {
     it("reports approximately 0 on an idle page and the length of a block", async () => {
         const lags : number[] = [];
@@ -45,14 +50,17 @@ describe("DriftLag accuracy", () => {
             await recordMeasurement("drift-accuracy/baseline/drift_step_baseline", "ms", [baseline]);
             expect(idle.length).toBeGreaterThan(5);
             // macOS can delay the timers of an app that is not in front. Safari on a GitHub runner had no
-            // focus, and its idle median was between 0 ms and 5.4 ms in 22 runs. A window has 100 ms.
-            expect(Math.abs(median(idle))).toBeLessThan(focused ? 5 : 10);
+            // focus in each of 43 jobs. Each bound with no focus is the worst of those jobs plus one standard
+            // deviation, as for a speed gate. A window has 100 ms.
+            // The idle median: worst 10.2 ms, deviation 2.5 ms.
+            expect(Math.abs(median(idle))).toBeLessThan(focused ? 5 : NO_FOCUS_IDLE_MS);
             // The resolution is one step: up to the baseline less than the block. Without focus, some steps
             // of Safari are late, thus its baseline is longer than its usual step. Then each other step of the
-            // window decreases the lag a little: the lag of the block was 12.4 ms less than 300 ms minus the
-            // baseline one time.
-            expect(Math.max(...afterBlock)).toBeGreaterThan(300 - baseline - (focused ? 10 : 20));
-            expect(Math.max(...afterBlock)).toBeLessThan(340);
+            // window decreases the lag a little. Below 300 ms minus the baseline: worst 12.7 ms, deviation 14.9 ms.
+            expect(Math.max(...afterBlock)).toBeGreaterThan(300 - baseline - (focused ? 10 : NO_FOCUS_SHORT_MS));
+            // A late step after the block adds to the lag. Above 300 ms plus the baseline: worst 35.8 ms,
+            // deviation 14.7 ms. With focus, the bound stays at 340 ms.
+            expect(Math.max(...afterBlock)).toBeLessThan(focused ? 340 : 300 + baseline + NO_FOCUS_LONG_MS);
         } finally {
             window.removeEventListener("blur", onBlur);
             monitor.stop();
