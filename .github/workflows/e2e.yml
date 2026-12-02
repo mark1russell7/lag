@@ -32,7 +32,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - name: Install Chromium and its system dependencies
-        uses: mark1russell7/template/.github/actions/setup-playwright@ca0203a680d6e6612219d3a3f9a90734ec3e23d3 # main
+        uses: mark1russell7/template/.github/actions/setup-playwright@8001b856cc3cf0fb6d3e5e346b58cbe43968195a # main
         with:
           browsers: chromium
           command: pnpm exec playwright
