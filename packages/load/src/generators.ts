@@ -11,6 +11,17 @@ export type LagGenerator = (durationMs : number) => Promise<void>;
 const wait = (ms : number) : Promise<void> =>
     new Promise(resolve => setTimeout(resolve, ms));
 
+/** The last result of the work of a generator. The module exports it, so the optimizer cannot remove the work. */
+let kept = 0;
+
+/** This function keeps a result of the work of a generator, so that the work is not dead code. */
+const keep = (value : number) : void => {
+    kept = value;
+};
+
+/** This function gives the last result that a generator kept. Only the test of the generators reads it. */
+export const keptValue = () : number => kept;
+
 // ─── 1. Sync busy-wait ──────────────────────────────────────────────────────
 
 /**
@@ -44,8 +55,7 @@ export const syncCompute : LagGenerator = (durationMs) => {
             acc += Math.sin(i) * Math.cos(i);
             i++;
         }
-        // Reference acc so the optimizer can't dead-code it
-        if (acc === Number.POSITIVE_INFINITY) console.log("impossible");
+        keep(acc);
         resolve();
     });
 };
@@ -91,7 +101,7 @@ export function microtaskFlood(count : number) : LagGenerator {
         const tick = () : void => {
             // Tiny work
             const v = Math.sqrt(remaining);
-            if (v < 0) console.log("impossible");
+            keep(v);
             remaining--;
             if (remaining > 0) {
                 queueMicrotask(tick);
@@ -115,7 +125,7 @@ export function macrotaskFlood(count : number) : LagGenerator {
         let remaining = count;
         const tick = () : void => {
             const v = Math.sqrt(remaining);
-            if (v < 0) console.log("impossible");
+            keep(v);
             remaining--;
             if (remaining > 0) {
                 setTimeout(tick, 0);
@@ -140,7 +150,7 @@ export function promiseChain(length : number) : LagGenerator {
         for (let i = 0; i < length; i++) {
             p = p.then(() => {
                 const v = Math.sqrt(i);
-                if (v < 0) console.log("impossible");
+                keep(v);
             });
         }
         return p as Promise<void>;
@@ -167,7 +177,7 @@ export const layoutThrash : LagGenerator = (durationMs) => {
             el.style.paddingLeft = `${(i % 5)}px`;
             // Read forces layout again — now we're in a thrash
             const h = el.offsetHeight;
-            if (w + h < 0) console.log("impossible");
+            keep(w + h);
             i++;
         }
         // Reset styling so we don't leak visual state
@@ -193,7 +203,7 @@ export function longAnimationFrame(durationMs : number) : LagGenerator {
             while (performance.now() - start < durationMs) {
                 acc += Math.sin(start);
             }
-            if (acc === Number.POSITIVE_INFINITY) console.log("impossible");
+            keep(acc);
             resolve();
         });
     });
