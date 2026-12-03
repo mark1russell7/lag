@@ -97,6 +97,37 @@
           ".github/workflows/pages.yml"
         ],
         "reason": "pages.yml builds the site with the reports of five browser jobs, and reusable-pages takes no reports of other jobs. pages.yml uses the actions site-pages, site-check and data-stamps of the template, and deploys."
+      },
+      "no-console": {
+        "baseline": 0,
+        "failFrom": "2026-12-03",
+        "skip": [
+          "**/*.d.ts",
+          "**/*.test.*",
+          "**/*.spec.*",
+          "**/*.e2e.*",
+          "**/*.probe.ts",
+          "**/test/**",
+          "**/tests/**",
+          "**/__tests__/**",
+          "**/e2e/**",
+          "**/fixture/**",
+          "**/fixtures/**",
+          "**/script/**",
+          "**/scripts/**",
+          "**/bin/**",
+          "**/tools/**",
+          "**/bench/**",
+          "**/benches/**",
+          "**/benchmark/**",
+          "**/benchmarks/**",
+          "**/example/**",
+          "**/examples/**",
+          "**/demo/**",
+          "packages/experiments/**",
+          "packages/lag-integration-tests/**"
+        ],
+        "reason": "The sources have no console calls, and each new call fails. The skip list is the default list and two private harnesses. In experiments and lag-integration-tests, the page console is the channel that the Playwright runner reads, as in a test."
       }
     }
   }

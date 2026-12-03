@@ -10,6 +10,9 @@ import {
     evolutionary,
     burst,
     sample,
+    keptValue,
+    microtaskFlood,
+    syncCompute,
 } from "./index.js";
 
 describe("load: RNG", () => {
@@ -165,5 +168,16 @@ describe("load: Distributions", () => {
         const seq = sample(d, 10, rng);
         // 3 on, 2 off, 3 on, 2 off
         expect(seq).toEqual([50, 50, 50, 0, 0, 50, 50, 50, 0, 0]);
+    });
+});
+
+describe("load: Generators", () => {
+    it("keeps the result of the work, so the optimizer cannot remove it", async () => {
+        await syncCompute(2);
+        const computed = keptValue();
+        expect(Number.isFinite(computed)).toBe(true);
+        // The last tick of a flood of 4 takes the square root of 1
+        await microtaskFlood(4)(0);
+        expect(keptValue()).toBe(1);
     });
 });
