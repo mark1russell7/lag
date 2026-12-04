@@ -241,8 +241,8 @@ importers:
         specifier: ^0.2.7
         version: 0.2.36
       '@mark1russell7/site-pages':
-        specifier: ^0.8.19
-        version: 0.8.19(@types/react@19.3.3)(react@19.3.1)
+        specifier: ^0.9.0
+        version: 0.9.0(@types/react@19.3.3)(react@19.3.1)
       '@observablehq/plot':
         specifier: ^0.6.17
         version: 0.6.19
@@ -266,8 +266,8 @@ importers:
         version: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@mark1russell7/text':
-        specifier: ^0.0.30
-        version: 0.0.30
+        specifier: ^0.0.33
+        version: 0.0.33
       '@mdx-js/mdx':
         specifier: ^3.1.1
         version: 3.1.1
@@ -1169,8 +1169,8 @@ packages:
       ltx:
         optional: true
 
-  '@mark1russell7/site-pages@0.8.19':
-    resolution: {integrity: sha512-/tr8+b577LBULSTzp5zsvENmhN/odBbyaUweOZbYROaUTjAupk9/QGUL0LaSl1lUPvefvayVNgH81zHkNbz/6Q==}
+  '@mark1russell7/site-pages@0.9.0':
+    resolution: {integrity: sha512-/FbG4hFcsP7cOOcI6DUePpL/EzngMTy7P7EvoNyeIaBaOnt1dvSrvkvt4AB37vX6o3PoYVE69MB/tVS5jrpyAw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -1201,6 +1201,10 @@ packages:
 
   '@mark1russell7/text@0.0.32':
     resolution: {integrity: sha512-4y7tHHvGDLDIOlhBj+WY0c0PuIPemCiE0wC4bTdjMokrXLHAt69urBLzodHNPOrMUu++fH+0n1o4BITgs3GpNg==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/text@0.0.33':
+    resolution: {integrity: sha512-784yCnN1oA7XnqfE1k0ZEiXG+MeYvLgS8nP05nZxMBdYqIgaKkOKC7DrSmYduWIZYKpbeg9aPUN126nQNvSnUg==}
     engines: {node: '>=22.12'}
 
   '@mdx-js/mdx@3.1.1':
@@ -4786,7 +4790,7 @@ snapshots:
       '@opentelemetry/api-logs': 0.223.2
       fast-check: 4.11.0
 
-  '@mark1russell7/site-pages@0.8.19(@types/react@19.3.3)(react@19.3.1)':
+  '@mark1russell7/site-pages@0.9.0(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
       '@mark1russell7/optional': 1.6.0
       '@mark1russell7/rigor-statistics': 0.2.36
@@ -4807,6 +4811,8 @@ snapshots:
   '@mark1russell7/text@0.0.30': {}
 
   '@mark1russell7/text@0.0.32': {}
+
+  '@mark1russell7/text@0.0.33': {}
 
   '@mdx-js/mdx@3.1.1':
     dependencies:

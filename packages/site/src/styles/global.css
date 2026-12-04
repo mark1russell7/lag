@@ -1,11 +1,11 @@
 /*
- * The order of the cascade layers. The element rules of the site are in the
- * layer `base`. The parts of the React kit of site-pages are in the layer
- * `site-pages`, after `base`, so a part keeps its own link and button styles.
- * The rules with no layer come last: the classes of the site win over the
- * two layers.
+ * The element rules of the site are in the layer `base`. The stylesheet of the
+ * React kit of site-pages has no layer, so a part keeps its own link and button
+ * styles over an element rule. Each selector of the kit starts with the class of
+ * its part. A class of the site wins when it has the same specificity, because
+ * it comes after the kit.
  */
-@layer base, site-pages;
+@layer base;
 
 @import "./tokens.css";
 @import "@mark1russell7/site-pages/react.css";
@@ -265,19 +265,6 @@
 .prose th {
     border-bottom-color: var(--color-rule-strong);
     font-weight: 700;
-}
-
-/*
- * A callout and a tab panel of the React kit remove the outer margins of
- * their content. The prose rules have no layer, so they win over the kit.
- * These rules put the kit margins back.
- */
-.prose .sp-callout__content > :first-child {
-    margin-top: 0;
-}
-
-.prose :is(.sp-callout__content, .sp-tabs__panel) > :last-child {
-    margin-bottom: 0;
 }
 
 .heading-anchor {

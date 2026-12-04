@@ -14,8 +14,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT? : boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-// The parts of the React kit are in a cascade layer. A site rule with no layer wins over them, whatever its specificity.
-// These probes find a site rule that breaks a part of the kit.
+// The stylesheet of the React kit has no cascade layer, and the element rules of the site are in the layer base. A class
+// rule of the site with the same specificity as the kit wins, because it comes after the kit. These probes find a site rule
+// that breaks a part of the kit. The path has a slash at the end, as the router gives it for x/index.html.
 
 const registry = createContentRegistry([
     { key : "../../content/docs/index.mdx", frontmatter : { title : "Overview", order : 1 }, load : () => Promise.resolve({}) },
@@ -31,7 +32,7 @@ beforeEach(() => {
     document.body.append(container);
     root = createRoot(container);
     act(() => root.render(
-        <SiteLinkProvider path="/docs/start">
+        <SiteLinkProvider path="/docs/start/">
             <ThemeToggle />
             <SectionSidebar label="Docs" items={registry.sidebar("docs")} />
             <div className="prose">
