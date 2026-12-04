@@ -1,7 +1,7 @@
+import { ThemeToggle } from "@mark1russell7/site-pages/react";
 import { useEffect, useId, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { cx } from "../lib/cx";
-import { ThemeToggle } from "../theme/ThemeToggle";
 import { BrandMark } from "./BrandMark";
 import { useSections } from "./SectionsContext";
 import { SITE_NAME } from "./site";

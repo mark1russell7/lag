@@ -1,6 +1,6 @@
+import { seriesColor } from "@mark1russell7/site-pages/react";
 import { PlotFigure, type Markish } from "../components/PlotFigure/PlotFigure";
 import { formatValue } from "../lib/format";
-import { seriesColor } from "../theme/colors";
 import type { LiveSeries } from "./session";
 import styles from "./LiveChart.module.css";
 

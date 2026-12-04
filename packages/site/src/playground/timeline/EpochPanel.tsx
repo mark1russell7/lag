@@ -1,8 +1,8 @@
+import { seriesColor } from "@mark1russell7/site-pages/react";
 import { memo, useId, useMemo, useState } from "react";
 import { DataTableDisclosure } from "../../components/DataTable/DataTable";
 import { PlotFigure, type Markish } from "../../components/PlotFigure/PlotFigure";
 import { formatMs, formatNumber } from "../../lib/format";
-import { seriesColor } from "../../theme/colors";
 import {
     blockEpisodes,
     DEFAULT_EPOCH_OPTIONS,

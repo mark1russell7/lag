@@ -1,3 +1,4 @@
+import { useThemeColors, type ThemeColors } from "@mark1russell7/site-pages/react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { sharedLifecycle } from "../../adapters/page-lifecycle";
 import { isPrerendering } from "../../app/prerender-handoff";
@@ -5,7 +6,6 @@ import { DataTable } from "../../components/DataTable/DataTable";
 import { formatMs } from "../../lib/format";
 import { useElementWidth } from "../../lib/use-element-width";
 import { usePrefersReducedMotion } from "../../lib/use-media-query";
-import { useThemeColors, type ThemeColors } from "../../theme/colors";
 import { Explainer, explainerStyles } from "../Explainer";
 import { LIFECYCLE_STATES, segmentsOf, timeInStates, type LifecycleStateName, type ObservedTransition } from "./lifecycle-model";
 import styles from "./LifecycleLive.module.css";

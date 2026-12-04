@@ -1,8 +1,8 @@
+import { useThemeColors } from "@mark1russell7/site-pages/react";
 import { useId, useMemo, useRef, useState } from "react";
 import { DataTableDisclosure } from "../../components/DataTable/DataTable";
 import { formatMs, formatNumber } from "../../lib/format";
 import { useElementWidth } from "../../lib/use-element-width";
-import { useThemeColors } from "../../theme/colors";
 import { Explainer, explainerStyles as styles } from "../Explainer";
 import { simulateDrift, type DriftResult, type DriftWindow } from "./drift-model";
 

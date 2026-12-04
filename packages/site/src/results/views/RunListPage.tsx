@@ -1,3 +1,4 @@
+import { useThemeColors } from "@mark1russell7/site-pages/react";
 import { Link } from "react-router";
 import type { RunIndex } from "../../adapters/lag-report";
 import { DataTableDisclosure } from "../../components/DataTable/DataTable";
@@ -7,7 +8,6 @@ import { StatusIcon, statusLabel } from "../../components/StatusIcon/StatusIcon"
 import { SITE_NAME } from "../../app/site";
 import { formatDateTime, shortCommit } from "../../lib/format";
 import { useAsync } from "../../lib/use-async";
-import { useThemeColors } from "../../theme/colors";
 import { runLabel, runTrendChart, statusColors } from "../charts";
 import { ChartLegend } from "../components/ChartLegend";
 import { ErrorState, Loading, NoResults } from "../components/States";

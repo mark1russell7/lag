@@ -1,8 +1,8 @@
+import { seriesColor, useThemeColors } from "@mark1russell7/site-pages/react";
 import { useId, useMemo, useState } from "react";
 import { HISTOGRAM_BOUNDARIES } from "../../adapters/lag-core";
 import { PlotFigure, type Markish } from "../../components/PlotFigure/PlotFigure";
 import { formatMs, formatNumber } from "../../lib/format";
-import { seriesColor, useThemeColors } from "../../theme/colors";
 import { Explainer, explainerStyles } from "../Explainer";
 import { aggregate, type BrowserLoad } from "./histogram-model";
 import styles from "./HistogramMerge.module.css";

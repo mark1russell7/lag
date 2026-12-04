@@ -240,6 +240,9 @@ importers:
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.7
         version: 0.2.36
+      '@mark1russell7/site-pages':
+        specifier: ^0.8.16
+        version: 0.8.16(@types/react@19.3.3)(react@19.3.1)
       '@observablehq/plot':
         specifier: ^0.6.17
         version: 0.6.19
@@ -262,9 +265,6 @@ importers:
         specifier: ^7.18.4
         version: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
-      '@mark1russell7/site-pages':
-        specifier: ^0.8.0
-        version: 0.8.10
       '@mark1russell7/text':
         specifier: ^0.0.30
         version: 0.0.30
@@ -1032,6 +1032,10 @@ packages:
     resolution: {gitHosted: true, tarball: https://codeload.github.com/mark1russell7/grafana-infra/tar.gz/ae23ab1937c51f68109bdd69a0f0e99598da4082}
     version: 0.0.0
 
+  '@mark1russell7/optional@1.6.0':
+    resolution: {integrity: sha512-IODICW4PK5rOYNA0WOOhHEWsjauGbEk95zBcq8jJdidoCmzQbORTvOXF2P8YiRW0gaQf2LndeBm5k2lrWc9zKg==}
+    engines: {node: '>=22.12'}
+
   '@mark1russell7/otel-ts@0.11.2':
     resolution: {integrity: sha512-3K4KWGMghShagQNyL31GZk33M01jsteLcyNUxskhso3uG+rmQGAJSZINb9aYN6DhBqcxiS8EA31lXmTg8XVVPg==}
     engines: {node: '>=22.15.0'}
@@ -1165,10 +1169,18 @@ packages:
       ltx:
         optional: true
 
-  '@mark1russell7/site-pages@0.8.10':
-    resolution: {integrity: sha512-FWY5x3byJCL6JzvgWNtBfrIl0cYtGL0AszJeZ3FRGu4s9djx34+sHe6kjsdmYZ/6rdJugrUHVNhMoFhISPOKvQ==}
+  '@mark1russell7/site-pages@0.8.16':
+    resolution: {integrity: sha512-n0gTChV2U1fAxbJFVF3y27MSMVBoqDO56T5VxtuwXPLAnOGdRBXYlDy9x/HADYHMHzKbZZR4TJl4phmXHEDvdA==}
     engines: {node: '>=22'}
     hasBin: true
+    peerDependencies:
+      '@types/react': ^19.0.0
+      react: ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
+        optional: true
 
   '@mark1russell7/ste-lint@0.6.0':
     resolution: {integrity: sha512-4jt/c/n4hKa3Y32/iqbCrNk4MShb9ECxedm5WG28RYpYm0eCCxkn10wn00hzRKxvFtFe9qKDS0b5XGhfSuvTWQ==}
@@ -4711,6 +4723,8 @@ snapshots:
 
   '@mark1russell7/grafana-infra@https://codeload.github.com/mark1russell7/grafana-infra/tar.gz/ae23ab1937c51f68109bdd69a0f0e99598da4082': {}
 
+  '@mark1russell7/optional@1.6.0': {}
+
   '@mark1russell7/otel-ts@0.11.2(@grafana/faro-web-sdk@2.15.0)(@mark1russell7/lag@packages+lag)(@opentelemetry/semantic-conventions@1.45.0)(async-browser-context@0.3.3(@opentelemetry/api@1.10.0)(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(page-lifecycle-tracker@0.1.2)':
     dependencies:
       '@mark1russell7/text': 0.0.20
@@ -4768,9 +4782,13 @@ snapshots:
       '@opentelemetry/api-logs': 0.223.2
       fast-check: 4.11.0
 
-  '@mark1russell7/site-pages@0.8.10':
+  '@mark1russell7/site-pages@0.8.16(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
+      '@mark1russell7/optional': 1.6.0
       '@mark1russell7/rigor-statistics': 0.2.36
+    optionalDependencies:
+      '@types/react': 19.3.3
+      react: 19.3.1
 
   '@mark1russell7/ste-lint@0.6.0':
     dependencies:

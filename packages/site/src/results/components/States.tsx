@@ -1,4 +1,4 @@
-import { Callout } from "../../components/Callout/Callout";
+import { Callout } from "@mark1russell7/site-pages/react";
 import styles from "./States.module.css";
 
 export function Loading({ text } : { text : string }) {

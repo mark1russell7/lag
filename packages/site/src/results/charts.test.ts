@@ -1,7 +1,7 @@
+import { readThemeColors } from "@mark1russell7/site-pages/react";
 import * as Plot from "@observablehq/plot";
 import { describe, expect, it } from "vitest";
 import { summarize } from "../lib/stats";
-import { readThemeColors } from "../theme/colors";
 import { barInset, formatTick, measurementEcdf, measurementHistogram, runLabel, shortPath, symlogTicks } from "./charts";
 import type { MeasurementGroup } from "./model/measurements";
 

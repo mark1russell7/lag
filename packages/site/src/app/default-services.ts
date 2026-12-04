@@ -1,7 +1,7 @@
+import { createBrowserPreferenceStore } from "@mark1russell7/site-pages/react";
 import { siteContent } from "../content/site-content";
 import type { SessionFactory } from "../playground/SessionFactoryContext";
 import { cachedReportSource, HttpReportSource } from "../results/report-source";
-import { createBrowserPreferenceStore } from "../theme/preferences";
 import { isPrerendering } from "./prerender-handoff";
 import { sessionsWithoutStart } from "./prerender-sessions";
 import { siteSections } from "./sections";

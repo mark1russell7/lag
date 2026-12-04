@@ -1,5 +1,5 @@
+import { Callout } from "@mark1russell7/site-pages/react";
 import { useEffect } from "react";
-import { Callout } from "../components/Callout/Callout";
 import { SITE_NAME } from "../app/site";
 import { LiveChart } from "./LiveChart";
 import { LoadPanel } from "./LoadPanel";
