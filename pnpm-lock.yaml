@@ -241,8 +241,8 @@ importers:
         specifier: ^0.2.7
         version: 0.2.36
       '@mark1russell7/site-pages':
-        specifier: ^0.8.16
-        version: 0.8.16(@types/react@19.3.3)(react@19.3.1)
+        specifier: ^0.8.19
+        version: 0.8.19(@types/react@19.3.3)(react@19.3.1)
       '@observablehq/plot':
         specifier: ^0.6.17
         version: 0.6.19
@@ -1169,8 +1169,8 @@ packages:
       ltx:
         optional: true
 
-  '@mark1russell7/site-pages@0.8.16':
-    resolution: {integrity: sha512-n0gTChV2U1fAxbJFVF3y27MSMVBoqDO56T5VxtuwXPLAnOGdRBXYlDy9x/HADYHMHzKbZZR4TJl4phmXHEDvdA==}
+  '@mark1russell7/site-pages@0.8.19':
+    resolution: {integrity: sha512-/tr8+b577LBULSTzp5zsvENmhN/odBbyaUweOZbYROaUTjAupk9/QGUL0LaSl1lUPvefvayVNgH81zHkNbz/6Q==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -1197,6 +1197,10 @@ packages:
 
   '@mark1russell7/text@0.0.30':
     resolution: {integrity: sha512-QGryxFTutzBexpnOS/rZFs0fDpTH3XB+Vv+DbN6p87ftvnfNU4NZ/SPY0FXKUYRnoXtvq1mxgYiaCZ7faQaJgA==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/text@0.0.32':
+    resolution: {integrity: sha512-4y7tHHvGDLDIOlhBj+WY0c0PuIPemCiE0wC4bTdjMokrXLHAt69urBLzodHNPOrMUu++fH+0n1o4BITgs3GpNg==}
     engines: {node: '>=22.12'}
 
   '@mdx-js/mdx@3.1.1':
@@ -4782,10 +4786,11 @@ snapshots:
       '@opentelemetry/api-logs': 0.223.2
       fast-check: 4.11.0
 
-  '@mark1russell7/site-pages@0.8.16(@types/react@19.3.3)(react@19.3.1)':
+  '@mark1russell7/site-pages@0.8.19(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
       '@mark1russell7/optional': 1.6.0
       '@mark1russell7/rigor-statistics': 0.2.36
+      '@mark1russell7/text': 0.0.32
     optionalDependencies:
       '@types/react': 19.3.3
       react: 19.3.1
@@ -4800,6 +4805,8 @@ snapshots:
   '@mark1russell7/text@0.0.28': {}
 
   '@mark1russell7/text@0.0.30': {}
+
+  '@mark1russell7/text@0.0.32': {}
 
   '@mdx-js/mdx@3.1.1':
     dependencies:

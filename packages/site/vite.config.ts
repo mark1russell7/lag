@@ -1,12 +1,11 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { fontPreloadPlugin, normalizeBase, staticSitePlugin } from "@mark1russell7/site-pages";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { normalizeBase } from "./build/base";
-import { fontPreloadPlugin } from "./build/font-preload-plugin";
 import { mdxFrontmatterPlugin } from "./build/frontmatter-plugin";
 import { mdxPlugin } from "./build/mdx-plugin";
-import { staticSitePlugin } from "./build/static-site-plugin";
+import { STATIC_SITE } from "./build/static-routes";
 
 const siteDir = fileURLToPath(new URL(".", import.meta.url));
 
@@ -26,8 +25,8 @@ export default defineConfig({
         mdxFrontmatterPlugin(),
         mdxPlugin(),
         react({ include : /\.(mdx|js|jsx|ts|tsx)$/ }),
-        fontPreloadPlugin(),
-        staticSitePlugin(),
+        fontPreloadPlugin({ name : "lag-site:font-preload" }),
+        staticSitePlugin(STATIC_SITE),
     ],
     resolve : {
         alias : {

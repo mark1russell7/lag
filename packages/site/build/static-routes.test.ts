@@ -2,20 +2,21 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { colorTokens, headTags, PRERENDERED_ATTRIBUTE } from "@mark1russell7/site-pages";
 import { describe, expect, it } from "vitest";
-import { HOME_HEADING, HOME_TITLE } from "../src/app/site";
+import { AUTHOR, HOME_HEADING, HOME_TITLE } from "../src/app/site";
+import { PRERENDERED_ATTRIBUTE as APP_PRERENDERED_ATTRIBUTE } from "../src/lib/readiness";
 import {
     appRoutes,
     contentRoutes,
     homeRoute,
     NOT_FOUND_TITLE,
-    notFoundHtml,
     resultsRoutes,
-    routeFiles,
-    routeHtml,
-    sectionLabel,
+    siteFacts,
+    siteHeadOptions,
     siteRoutes,
-    type StaticRoute,
+    STATIC_SITE,
+    type SiteRoute,
 } from "./static-routes";
 
 const TEMPLATE = "<!doctype html><html><head><meta name=\"description\" content=\"The site &amp; more.\" /><title>lag: browser main-thread lag</title></head><body><div id=\"root\"></div></body></html>";
@@ -32,10 +33,6 @@ async function contentDir() : Promise<string> {
     await writeFile(path.join(dir, "docs", "getting-started.mdx"), "---\ntitle: Quick start\nstatus: draft\n---\nText");
     await writeFile(path.join(dir, "thesis", "index.mdx"), "---\ntitle: Thesis\n---\nText");
     return dir;
-}
-
-function route(fields : Partial<StaticRoute> & { path : string }) : StaticRoute {
-    return { title : "T", heading : "T", kind : "page", section : "S", ...fields };
 }
 
 describe("static routes", () => {
@@ -128,30 +125,43 @@ describe("static routes", () => {
         }
     }, 20_000);
 
-    it("puts the title and the description of the route into the HTML, with escapes", () => {
-        const html = routeHtml(TEMPLATE, route({ path : "x", title : "A <b> & \"c\" – lag", description : "Why 1 < 2 costs $1 and $&" }));
-        expect(html).toContain("<title>A &lt;b&gt; &amp; &quot;c&quot; – lag</title>");
-        expect(html).toContain("<meta name=\"description\" content=\"Why 1 &lt; 2 costs $1 and $&amp;\" />");
-        expect(html).toContain("<div id=\"root\"></div>");
-        expect(routeHtml(TEMPLATE, route({ path : "x" }))).toContain("content=\"The site &amp; more.\"");
-    });
-
     it("gives the 404 page its title and noindex, and no description", () => {
-        const html = notFoundHtml(TEMPLATE);
-        expect(html).toContain(`<title>${NOT_FOUND_TITLE}</title>`);
+        const html = STATIC_SITE.notFound?.(TEMPLATE) ?? "";
         expect(NOT_FOUND_TITLE).toBe("Page not found – lag");
+        expect(html).toContain(`<title>${NOT_FOUND_TITLE}</title>`);
         expect(html).toContain("<meta name=\"robots\" content=\"noindex\" />");
         expect(html).not.toContain("name=\"description\"");
     });
+});
 
-    it("writes a file for the path and a file for the path with a slash at the end", () => {
-        expect(routeFiles({ path : "docs/monitors" })).toEqual(["docs/monitors.html", "docs/monitors/index.html"]);
-        expect(routeFiles({ path : "" })).toEqual(["index.html"]);
+describe("static site", () => {
+    const site = siteFacts("https://owner.github.io/lag/");
+    const drift : SiteRoute = { path : "docs/monitors/drift-lag", title : "DriftLag – lag", heading : "DriftLag", kind : "article", section : "Monitors" };
+
+    it("gives an article its section, the author of the site and the text alternative of its chart", () => {
+        const tags = headTags(drift, [drift], site, siteHeadOptions("Fallback.", true));
+        expect(tags).toContain("<meta property=\"article:section\" content=\"Monitors\" />");
+        expect(tags).toMatch(/<meta property="og:image:alt" content="DriftLag, a page of the lag site\. A chart of main-thread lag[^"]+" \/>/);
+        const data = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(tags)?.[1] ?? "{}") as { "@graph" : Array<Record<string, unknown>> };
+        expect(data["@graph"][0]).toMatchObject({ "@type" : "TechArticle", articleSection : "Monitors", author : { "@type" : "Person", name : AUTHOR.name, url : AUTHOR.url } });
     });
 
-    it("names the sections as the navigation does", () => {
-        expect(sectionLabel("docs")).toBe("Docs");
-        expect(sectionLabel("getting-started")).toBe("Getting started");
-        expect(sectionLabel("")).toBe("");
+    it("names no image when the build makes no images", () => {
+        const tags = headTags(drift, [drift], site, siteHeadOptions("Fallback.", false));
+        expect(tags).not.toContain("og:image");
+        expect(tags).toContain("<meta name=\"twitter:card\" content=\"summary\" />");
+    });
+
+    it("finds each color of styles/tokens.css one time, with the ink, the mark and the series colors", async () => {
+        const tokens = colorTokens(await readFile(path.join(siteDir, "src", "styles", "tokens.css"), "utf8"));
+        expect(tokens).toContainEqual(["#151c2e", "--color-ink"]);
+        expect(tokens).toContainEqual(["#c2301f", "--color-mark"]);
+        expect(tokens).toContainEqual(["#2a78d6", "--series-1"]);
+        expect(new Set(tokens.map(([color]) => color)).size).toBe(tokens.length);
+    });
+
+    // The app finds the HTML of the build through this attribute (refer to `src/app/prerender-handoff.ts`).
+    it("marks a prerendered page with the attribute that the app reads", () => {
+        expect(APP_PRERENDERED_ATTRIBUTE).toBe(PRERENDERED_ATTRIBUTE);
     });
 });

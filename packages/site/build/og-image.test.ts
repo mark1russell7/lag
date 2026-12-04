@@ -1,8 +1,6 @@
+import type { SiteFacts } from "@mark1russell7/site-pages";
 import { describe, expect, it } from "vitest";
-import { preloadFiles } from "./font-preload-plugin";
-import type { SiteFacts } from "./head-tags";
-import { brandMarkSvg, lagChartSvg, lagSeries, LONG_MS, OG_COLORS, ogCard, ogImageHtml, siteAddress, unbrokenHtml, type OgCard } from "./og-image";
-import { prerenderEnabled } from "./static-site-plugin";
+import { brandMarkSvg, lagChartSvg, lagSeries, LONG_MS, OG_COLORS, ogCard, ogImageAlt, ogImageHtml, unbrokenHtml, type OgCard } from "./og-image";
 
 const SITE : SiteFacts = {
     url : "https://owner.github.io/lag/",
@@ -40,9 +38,9 @@ describe("Open Graph images", () => {
         expect(unbrokenHtml("DriftLag")).toBe("DriftLag");
     });
 
-    it("gives the address of the site without the protocol", () => {
-        expect(siteAddress("https://owner.github.io/lag/")).toBe("owner.github.io/lag");
-        expect(siteAddress("https://example.com/")).toBe("example.com");
+    it("tells the chart of the image in the text alternative", () => {
+        expect(ogImageAlt({ path : "", title : "lag: x", heading : "Measure the main thread" }, SITE)).toMatch(/^lag: Measure the main thread\. A chart of main-thread lag/);
+        expect(ogImageAlt({ path : "docs", title : "Overview – lag", heading : "Overview" }, SITE)).toMatch(/^Overview, a page of the lag site\. A chart of main-thread lag/);
     });
 
     it("escapes the text, uses the fonts of the site and tells the build when it is ready", () => {
@@ -98,28 +96,5 @@ describe("lag chart", () => {
         expect(svg).toContain("height=\"44\"");
         expect(svg).toContain(`fill="${OG_COLORS.mark}"`);
         expect(svg.match(/<rect /g)).toHaveLength(5);
-    });
-});
-
-describe("prerender switch", () => {
-    it("is on unless SITE_PRERENDER is 0, false, no or off", () => {
-        expect(prerenderEnabled(undefined)).toBe(true);
-        expect(prerenderEnabled("1")).toBe(true);
-        for (const value of ["0", "false", "NO", " off "]) expect(prerenderEnabled(value)).toBe(false);
-    });
-});
-
-describe("font preload", () => {
-    it("selects the Latin text font and the Latin code font of the bundle", () => {
-        expect(preloadFiles([
-            "assets/index-abc.js",
-            "assets/atkinson-hyperlegible-mono-latin-wght-normal-Ab12.woff2",
-            "assets/atkinson-hyperlegible-next-latin-ext-wght-normal-Cd34.woff2",
-            "assets/atkinson-hyperlegible-next-latin-wght-normal-Ef56.woff2",
-            "assets/atkinson-hyperlegible-next-latin-wght-italic-Gh78.woff2",
-        ])).toEqual([
-            "assets/atkinson-hyperlegible-next-latin-wght-normal-Ef56.woff2",
-            "assets/atkinson-hyperlegible-mono-latin-wght-normal-Ab12.woff2",
-        ]);
     });
 });

@@ -1,6 +1,7 @@
+import { ogFontFaces, type OgFonts } from "@mark1russell7/site-pages";
+import { escapeHtml } from "@mark1russell7/text";
 import { HOME_HEADING, LICENSE, SITE_NAME } from "../src/app/site";
-import { escapeHtml } from "./static-routes";
-import { brandMarkSvg, fontFaces, lagChartSvg, lagSeries, LONG_MS, OG_COLORS, type OgFonts } from "./og-image";
+import { brandMarkSvg, lagChartSvg, lagSeries, LONG_MS, OG_COLORS } from "./og-image";
 
 /** The size of the social preview of a GitHub repository. */
 export const SOCIAL_CARD_WIDTH = 1280;
@@ -38,7 +39,7 @@ export function socialCardHtml(card : SocialCard, fonts : OgFonts) : string {
 <head>
 <meta charset="utf-8" />
 <style>
-${fontFaces(fonts)}
+${ogFontFaces(fonts)}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: ${SOCIAL_CARD_WIDTH}px; height: ${SOCIAL_CARD_HEIGHT}px; overflow: hidden; }
 body {

@@ -1,24 +1,28 @@
+/**
+ * The Open Graph image of each page of the site: ink on graph paper, with a
+ * lag chart. The shared parts of an image page come from
+ * `@mark1russell7/site-pages`.
+ */
+import {
+    fitTitleScript,
+    OG_IMAGE_HEIGHT,
+    OG_IMAGE_WIDTH,
+    ogFontFaces,
+    routeKind,
+    siteAddress,
+    type OgCard as SharedCard,
+    type OgFonts,
+    type SiteFacts,
+    type StaticRoute,
+} from "@mark1russell7/site-pages";
+import { escapeHtml } from "@mark1russell7/text";
 import { LICENSE } from "../src/app/site";
-import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, type SiteFacts } from "./head-tags";
-import { escapeHtml, type StaticRoute } from "./static-routes";
+import type { SiteRoute } from "./static-routes";
 
 /** The text of one Open Graph image. */
-export type OgCard = {
-    /** The line above the title, for example "Monitors". */
-    eyebrow : string;
-    title : string;
-    description : string;
-    siteName : string;
-    /** The site address without the protocol, for example "owner.github.io/lag". */
-    address : string;
+export type OgCard = SharedCard & {
     /** The text that selects the bars of the chart. Each page gets its own chart. */
-    seed : string;
-};
-
-/** The web fonts of the image, as `src` values of `@font-face`. */
-export type OgFonts = {
-    sans : readonly string[];
-    mono : readonly string[];
+    readonly seed : string;
 };
 
 /** The light theme colors of `src/styles/tokens.css`. */
@@ -143,14 +147,14 @@ export function brandMarkSvg(height : number, colors : OgColors = OG_COLORS) : s
   </svg>`;
 }
 
-/** The site address without the protocol and without the slash at the end: "owner.github.io/lag". */
-export function siteAddress(siteUrl : string) : string {
-    const url = new URL(siteUrl);
-    return `${url.host}${url.pathname}`.replace(/\/$/, "");
+/** The text alternative of the Open Graph image of a route. It tells the chart of the image. */
+export function ogImageAlt(route : StaticRoute, site : SiteFacts) : string {
+    const motif = "A chart of main-thread lag on graph paper, with one bar for each 100 ms window. Red bars are windows that ended 50 ms or more late.";
+    return routeKind(route) === "home" ? `${site.name}: ${route.heading}. ${motif}` : `${route.heading}, a page of the ${site.name} site. ${motif}`;
 }
 
 /** The text of the image of a route. The home page gets the language and the license of the library. */
-export function ogCard(route : StaticRoute, site : SiteFacts, fallbackDescription : string) : OgCard {
+export function ogCard(route : SiteRoute, site : SiteFacts, fallbackDescription : string) : OgCard {
     return {
         eyebrow : route.kind === "home" ? `TypeScript library, ${LICENSE} license` : route.section,
         title : route.heading,
@@ -168,35 +172,6 @@ export function ogCard(route : StaticRoute, site : SiteFacts, fallbackDescriptio
  */
 export function unbrokenHtml(text : string) : string {
     return text.split(/(\s+)/).map(part => (part.includes("-") ? `<span class="nowrap">${escapeHtml(part)}</span>` : escapeHtml(part))).join("");
-}
-
-/** The `@font-face` rules of the image fonts. The site uses the same fonts. */
-export function fontFaces(fonts : OgFonts) : string {
-    const faces = (family : string, sources : readonly string[]) : string[] => sources.map(source =>
-        `@font-face{font-family:"${family}";src:${source};font-weight:200 800;font-style:normal;font-display:block}`);
-    return [...faces("Atkinson Hyperlegible Next", fonts.sans), ...faces("Atkinson Hyperlegible Mono", fonts.mono)].join("\n");
-}
-
-/**
- * The script of an image page: it makes the title smaller until the title
- * fits in `lines` lines. A title of one line gives the description one more
- * line. Then the script sets `data-ready` on the body. The build waits for
- * `data-ready` before the screenshot.
- */
-export function fitTitleScript(size : number, minimum : number, lines : number, lineHeight : number) : string {
-    return `<script>
-    document.fonts.ready.then(function () {
-      var title = document.querySelector(".title");
-      var description = document.querySelector(".description");
-      var size = ${size};
-      while (size > ${minimum} && (title.getBoundingClientRect().height > size * ${lineHeight} * ${lines} + 2 || title.scrollWidth > title.clientWidth)) {
-        size -= 2;
-        title.style.fontSize = size + "px";
-      }
-      if (description && title.getBoundingClientRect().height < size * ${lineHeight} * 1.5) description.style.webkitLineClamp = "4";
-      document.body.setAttribute("data-ready", "true");
-    });
-  </script>`;
 }
 
 /** The background of the site: graph paper, with lines of the grid color. */
@@ -219,7 +194,7 @@ export function ogImageHtml(card : OgCard, fonts : OgFonts) : string {
 <head>
 <meta charset="utf-8" />
 <style>
-${fontFaces(fonts)}
+${ogFontFaces(fonts)}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: ${OG_IMAGE_WIDTH}px; height: ${OG_IMAGE_HEIGHT}px; overflow: hidden; }
 body {
@@ -266,7 +241,7 @@ body {
     <div class="chart">${lagChartSvg(lagSeries(card.seed, 26), { width : 396, height : 330, labelWidth : 66 })}</div>
     <p class="caption">One bar for each window. <b>Red</b>: the window ended ${LONG_MS}&nbsp;ms or more late.</p>
   </div>
-  ${fitTitleScript(68, 40, 3, 1.05)}
+  ${fitTitleScript({ size : 68, minimum : 40, lines : 3, lineHeight : 1.05, descriptionLines : 4 })}
 </body>
 </html>
 `;
