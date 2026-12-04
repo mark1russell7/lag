@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router";
+import { RouterSiteLinks } from "./site-links";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import styles from "./RootLayout.module.css";
@@ -26,17 +27,19 @@ function RouteAnnouncer() {
 /** The frame of every page: skip link, header, main content and footer. */
 export function RootLayout() {
     return (
-        <div className={styles.shell}>
-            <a className={styles.skip} href="#main">Skip to the content</a>
-            <SiteHeader />
-            <main id="main" className={styles.main} tabIndex={-1}>
-                <Suspense fallback={<p className={styles.loading} aria-busy="true">Loading the page.</p>}>
-                    <Outlet />
-                </Suspense>
-            </main>
-            <SiteFooter />
-            <RouteAnnouncer />
-            <ScrollRestoration />
-        </div>
+        <RouterSiteLinks>
+            <div className={styles.shell}>
+                <a className={styles.skip} href="#main">Skip to the content</a>
+                <SiteHeader />
+                <main id="main" className={styles.main} tabIndex={-1}>
+                    <Suspense fallback={<p className={styles.loading} aria-busy="true">Loading the page.</p>}>
+                        <Outlet />
+                    </Suspense>
+                </main>
+                <SiteFooter />
+                <RouteAnnouncer />
+                <ScrollRestoration />
+            </div>
+        </RouterSiteLinks>
     );
 }

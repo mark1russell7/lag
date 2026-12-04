@@ -7,11 +7,11 @@
  * round data end. A line is 2 px wide, and a grid line is a hairline. Only
  * the values that matter have a label.
  */
+import { seriesColor, type ThemeColors } from "@mark1russell7/site-pages/react";
 import type { TestStatus } from "../adapters/lag-report";
 import type { Markish, PlotContext, PlotOptions } from "../components/PlotFigure/PlotFigure";
 import { formatMs, formatPercent, formatValue } from "../lib/format";
 import { ecdf, symlogBins } from "../lib/stats";
-import { seriesColor, type ThemeColors } from "../theme/colors";
 import { COVERAGE_LABELS, type CoverageMetric, type CoveragePackageRow } from "./model/coverage";
 import type { DurationBin } from "./model/durations";
 import type { MeasurementGroup } from "./model/measurements";

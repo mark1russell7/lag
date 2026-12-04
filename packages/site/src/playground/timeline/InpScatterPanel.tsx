@@ -1,9 +1,9 @@
+import { seriesColor, useThemeColors, type ThemeColors } from "@mark1russell7/site-pages/react";
 import { memo, useId, useMemo } from "react";
 import type { InteractionType } from "../../adapters/lag-core";
 import { PlotFigure, type Markish } from "../../components/PlotFigure/PlotFigure";
 import { formatMs } from "../../lib/format";
 import { ChartLegend } from "../../results/components/ChartLegend";
-import { seriesColor, useThemeColors, type ThemeColors } from "../../theme/colors";
 import { interactionScatter, summarizeScatter, type ScatterPoint } from "./inp-scatter";
 import type { InpThresholds, TimelineModel } from "./model";
 import styles from "./Analysis.module.css";

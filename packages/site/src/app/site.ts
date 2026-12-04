@@ -10,6 +10,9 @@ export const HOME_TITLE = `${SITE_NAME}: browser main-thread lag monitoring with
 /** The main heading of the home page. The Open Graph image of the home page shows it too. */
 export const HOME_HEADING = "Measure how long the main thread makes users wait";
 
+/** The key of the theme in the preference store. The script in the head of `index.html` reads the same key, and a test compares them. */
+export const THEME_STORAGE_KEY = "lag-site:theme";
+
 /** The repository of the project. */
 export const REPOSITORY_URL = "https://github.com/mark1russell7/lag";
 

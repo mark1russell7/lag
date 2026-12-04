@@ -1,3 +1,4 @@
+import { useTheme } from "@mark1russell7/site-pages/react";
 import {
     Background,
     Controls,
@@ -24,7 +25,6 @@ import {
     type ArchSide,
 } from "../../architecture/graph";
 import { InlineCode, plainText } from "../../lib/InlineCode";
-import { useTheme } from "../../theme/ThemeProvider";
 import styles from "./ArchitectureMap.module.css";
 
 type ArchNodeData = { spec : ArchNodeSpec };

@@ -1,14 +1,12 @@
+import { ContentRegistryProvider, PreferenceStoreProvider, ThemeProvider, type PreferenceStore } from "@mark1russell7/site-pages/react";
 import type { ReactNode } from "react";
-import { ContentRegistryProvider } from "../content/ContentRegistryContext";
 import type { ContentRegistry } from "../content/types";
 import { SessionFactoryProvider, type SessionFactory } from "../playground/SessionFactoryContext";
 import type { ReportSource } from "../results/report-source";
 import { ReportSourceProvider } from "../results/ReportSourceContext";
-import { PreferenceStoreProvider } from "../theme/PreferenceStoreContext";
-import type { PreferenceStore } from "../theme/preferences";
-import { ThemeProvider } from "../theme/ThemeProvider";
 import type { SiteSection } from "./section-types";
 import { SectionsProvider } from "./SectionsContext";
+import { THEME_STORAGE_KEY } from "./site";
 
 /** Everything that the components get from outside. Tests give their own values. */
 export type SiteServices = {
@@ -22,7 +20,7 @@ export type SiteServices = {
 export function SiteProviders({ services, children } : { services : SiteServices; children : ReactNode }) {
     return (
         <PreferenceStoreProvider store={services.preferences}>
-            <ThemeProvider store={services.preferences}>
+            <ThemeProvider store={services.preferences} storageKey={THEME_STORAGE_KEY}>
                 <SectionsProvider sections={services.sections}>
                     <ContentRegistryProvider registry={services.content}>
                         <ReportSourceProvider source={services.reports}>

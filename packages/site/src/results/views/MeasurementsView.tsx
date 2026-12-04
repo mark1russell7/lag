@@ -1,8 +1,8 @@
+import { seriesColor, useThemeColors } from "@mark1russell7/site-pages/react";
 import { useId } from "react";
 import { useSearchParams } from "react-router";
 import { PlotFigure } from "../../components/PlotFigure/PlotFigure";
 import { ScrollTable } from "../../components/ScrollTable/ScrollTable";
-import { seriesColor, useThemeColors } from "../../theme/colors";
 import { formatMeasurementValue, LINE_DASHES, measurementEcdf, measurementHistogram } from "../charts";
 import { ChartLegend } from "../components/ChartLegend";
 import { EmptySection } from "../components/States";

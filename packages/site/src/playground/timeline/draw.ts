@@ -4,8 +4,8 @@
  * line tracks keep the highest value of each pixel column. Thus a frame
  * takes a few milliseconds, also with thousands of items.
  */
-import type { ThemeColors } from "../../theme/colors";
-import { readableOn, seriesColor } from "../../theme/colors";
+import { seriesColor, type ThemeColors } from "@mark1russell7/site-pages/react";
+import { readableOn } from "../../theme/colors";
 import { formatMs } from "../../lib/format";
 import { itemKey, lowerBound, pressureSources, ROWS, type TimelineItem } from "./items";
 import { DRIFT_WINDOW_SECONDS, type FrameItem, type Rating, type SpanItem, type StateSegment, type TimedValue, type TimelineModel } from "./model";

@@ -1,13 +1,10 @@
+import { Callout, PageFooter, SectionSidebar, TableOfContents, useContentRegistry } from "@mark1russell7/site-pages/react";
 import { Suspense, use } from "react";
-import { Callout } from "../../components/Callout/Callout";
 import { ErrorBoundary } from "../../components/ErrorBoundary";
+import { cx } from "../../lib/cx";
 import { useMdxComponents } from "../../mdx/MdxComponentsContext";
 import { SITE_NAME } from "../../app/site";
-import { useContentRegistry } from "../ContentRegistryContext";
-import type { ContentPage, PageMeta } from "../types";
-import { PageFooter } from "./PageFooter";
-import { SectionSidebar } from "./SectionSidebar";
-import { TableOfContents } from "./TableOfContents";
+import type { ContentModule, ContentPage, PageMeta } from "../types";
 import styles from "./ContentPageView.module.css";
 
 function PageHeader({ meta } : { meta : PageMeta }) {
@@ -30,7 +27,7 @@ function LoadedPage({ page } : { page : ContentPage }) {
     const toc = module.toc ?? [];
     return (
         <>
-            {toc.length > 1 ? <TableOfContents entries={toc} className={styles.toc} /> : null}
+            {toc.length > 1 ? <TableOfContents entries={toc} className={cx(styles.toc)} /> : null}
             <article className={styles.article}>
                 <PageHeader meta={page.meta} />
                 <div className="prose">
@@ -72,7 +69,7 @@ export type ContentPageViewProps = {
 
 /** A content page: the section sidebar, the article and the table of contents. */
 export function ContentPageView({ page, sectionLabel } : ContentPageViewProps) {
-    const registry = useContentRegistry();
+    const registry = useContentRegistry<ContentModule>();
     return (
         <div className={styles.layout}>
             <title>{`${page.meta.title} – ${SITE_NAME}`}</title>
@@ -80,7 +77,7 @@ export function ContentPageView({ page, sectionLabel } : ContentPageViewProps) {
             <SectionSidebar
                 label={sectionLabel}
                 items={registry.sidebar(page.section)}
-                className={styles.sidebar}
+                className={cx(styles.sidebar)}
             />
             <ErrorBoundary
                 resetKey={page.path}

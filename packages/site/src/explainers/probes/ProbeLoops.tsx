@@ -1,8 +1,8 @@
+import { useThemeColors } from "@mark1russell7/site-pages/react";
 import { useId, useMemo, useRef, useState } from "react";
 import { DataTable } from "../../components/DataTable/DataTable";
 import { formatMs, formatNumber, formatPercent } from "../../lib/format";
 import { useElementWidth } from "../../lib/use-element-width";
-import { useThemeColors } from "../../theme/colors";
 import { Explainer, explainerStyles as styles } from "../Explainer";
 import { closedLoopSamples, openLoopSamples, randomEventDelay, statisticsOf, type ProbeSample, type ProbeScenario, type ProbeStatistics } from "./probe-model";
 

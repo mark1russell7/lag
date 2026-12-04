@@ -1,6 +1,6 @@
+import { Callout, Tab, Tabs } from "@mark1russell7/site-pages/react";
 import type { MDXComponents } from "mdx/types";
 import { createElement, lazy, Suspense, type ComponentType } from "react";
-import { Callout } from "../components/Callout/Callout";
 import { Figure } from "../components/Figure/Figure";
 import { FourLags } from "../components/FourLags/FourLags";
 import { MdxLink } from "../components/MdxLink/MdxLink";
@@ -9,7 +9,6 @@ import { MetricTable } from "../components/MetricTable/MetricTable";
 import { PlotFigure } from "../components/PlotFigure/PlotFigure";
 import { MarkdownTable } from "../components/ScrollTable/ScrollTable";
 import { SupportMatrix } from "../components/SupportMatrix/SupportMatrix";
-import { Tab, Tabs } from "../components/Tabs/Tabs";
 
 /** This function wraps a large component, so that its code loads only when a page uses it. */
 function lazyComponent<P extends object>(
