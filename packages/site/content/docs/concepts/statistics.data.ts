@@ -3,12 +3,12 @@
  * playground uses the same functions (`blockEpisodes` and `epochAverages`)
  * on the data of the live session.
  */
+import { seriesColor } from "@mark1russell7/site-pages/react";
 import type { DataTableSpec } from "../../../src/components/DataTable/DataTable";
 import type { Markish, PlotOptionsInput } from "../../../src/components/PlotFigure/PlotFigure";
 import { formatMs } from "../../../src/lib/format";
 import { blockEpisodes, epochAverages, type EpochAlignment } from "../../../src/playground/timeline/epochs";
 import { EMPTY_TIMELINE, type FrameItem, type InteractionItem, type TimedValue, type TimelineModel } from "../../../src/playground/timeline/model";
-import { seriesColor } from "../../../src/theme/colors";
 
 /** The durations of the blocks, in ms. A block starts each 10 s, at 5 s, 15 s and so on. */
 export const BLOCK_DURATIONS : readonly number[] = [300, 450, 800, 200, 650, 900, 350, 500, 700, 250, 600, 400];

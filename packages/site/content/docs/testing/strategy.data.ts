@@ -3,12 +3,12 @@
  * The values are samples of the real distributions, with a fixed seed. No load
  * runs: the page only draws numbers.
  */
+import { seriesColor } from "@mark1russell7/site-pages/react";
 import { sampleProfileDurations } from "../../../src/adapters/lag-load";
 import type { DataTableSpec } from "../../../src/components/DataTable/DataTable";
 import type { PlotOptionsInput } from "../../../src/components/PlotFigure/PlotFigure";
 import { formatMs } from "../../../src/lib/format";
 import { summarize } from "../../../src/lib/stats";
-import { seriesColor } from "../../../src/theme/colors";
 
 const samples = sampleProfileDurations("heavy", 400, 42);
 const points = samples.flatMap(sample => sample.values.map(value => ({ spec : sample.spec, value })));

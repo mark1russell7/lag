@@ -7,11 +7,11 @@
  * - E8: the cost of an async context. The values come from the results file
  *   of the runner (`local-experiments.e8.json`).
  */
+import { seriesColor } from "@mark1russell7/site-pages/react";
 import { summary as e8Summary } from "./local-experiments.e8.json";
 import type { DataTableSpec } from "../../src/components/DataTable/DataTable";
 import type { PlotOptionsInput } from "../../src/components/PlotFigure/PlotFigure";
 import { formatMs, formatNumber } from "../../src/lib/format";
-import { seriesColor } from "../../src/theme/colors";
 
 export type IdleLagRow = {
     engine : string;
