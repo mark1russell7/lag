@@ -50,12 +50,12 @@ The [test strategy](/docs/testing/strategy) explains each type of test.
 
 ## The site build
 
-`pnpm --filter @lag/site build` makes the site in `packages/site/dist`. After the Vite build, the plugin in `build/static-site-plugin.ts` does these steps:
+`pnpm --filter @lag/site build` makes the site in `packages/site/dist`. After the Vite build, the static site plugin of [`@mark1russell7/site-pages`](https://www.npmjs.com/package/@mark1russell7/site-pages) does these steps. The routes, the head options and the images of this site are in `build/static-routes.ts`.
 
 1. It opens each page of the site in Chromium. The pages are the home page, each MDX page, the playground, the list of test runs and the views of each run.
 2. It waits until the page is ready. A page is ready when no element has `aria-busy="true"` and the page does not change for 200 ms.
 3. It writes the HTML of the page into the HTML file of the page. Search engines and link previews read this HTML without JavaScript.
-4. It adds the head tags of the page (`build/head-tags.ts`): the title, the description, the canonical URL, Open Graph and the Twitter card. It also adds the structured data (JSON-LD).
+4. It adds the head tags of the page: the title, the description, the canonical URL, Open Graph and the Twitter card. It also adds the structured data (JSON-LD).
 5. It makes an Open Graph image of 1200 × 630 pixels for each page, in `dist/og/` (`build/og-image.ts`). The image shows the group, the title and the description of the page, with a lag chart. Each page gets different bars in the chart.
 6. It writes `sitemap.xml`, `robots.txt` and `404.html`. The pages of a test run and `404.html` have `noindex`, and the sitemap does not contain them.
 

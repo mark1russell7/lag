@@ -75,7 +75,7 @@ export function routePathOf(pathname : string, baseUrl : string) : string {
     return decoded.replace(/^\/+|\/+$/g, "");
 }
 
-/** True when the prerender of the build renders this page (refer to `build/prerender.ts`). */
+/** True when the prerender of the build renders this page (refer to `build/static-routes.ts`). */
 export function isPrerendering(scope : object = globalThis) : boolean {
     return (scope as Record<string, unknown>)[PRERENDER_FLAG] === true;
 }
