@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet, useLocation, useParams } from "react-router";
+import { classNames } from "@mark1russell7/text/class-names";
 import type { RunReport } from "../../adapters/lag-report";
 import { SITE_NAME } from "../../app/site";
-import { cx } from "../../lib/cx";
 import { formatDateTime, shortCommit } from "../../lib/format";
 import { useAsync } from "../../lib/use-async";
 import { ErrorState, Loading } from "../components/States";
@@ -87,7 +87,7 @@ export function RunLayout() {
                         const badge = view.badge?.(run);
                         return (
                             <li key={view.path}>
-                                <NavLink to={view.path} end className={cx(styles.viewLink)}>
+                                <NavLink to={view.path} end className={classNames(styles.viewLink)}>
                                     {view.label}
                                     {badge ? <span className={styles.badge}>{badge}</span> : null}
                                 </NavLink>

@@ -1,7 +1,6 @@
 import { Callout, PageFooter, SectionSidebar, TableOfContents, useContentRegistry } from "@mark1russell7/site-pages/react";
 import { Suspense, use } from "react";
 import { ErrorBoundary } from "../../components/ErrorBoundary";
-import { cx } from "../../lib/cx";
 import { useMdxComponents } from "../../mdx/MdxComponentsContext";
 import { SITE_NAME } from "../../app/site";
 import type { ContentModule, ContentPage, PageMeta } from "../types";
@@ -27,7 +26,7 @@ function LoadedPage({ page } : { page : ContentPage }) {
     const toc = module.toc ?? [];
     return (
         <>
-            {toc.length > 1 ? <TableOfContents entries={toc} className={cx(styles.toc)} /> : null}
+            {toc.length > 1 ? <TableOfContents entries={toc} className={styles.toc} /> : null}
             <article className={styles.article}>
                 <PageHeader meta={page.meta} />
                 <div className="prose">
@@ -77,7 +76,7 @@ export function ContentPageView({ page, sectionLabel } : ContentPageViewProps) {
             <SectionSidebar
                 label={sectionLabel}
                 items={registry.sidebar(page.section)}
-                className={cx(styles.sidebar)}
+                className={styles.sidebar}
             />
             <ErrorBoundary
                 resetKey={page.path}
