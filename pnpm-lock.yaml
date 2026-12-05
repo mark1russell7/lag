@@ -6,7 +6,7 @@ settings:
 
 overrides:
   minimatch@>=7.0.0 <11.0.1: ^11.0.5
-  glob@>=13.0.0 <14.0.2: ^14.0.4
+  glob@>=13.0.0 <14.0.2: ^15.0.0
   qs@>=6.7.0 <6.16.1: ^6.17.1
   fast-uri@>=3.0.0 <3.1.9: ^3.1.9
   esbuild@<0.28.1: ^0.28.2
@@ -1109,7 +1109,7 @@ packages:
         optional: true
 
   '@mark1russell7/otel-ts@https://codeload.github.com/mark1russell7/otel-ts/tar.gz/92cd39311d7d3dd161b33b884bf23a53d74700b8':
-    resolution: {gitHosted: true, integrity: sha512-89zre93hf5A3cPYP3E2oC4pQbHDZYeT4i7aRvhjNZnd8Ao5RIxLUOxBmYmMpLPLcKE3rIES/W4sCtHg59U/Z2A==, tarball: https://codeload.github.com/mark1russell7/otel-ts/tar.gz/92cd39311d7d3dd161b33b884bf23a53d74700b8}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/mark1russell7/otel-ts/tar.gz/92cd39311d7d3dd161b33b884bf23a53d74700b8}
     version: 0.0.1
 
   '@mark1russell7/quantity@0.5.2':
