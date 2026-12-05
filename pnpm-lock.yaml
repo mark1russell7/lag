@@ -18,13 +18,13 @@ importers:
     devDependencies:
       '@mark1russell7/api-report':
         specifier: ^0.5.11
-        version: 0.5.28
+        version: 0.5.35
       '@mark1russell7/conventions':
-        specifier: ^0.62.6
-        version: 0.62.6
+        specifier: ^0.65.2
+        version: 0.65.2
       '@mark1russell7/ste-lint':
-        specifier: ^0.6.0
-        version: 0.6.0
+        specifier: ^0.11.0
+        version: 0.11.0
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -242,7 +242,7 @@ importers:
         version: 0.2.36
       '@mark1russell7/site-pages':
         specifier: ^0.9.0
-        version: 0.9.0(@types/react@19.3.3)(react@19.3.1)
+        version: 0.9.2(@types/react@19.3.3)(react@19.3.1)
       '@observablehq/plot':
         specifier: ^0.6.17
         version: 0.6.19
@@ -1005,8 +1005,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@mark1russell7/api-report@0.5.28':
-    resolution: {integrity: sha512-YTtqBG6whqKcmpCNfwseCJ4maANljkxDy5AV70EjBsbPpEs1NznxgUh2VXaEtGTLcMSdL1mmxC/sKgxf/NDWJg==}
+  '@mark1russell7/api-report@0.5.35':
+    resolution: {integrity: sha512-IZpA0WfmI2EAZqJ9IOA7Rs6M20q3Jhhbo8YTn+0fx16vszDtOgafmcmeORcS3ZjV9eJfuJt3B2RkIg4Mqi4MjQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1014,22 +1014,17 @@ packages:
     resolution: {integrity: sha512-gUZF7TJ4cQRvh4V3jQNSIzRNzMpGcI8u9MdfGbrR7rE7pkiOB+xbM45b3EWwK0YXu2FQpDEHUx/JjIQIMDOIXg==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/conventions@0.59.0':
-    resolution: {integrity: sha512-LYn7CDE8P0mMyrc+sx1gnTiHKEdOCLcSrQ7YjfILhaltlZeZflDCazjgX2y9WrtruftRK3EUdqtfNgbJCN/uoQ==}
+  '@mark1russell7/conventions@0.65.2':
+    resolution: {integrity: sha512-43V2xzx0l3aDVjl+DRt7KwQhjsTxR5k/hx+vT+bcO2flebWSmEfqlh6dZRHJPONrPKC8wFFm64OzhoDGSE7AZQ==}
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/conventions@0.62.6':
-    resolution: {integrity: sha512-Q/m+05H21Nxs/IjfqXOh91pfjZObekVWkx/KQQy1KgsIyMUKEIOgO3L0eq+p3hwFAx4idftBT2Sr6b1XOjzaPg==}
-    engines: {node: '>=22'}
-    hasBin: true
-
-  '@mark1russell7/files@0.0.6':
-    resolution: {integrity: sha512-VLsy9pwIP1LuDEOkzVpUKU/SOTw+/d3F/IYjSp0Fj+Cqfl440Qs/ad5islvClQEKPNmiDp5Zs+VraNO2QQ/MkQ==}
+  '@mark1russell7/files@0.0.12':
+    resolution: {integrity: sha512-u/aUPKB5CCJNiEskNRLnF004Yf6ykdcQX0SW9lPBPMsb2BcQNUTslKxLMoXrM2GFf65MvAdlNfV34+4IiRM3fg==}
     engines: {node: '>=22'}
 
   '@mark1russell7/grafana-infra@https://codeload.github.com/mark1russell7/grafana-infra/tar.gz/ae23ab1937c51f68109bdd69a0f0e99598da4082':
-    resolution: {gitHosted: true, integrity: sha512-fwzfWhA0RfrKOGly5zjdAeSwnAGa10C+4FV4jFuiC9s7HiCF6fpEW6mrs4lsalZI5KWLRvbFcBuThm16P6dp6w==, tarball: https://codeload.github.com/mark1russell7/grafana-infra/tar.gz/ae23ab1937c51f68109bdd69a0f0e99598da4082}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/mark1russell7/grafana-infra/tar.gz/ae23ab1937c51f68109bdd69a0f0e99598da4082}
     version: 0.0.0
 
   '@mark1russell7/optional@1.6.0':
@@ -1109,7 +1104,7 @@ packages:
         optional: true
 
   '@mark1russell7/otel-ts@https://codeload.github.com/mark1russell7/otel-ts/tar.gz/92cd39311d7d3dd161b33b884bf23a53d74700b8':
-    resolution: {gitHosted: true, integrity: sha512-89zre93hf5A3cPYP3E2oC4pQbHDZYeT4i7aRvhjNZnd8Ao5RIxLUOxBmYmMpLPLcKE3rIES/W4sCtHg59U/Z2A==, tarball: https://codeload.github.com/mark1russell7/otel-ts/tar.gz/92cd39311d7d3dd161b33b884bf23a53d74700b8}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/mark1russell7/otel-ts/tar.gz/92cd39311d7d3dd161b33b884bf23a53d74700b8}
     version: 0.0.1
 
   '@mark1russell7/quantity@0.5.2':
@@ -1169,8 +1164,8 @@ packages:
       ltx:
         optional: true
 
-  '@mark1russell7/site-pages@0.9.0':
-    resolution: {integrity: sha512-/FbG4hFcsP7cOOcI6DUePpL/EzngMTy7P7EvoNyeIaBaOnt1dvSrvkvt4AB37vX6o3PoYVE69MB/tVS5jrpyAw==}
+  '@mark1russell7/site-pages@0.9.2':
+    resolution: {integrity: sha512-Ly0KakfgjqgRSPPYDaZtQjUxrnCzQchLK12EuoBGjmZF+Ry7ZKdBSL47RAh24+e/hTM6htYhc2QnF0wyPf7bvA==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -1182,25 +1177,13 @@ packages:
       react:
         optional: true
 
-  '@mark1russell7/ste-lint@0.6.0':
-    resolution: {integrity: sha512-4jt/c/n4hKa3Y32/iqbCrNk4MShb9ECxedm5WG28RYpYm0eCCxkn10wn00hzRKxvFtFe9qKDS0b5XGhfSuvTWQ==}
+  '@mark1russell7/ste-lint@0.11.0':
+    resolution: {integrity: sha512-rn5VROHd9sKjWGBDeAzLmE2RO5Dyl1g5rbU8RgNfH9aGmSgxAxt57cq4nerRcI71dhbh3OgmwjZZevAC3HEWng==}
     engines: {node: '>=22'}
     hasBin: true
 
   '@mark1russell7/text@0.0.20':
     resolution: {integrity: sha512-HrjBak4BE0fDC+bLzFi/c4NDCHqiUm7VhYR5YhJmkApRSB8mUOao4bFiO9Jy3xwpsCGJCj4echVDCUxXjV+3NA==}
-    engines: {node: '>=22.12'}
-
-  '@mark1russell7/text@0.0.28':
-    resolution: {integrity: sha512-U8yHa7xHpvb//aLjTyowHF4hksms/VKGyDKsyj+2sQcmFZWEUfluUilbhVsj7TxruMb/yv8tp65TtU8ZFAWgbw==}
-    engines: {node: '>=22.12'}
-
-  '@mark1russell7/text@0.0.30':
-    resolution: {integrity: sha512-QGryxFTutzBexpnOS/rZFs0fDpTH3XB+Vv+DbN6p87ftvnfNU4NZ/SPY0FXKUYRnoXtvq1mxgYiaCZ7faQaJgA==}
-    engines: {node: '>=22.12'}
-
-  '@mark1russell7/text@0.0.32':
-    resolution: {integrity: sha512-4y7tHHvGDLDIOlhBj+WY0c0PuIPemCiE0wC4bTdjMokrXLHAt69urBLzodHNPOrMUu++fH+0n1o4BITgs3GpNg==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.33':
@@ -4712,25 +4695,19 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@mark1russell7/api-report@0.5.28':
+  '@mark1russell7/api-report@0.5.35':
     dependencies:
-      '@mark1russell7/conventions': 0.59.0
+      '@mark1russell7/conventions': 0.65.2
 
   '@mark1russell7/code-shape@0.0.2': {}
 
-  '@mark1russell7/conventions@0.59.0':
+  '@mark1russell7/conventions@0.65.2':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
-      '@mark1russell7/text': 0.0.28
+      '@mark1russell7/text': 0.0.33
       yaml: 2.9.1
 
-  '@mark1russell7/conventions@0.62.6':
-    dependencies:
-      '@mark1russell7/code-shape': 0.0.2
-      '@mark1russell7/text': 0.0.30
-      yaml: 2.9.1
-
-  '@mark1russell7/files@0.0.6': {}
+  '@mark1russell7/files@0.0.12': {}
 
   '@mark1russell7/grafana-infra@https://codeload.github.com/mark1russell7/grafana-infra/tar.gz/ae23ab1937c51f68109bdd69a0f0e99598da4082': {}
 
@@ -4793,27 +4770,22 @@ snapshots:
       '@opentelemetry/api-logs': 0.223.2
       fast-check: 4.11.0
 
-  '@mark1russell7/site-pages@0.9.0(@types/react@19.3.3)(react@19.3.1)':
+  '@mark1russell7/site-pages@0.9.2(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
+      '@mark1russell7/files': 0.0.12
       '@mark1russell7/optional': 1.6.0
       '@mark1russell7/rigor-statistics': 0.2.36
-      '@mark1russell7/text': 0.0.32
+      '@mark1russell7/text': 0.0.33
     optionalDependencies:
       '@types/react': 19.3.3
       react: 19.3.1
 
-  '@mark1russell7/ste-lint@0.6.0':
+  '@mark1russell7/ste-lint@0.11.0':
     dependencies:
-      '@mark1russell7/files': 0.0.6
+      '@mark1russell7/files': 0.0.12
       typescript: 6.0.3
 
   '@mark1russell7/text@0.0.20': {}
-
-  '@mark1russell7/text@0.0.28': {}
-
-  '@mark1russell7/text@0.0.30': {}
-
-  '@mark1russell7/text@0.0.32': {}
 
   '@mark1russell7/text@0.0.33': {}
 

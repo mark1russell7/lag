@@ -43,7 +43,7 @@ jobs:
     if: ${{ !cancelled() }}
     needs: [ci]
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 10
     permissions: {}
     steps:
       - name: The shared CI passed
@@ -287,7 +287,7 @@ jobs:
     if: ${{ !cancelled() }}
     needs: [ci, build, browser, safari, ios, site]
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 10
     permissions: {}
     steps:
       - uses: mark1russell7/template/.github/actions/gate-summary@6377ef32cac725389d29637ed872a61dbff38152 # main

@@ -30,8 +30,8 @@
   },
   "devDependencies": {
     "@mark1russell7/api-report": "^0.5.11",
-    "@mark1russell7/conventions": "^0.62.6",
-    "@mark1russell7/ste-lint": "^0.6.0",
+    "@mark1russell7/conventions": "^0.65.2",
+    "@mark1russell7/ste-lint": "^0.11.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   },
@@ -53,7 +53,9 @@
   "conventions": {
     "rules": {
       "git-pin-on-npm": {
-        "allow": ["@mark1russell7/otel-ts"],
+        "allow": [
+          "@mark1russell7/otel-ts"
+        ],
         "reason": "packages/experiments pins otel-ts commit 92cd393 (0.0.1) on purpose. Experiment E8 measures that commit and records it. The npm version 0.16 moved the entry zone, so a move changes what E8 measures."
       },
       "no-build-output": {
