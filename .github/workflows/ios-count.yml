@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter @lag/scripts
+      - run: pnpm install --frozen-lockfile --filter "@lag/scripts..."
       - name: Count, and open an issue when a person has to read it
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -41,7 +41,7 @@ jobs:
     needs: [count]
     if: failure()
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Open an issue
         env:
