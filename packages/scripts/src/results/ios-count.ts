@@ -62,8 +62,9 @@ export function readIosLog(log : string) : IosLogRead {
         if (test?.[1] !== undefined) failed.add(test[1]);
         const read = OFF_SCREEN.exec(line);
         if (read?.[2] !== undefined && read[3] !== undefined) {
-            const records = JSON.parse(read[2]) as { lag_drift_histogram? : number[] };
-            offScreen.push({ viewport : read[1] === undefined, driftMs : records.lag_drift_histogram ?? [], frameGapMs : Number(read[3]), busyChecksMs : read[4] === undefined ? [] : (JSON.parse(read[4]) as number[]) });
+            // The logs before version 0.6.0 of lag name the drift metric lag_drift_histogram
+            const records = JSON.parse(read[2]) as { "lag.drift.delay"? : number[]; lag_drift_histogram? : number[] };
+            offScreen.push({ viewport : read[1] === undefined, driftMs : records["lag.drift.delay"] ?? records.lag_drift_histogram ?? [], frameGapMs : Number(read[3]), busyChecksMs : read[4] === undefined ? [] : (JSON.parse(read[4]) as number[]) });
         }
     }
     return { failed : [...failed], offScreen };

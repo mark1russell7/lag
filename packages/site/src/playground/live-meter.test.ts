@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LiveMeter } from "./live-meter";
+import { LiveMeter, displayUnit } from "./live-meter";
 
 function meterAt(times : number[]) : LiveMeter {
     let index = 0;
@@ -44,6 +44,16 @@ describe("LiveMeter", () => {
         expect(meter.read("h")?.samples.map(sample => sample.value)).toEqual([2, 3, 4]);
         expect(meter.read("h")?.count).toBe(4);
         expect(meter.samplesSince("h", 3).map(sample => sample.value)).toEqual([3, 4]);
+    });
+
+    it("keeps the values of a histogram in seconds in milliseconds, and keeps the other units", () => {
+        const meter = meterAt([1]);
+        meter.createHistogram("delay", { unit : "s" }).record(0.25);
+        meter.createHistogram("score", { unit : "1" }).record(0.25);
+        expect(meter.read("delay")).toMatchObject({ unit : "ms", total : 250 });
+        expect(meter.read("score")).toMatchObject({ unit : "1", total : 0.25 });
+        expect(displayUnit("s")).toBe("ms");
+        expect(displayUnit("By")).toBe("By");
     });
 
     it("shares one instrument for the same name", () => {

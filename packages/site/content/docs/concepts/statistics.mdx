@@ -61,7 +61,7 @@ The research recommends the open-loop stream of worker heartbeats as the primary
 The heartbeat also has limits:
 
 - **The sampling rate.** With one heartbeat each second, a block of B milliseconds delays a heartbeat with a probability of approximately min(1, B / 1000). Thus a block of 50 ms delays a heartbeat with a probability of 5%. One page gives a small number of samples, but the samples of many pages give the distribution. To change the interval, set `workerHeartbeatIntervalMs` in `createBrowserDeps()`.
-- **The send time.** The worker stamps the time when it sends the heartbeat, not the time when it planned to send it. If the timer of the worker is late, the heartbeat starts late, and its delay does not contain the lateness. The worker reports the lateness in `lag_worker_self_lag_histogram`. The research recommends the planned time as the stamp.
+- **The send time.** The worker stamps the time when it sends the heartbeat, not the time when it planned to send it. If the timer of the worker is late, the heartbeat starts late, and its delay does not contain the lateness. The worker reports the lateness in `lag.worker.self_lag`. The research recommends the planned time as the stamp.
 - **The priority.** Chromium can do input and rendering work before a message task. Thus the heartbeat measures the delay of messages, which can be different from the delay of input. The research marks this point as an inference.
 - **Hidden pages.** The worker monitor pauses while the page is hidden. Refer to [measurement validity](/docs/concepts/measurement-validity).
 
@@ -69,24 +69,24 @@ The heartbeat also has limits:
 
 DriftLag reports, for each window of approximately 100 ms, its duration minus the idle duration of its steps. Each block in the window adds approximately its duration to the lag. Thus the sum of all samples is approximately the blocked time.
 
-The rate of the sum is the blocked time in milliseconds for each second. Divide it by 1000 to get the fraction of the time that the main thread was blocked. With native histograms, this query gives the fraction for each page:
+The metric records seconds. Thus the rate of the sum is the blocked time in seconds for each second: the fraction of the time that the main thread was blocked. With native histograms, this query gives the fraction for each page:
 
 ```promql
-histogram_sum(rate(lag_drift_histogram[5m])) / 1000
+histogram_sum(rate(lag_drift_delay[5m]))
 ```
 
 This rate uses the wall time of the range. A page that was hidden in a part of the range has no samples for that part. Thus the query gives a fraction that is too low for the visible time. The count of the windows gives the measured time. Each window has an idle part of approximately 100 ms, and its blocked part is its lag. This query gives the blocked fraction of the measured time for all pages:
 
 ```promql
-sum(histogram_sum(rate(lag_drift_histogram[5m])))
+sum(histogram_sum(rate(lag_drift_delay[5m])))
 /
 (
-  100 * sum(histogram_count(rate(lag_drift_histogram[5m])))
-  + sum(histogram_sum(rate(lag_drift_histogram[5m])))
+  0.1 * sum(histogram_count(rate(lag_drift_delay[5m])))
+  + sum(histogram_sum(rate(lag_drift_delay[5m])))
 )
 ```
 
-With explicit-bucket histograms, use `rate(lag_drift_histogram_sum[5m])` and `rate(lag_drift_histogram_count[5m])` in the same way. Refer to [metrics model](/docs/concepts/metrics-model).
+With explicit-bucket histograms, use `rate(lag_drift_delay_sum[5m])` and `rate(lag_drift_delay_count[5m])` in the same way. Refer to [metrics model](/docs/concepts/metrics-model).
 
 Two effects change this fraction:
 

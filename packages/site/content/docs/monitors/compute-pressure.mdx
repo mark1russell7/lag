@@ -28,7 +28,7 @@ The monitor answers this question: was the device itself busy while the page was
 
 1. The monitor makes a `PressureObserver`. As in the current [specification](https://www.w3.org/TR/compute-pressure/), the constructor gets only the callback.
 2. It uses `observe(source, { sampleInterval: 1000 })` for each source of its list. The default list is `["cpu"]`.
-3. For each record, it keeps the latest state of the source, and the factory records the ordinal in `lag_pressure_state_histogram` with the attribute `source`.
+3. For each record, it keeps the latest state of the source, and the factory records the ordinal in `lag.pressure.state` with the attribute `source`.
 
 When `observe()` rejects a source, or throws an error for it at once, the monitor logs a warning for that source. It observes the other sources. When the constructor fails, it logs a warning and gets no records. `getCurrentState(source)` gives the latest state of a source. `getWorstStateOrdinal()` gives the highest ordinal of all sources, or −1 before the first record.
 

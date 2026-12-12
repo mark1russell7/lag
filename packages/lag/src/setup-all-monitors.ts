@@ -247,7 +247,7 @@ function createConditions(deps : AllMonitorDeps, lifecycle : LifecycleStateMachi
         onDiscard : (reason) => discarded.add(1, { reason }),
         onStall : (kind, valueMs, startTime) => {
             stalls.add(1, { kind });
-            stallDuration.record(valueMs, { kind });
+            stallDuration.record(valueMs / 1000, { kind });
             const options = occurredAtClockTime(deps.absoluteClock, deps.clock, startTime);
             deps.events?.emit(EVENTS.stall.name, { kind, duration_ms : valueMs }, options);
             if (options.time !== undefined) recordSpan(deps, SPANS.stall.name, options.time, options.time + valueMs, { kind, duration_ms : valueMs });

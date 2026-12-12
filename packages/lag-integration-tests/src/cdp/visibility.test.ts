@@ -31,22 +31,22 @@ describe("A hidden page (a second page in front)", () => {
             await wait(1_500);
 
             const { hiddenAt, visibleAt } = hiddenInterval(page.transitions);
-            const workerAfter = page.after("lag_worker_main_block_histogram", visibleAt).map(r => r.value);
+            const workerAfter = page.after("lag.worker.main_block", visibleAt).map(r => r.value);
             console.log(`Hidden for ${(visibleAt - hiddenAt).toFixed(0)} ms, ${ticks} timer ticks while hidden; ` +
                 `transitions: ${page.transitions.map(t => `${t.from}->${t.to}:${t.trigger}`).join(", ")}; ` +
-                `discarded: ${JSON.stringify(page.tee.records("lag_samples_discarded").map(r => r.attributes?.["reason"]))}`);
-            await recordMeasurement("cdp/after-hidden/lag_worker_main_block_histogram", "ms", workerAfter, { scenario : "after-hidden" });
+                `discarded: ${JSON.stringify(page.tee.records("lag.discarded_samples").map(r => r.attributes?.["reason"]))}`);
+            await recordMeasurement("cdp/after-hidden/lag.worker.main_block", "ms", workerAfter, { scenario : "after-hidden" });
 
             expect(page.transitions.map(t => `${t.to}:${t.trigger}`)).toEqual(["hidden:visibilitychange", expect.stringMatching(/^(active|passive):visibilitychange$/)]);
             expect(ticks).toBeGreaterThan(50);
             for (const metric of PAUSED_METRICS) {
                 expect(page.between(metric, hiddenAt, visibleAt), metric).toEqual([]);
             }
-            expect(page.after("lag_drift_histogram", visibleAt).length).toBeGreaterThan(5);
+            expect(page.after("lag.drift.delay", visibleAt).length).toBeGreaterThan(5);
             expect(workerAfter.length).toBeGreaterThan(3);
             // The hidden period is not lag: the heartbeats after it are prompt
             expect(Math.max(...workerAfter)).toBeLessThan(200);
-            for (const record of page.tee.records("lag_samples_discarded")) {
+            for (const record of page.tee.records("lag.discarded_samples")) {
                 expect(record.attributes?.["reason"]).toBe("hidden");
             }
         } finally {

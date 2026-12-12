@@ -57,14 +57,14 @@ describe("A frozen page (CDP Page.setWebLifecycleState)", () => {
             await wait(1_500);
 
             const { hiddenAt, visibleAt } = hiddenInterval(page.transitions);
-            const discarded = page.tee.records("lag_samples_discarded").map(r => r.attributes?.["reason"]);
-            const driftAfter = page.after("lag_drift_histogram", visibleAt).map(r => r.value);
-            const workerAfter = page.after("lag_worker_main_block_histogram", visibleAt).map(r => r.value);
+            const discarded = page.tee.records("lag.discarded_samples").map(r => r.attributes?.["reason"]);
+            const driftAfter = page.after("lag.drift.delay", visibleAt).map(r => r.value);
+            const workerAfter = page.after("lag.worker.main_block", visibleAt).map(r => r.value);
             console.log(`Frozen ${frozenMs} ms; hidden for ${(visibleAt - hiddenAt).toFixed(0)} ms; discarded: ${JSON.stringify(discarded)}; ` +
                 `after the resume: ${driftAfter.length} drift samples (max ${Math.max(...driftAfter).toFixed(1)} ms), ` +
                 `${workerAfter.length} heartbeats (max ${Math.max(...workerAfter).toFixed(1)} ms)`);
-            await recordMeasurement("cdp/freeze/lag_drift_histogram", "ms", driftAfter, { scenario : "after-freeze" });
-            await recordMeasurement("cdp/freeze/lag_worker_main_block_histogram", "ms", workerAfter, { scenario : "after-freeze" });
+            await recordMeasurement("cdp/freeze/lag.drift.delay", "ms", driftAfter, { scenario : "after-freeze" });
+            await recordMeasurement("cdp/freeze/lag.worker.main_block", "ms", workerAfter, { scenario : "after-freeze" });
 
             expect(page.transitions.map(describeTransition)).toContain("hidden->frozen:freeze");
             expect(page.transitions.map(describeTransition)).toContain("frozen->hidden:resume");
@@ -77,15 +77,15 @@ describe("A frozen page (CDP Page.setWebLifecycleState)", () => {
             //    (DriftLag can show false lag here: see DriftLag.granularity.test.ts in @mark1russell7/lag.)
             expect(Math.max(...workerAfter)).toBeLessThan(200);
             expect(Math.max(...driftAfter)).toBeLessThan(frozenMs / 2);
-            expect(page.tee.values("lag_stalls")).toEqual([]);
+            expect(page.tee.values("lag.stalls")).toEqual([]);
             // 3. A sample that overlapped the hidden or frozen interval was discarded, with that reason
             for (const reason of discarded) expect(["hidden", "frozen"]).toContain(reason);
             // 4. They continue after the resume
             expect(driftAfter.length).toBeGreaterThan(5);
             expect(workerAfter.length).toBeGreaterThan(3);
             // 5. The lifecycle counter has the freeze and the resume
-            expect(page.tee.total("lag_lifecycle_transitions", { to : "frozen", trigger : "freeze" })).toBe(1);
-            expect(page.tee.total("lag_lifecycle_transitions", { from : "frozen", trigger : "resume" })).toBe(1);
+            expect(page.tee.total("lag.lifecycle.transitions", { to : "frozen", trigger : "freeze" })).toBe(1);
+            expect(page.tee.total("lag.lifecycle.transitions", { from : "frozen", trigger : "resume" })).toBe(1);
         } finally {
             page.stop();
         }

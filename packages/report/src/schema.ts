@@ -100,7 +100,7 @@ export type MutationReport = {
 export type Measurement = {
     /** The ID of the suite that recorded the values. */
     suiteId : string;
-    /** A unique name in the suite, for example "stress/heavy/lag_drift_histogram". */
+    /** A unique name in the suite, for example "stress/heavy/lag.drift.delay". */
     name : string;
     unit : string;
     values : number[];

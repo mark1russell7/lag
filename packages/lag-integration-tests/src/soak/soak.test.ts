@@ -97,14 +97,14 @@ describe("Soak: all monitors under a mixed workload", () => {
         console.log(`Soak ${(SOAK_MS / 60_000).toFixed(1)} min: heap after GC ${(first / 1e6).toFixed(2)} -> ${(last / 1e6).toFixed(2)} MB ` +
             `(max ${(max / 1e6).toFixed(2)} MB), trend after the warmup ${(trend / 1e3).toFixed(1)} kB/min; ` +
             `samples: ${heap.map(s => `${s.minute.toFixed(2)}:${(s.used / 1e6).toFixed(2)}`).join(" ")}; ` +
-            `drift samples ${meter.count("lag_drift_histogram")} (max ${meter.max("lag_drift_histogram").toFixed(0)} ms), ` +
-            `heartbeats ${meter.count("lag_worker_main_block_histogram")}, pending timers at most ${pendingPeak}, errors ${logger.messages.filter(m => m.level === "error").length}`);
+            `drift samples ${meter.count("lag.drift.delay")} (max ${meter.max("lag.drift.delay").toFixed(0)} ms), ` +
+            `heartbeats ${meter.count("lag.worker.main_block")}, pending timers at most ${pendingPeak}, errors ${logger.messages.filter(m => m.level === "error").length}`);
 
         await recordMeasurement("soak/heap/js_heap_used_after_gc", "By", heap.map(sample => sample.used));
         await recordBudget({ name : "Soak: heap growth after the warmup, after GC", unit : "kB/min", value : trend / 1_000, limit : MAX_SLOPE_BYTES_PER_MINUTE / 1_000 });
 
         expect(logger.messages.filter(message => message.level === "error")).toEqual([]);
-        expect(meter.count("lag_drift_histogram")).toBeGreaterThan(SOAK_MS / 1_000);
+        expect(meter.count("lag.drift.delay")).toBeGreaterThan(SOAK_MS / 1_000);
         // The monitors keep a few timers at a time, never more as time goes on
         expect(pendingPeak).toBeLessThan(20);
         expect(trend).toBeLessThan(MAX_SLOPE_BYTES_PER_MINUTE);

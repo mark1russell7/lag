@@ -7,7 +7,7 @@ describe("readme-metrics", () => {
     it("makes one row for each metric of the catalog", () => {
         const table = renderMetricTable(METRIC_CATALOG);
         expect(table.split("\n")).toHaveLength(METRIC_CATALOG.length + 2);
-        expect(table).toContain("| DriftLag | `lag_drift_histogram` | histogram | `ms` |");
+        expect(table).toContain("| DriftLag | `lag.drift.delay` | histogram | `ms` |");
         expect(table).toContain("`outcome`");
     });
 

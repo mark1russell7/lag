@@ -105,7 +105,7 @@ Mimir translates each OTLP metric to Prometheus series:
 - `service.instance.id` becomes the `instance` label. Thus each page load writes its own series.
 - `promote_otel_resource_attributes` copies `service.name`, `service.namespace`, `service.version`, `deployment.environment.name`, `browser.platform` and `browser.mobile` to labels on each series, for example `service_name`. These attributes are constant for an SDK instance, so they add no series.
 - The other resource attributes go to the `target_info` series.
-- The metric names do not change. Mimir adds no unit suffix and no `_total` suffix, because `otel_metric_suffixes_enabled` is false. For example, `lag_drift_histogram` (unit `ms`) stays `lag_drift_histogram`, and the counter `lag_stalls` stays `lag_stalls`.
+- Mimir changes each dot of a metric name to an underscore. It adds no unit suffix and no `_total` suffix, because `otel_metric_suffixes_enabled` is false. For example, `lag.drift.delay` (unit `s`) becomes `lag_drift_delay`, and the counter `lag.stalls` becomes `lag_stalls`.
 
 PromQL shows an info notice for `rate()` on a counter without the `_total` suffix. The notice has no effect on the result.
 
@@ -157,19 +157,19 @@ The quantile rules first sum the rates of all page loads, then they take the qua
 
 The latency rules use these histograms:
 
-- `lag_drift_histogram`
-- `lag_macrotask_histogram`
-- `lag_worker_main_block_histogram`
-- `lag_loaf_blocking_histogram`
-- `lag_event_duration_histogram`
-- `lag_frame_delta_histogram`
+- `lag.drift.delay`
+- `lag.macrotask.delay`
+- `lag.worker.main_block`
+- `lag.long_animation_frame.blocking_duration`
+- `lag.event_timing.duration`
+- `lag.frame.delta`
 
-The vital rules use the five `lag_web_vital_*_histogram` metrics. Mimir accepts at most 20 rules in one group (`ruler_max_rules_per_rule_group`).
+The vital rules use the five vital metrics `lag_page_view_inp`, `lag_page_view_lcp`, `lag_page_view_cls`, `lag_page_view_fcp` and `lag_page_view_ttfb`. Mimir accepts at most 20 rules in one group (`ruler_max_rules_per_rule_group`).
 
 Use the recorded series for long time ranges. To get a quantile of many services, sum the `rate5m` series first. Do not sum or average the recorded quantiles. For example, the Lag Monitor dashboard gets the p95 of all selected services with this query:
 
 ```promql
-histogram_quantile(0.95, sum(service_name:lag_drift_histogram:rate5m{service_name=~"$service_name"}))
+histogram_quantile(0.95, sum(service_name:lag_drift_delay:rate5m{service_name=~"$service_name"}))
 ```
 
 The [long range row](/docs/operations/dashboards#long-range-recording-rules-all-page-loads) of the dashboard uses the rules. The rules sum all page loads, thus the Page load variable of the dashboard does not apply to them. Mimir reads the rule file again every 10 minutes. To load a change at once, restart Mimir:
@@ -395,7 +395,7 @@ The `e2e` project of `@lag/integration-tests` uses the stack:
 - `pnpm test:e2e` starts the stack with `infra:up`. Then it starts `lag-monitors.test.ts` and `stress.test.ts` in Chromium.
 - The tests export with otel-ts to `http://localhost:4318`, each 5 s.
 - The tests use the default histograms of otel-ts, which are explicit-bucket histograms. Thus the histogram panels of the Lag Monitor dashboard do not show their data.
-- In the `e2e` project, the tests must find the `_count` series of `lag_drift_histogram` in Mimir. The query accepts the label `service_name` or `job`, and the unit suffix `_milliseconds`.
+- In the `e2e` project, the tests must find the `_count` series of `lag.drift.delay` in Mimir. The query changes the dots of the name to underscores. It accepts the label `service_name` or `job`, and the unit suffix `_seconds`.
 
 ## Stop the stack
 

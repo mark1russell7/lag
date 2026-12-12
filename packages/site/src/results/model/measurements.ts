@@ -4,7 +4,7 @@ import { summarize, type Summary } from "../../lib/stats";
 /**
  * Measurements of the same metric, from different suites or profiles. The
  * metric is the last part of the measurement name: the family of
- * "stress/heavy/lag_drift_histogram" is "lag_drift_histogram".
+ * "stress/heavy/lag.drift.delay" is "lag.drift.delay".
  */
 export type MeasurementFamily = {
     key : string;

@@ -8,8 +8,8 @@ import type { MeasurementConditions } from "../measurement-conditions.js";
 
 /**
  * This factory makes a `ClockDriftMonitor` that records into
- * `lag_clock_skew_histogram` (the absolute skew of each sample) and into the
- * `lag_clock_jumps` counter, with the attributes `direction` and `kind`.
+ * `lag.clock.skew` (the absolute skew of each sample) and into the
+ * `lag.clock.jumps` counter, with the attributes `direction` and `kind`.
  * With `deps.events`, each discontinuity also sends a `lag.clock.jump` event.
  *
  * The monitor does not pause while the page is hidden, because the device
@@ -29,7 +29,7 @@ export function createInstrumentedClockDrift(
 
         const clock = deps.absoluteClock ?? createAbsoluteClock(deps.performance);
         const monitor = new ClockDriftMonitor(
-            ({ skewMs }) => skewHist.record(Math.abs(skewMs)),
+            ({ skewMs }) => skewHist.record(Math.abs(skewMs) / 1000),
             (jump) => {
                 jumps.add(1, { direction : jump.direction, kind : jump.kind });
                 if (jump.kind === "suspend" && conditions) {

@@ -118,37 +118,37 @@ describe("Lag Monitor Integration", () => {
 
     it("DriftLag measures a blocked main thread", async (ctx) => {
         await wait(300);
-        const before = tee.values("lag_drift_histogram").length;
+        const before = tee.values("lag.drift.delay").length;
         blockMainThread(300);
         const blockEnd = performance.now();
         // The window of the block ends after the block. The first window of the page can be long: in WebKit
         // on Windows, it had up to 30 steps of 15.6 ms and the blocking of the start of the page. A read
         // 300 ms after the block found no window in 2 of 37 runs with four engines in parallel.
-        const ended = await waitUntil(() => tee.records("lag_drift_histogram").some(r => r.time >= blockEnd), 2_000);
+        const ended = await waitUntil(() => tee.records("lag.drift.delay").some(r => r.time >= blockEnd), 2_000);
 
-        const max = tee.max("lag_drift_histogram");
+        const max = tee.max("lag.drift.delay");
         console.log(`DriftLag max after a 300ms block: ${max.toFixed(1)}ms`);
         // Safari on a CI runner can throttle the timers of its page ("visually idle"). Then DriftLag records no window.
         ctx.skip(!ended && driftLogs.at(-1) === DRIFT_THROTTLED, "The browser throttles the timers of this page: DriftLag records no window.");
         expect(ended, "a DriftLag window ends in 2 s after the block").toBe(true);
-        await recordMeasurement("integration/block-300ms/lag_drift_histogram", "ms", tee.values("lag_drift_histogram").slice(before), { scenario : "block-300ms" });
+        await recordMeasurement("integration/block-300ms/lag.drift.delay", "ms", tee.values("lag.drift.delay").slice(before), { scenario : "block-300ms" });
         expect(max).toBeGreaterThan(200);
     });
 
     it("the worker measures main-thread blocking from outside the main thread", async () => {
         await wait(500);
-        const before = tee.values("lag_worker_main_block_histogram").length;
-        const selfBefore = tee.values("lag_worker_self_lag_histogram").length;
+        const before = tee.values("lag.worker.main_block").length;
+        const selfBefore = tee.values("lag.worker.self_lag").length;
         expect(before).toBeGreaterThan(0);
 
         blockMainThread(500);
         await wait(300);
 
-        const after = tee.values("lag_worker_main_block_histogram").slice(before);
-        const selfDuring = tee.values("lag_worker_self_lag_histogram").slice(selfBefore);
+        const after = tee.values("lag.worker.main_block").slice(before);
+        const selfDuring = tee.values("lag.worker.self_lag").slice(selfBefore);
         const max = Math.max(...after);
         console.log(`Worker heartbeat max wait after a 500ms block: ${max.toFixed(1)}ms (${after.length} heartbeats)`);
-        await recordMeasurement("integration/block-500ms/lag_worker_main_block_histogram", "ms", after, { scenario : "block-500ms" });
+        await recordMeasurement("integration/block-500ms/lag.worker.main_block", "ms", after, { scenario : "block-500ms" });
         // Heartbeats sent early in the block wait for most of it
         expect(max).toBeGreaterThan(300);
         // The worker keeps its own timer during the block of the main thread: its lag stays far below
@@ -161,12 +161,12 @@ describe("Lag Monitor Integration", () => {
     it("FrameTimingMonitor records frames", async (ctx) => {
         // The browser itself: Safari on a CI runner sometimes renders no frames for its window
         const watch = watchAnimationFrames();
-        const recorded = await waitUntil(() => tee.values("lag_frame_delta_histogram").length > 5, 3_000);
+        const recorded = await waitUntil(() => tee.values("lag.frame.delta").length > 5, 3_000);
         const frames = watch.stop();
         // A skip only when the browser also rendered almost no frames: else the monitor missed them
         ctx.skip(!recorded && frames.count <= 5, `The browser rendered ${frames.count} animation frames in 3 s (${pageState()}). ` +
             "Then no frame monitor can record frames.");
-        expect(tee.values("lag_frame_delta_histogram").length).toBeGreaterThan(5);
+        expect(tee.values("lag.frame.delta").length).toBeGreaterThan(5);
     });
 
     it("LongAnimationFrameMonitor records every long frame the browser reports", async (ctx) => {
@@ -186,7 +186,7 @@ describe("Lag Monitor Integration", () => {
         await wait(500);
         observer.disconnect();
 
-        const blocking = tee.values("lag_loaf_blocking_histogram");
+        const blocking = tee.values("lag.long_animation_frame.blocking_duration");
         console.log(`LoAF blocking durations — browser: [${raw.join(", ")}], monitor: [${blocking.join(", ")}]`);
         expect(blocking).toEqual(raw);
     });
@@ -220,14 +220,14 @@ describe("Lag Monitor Integration", () => {
         expect(vitals["INP"]!.attribution).toMatchObject({ interaction_target : "#slow-button", interaction_type : "pointer" });
         expect(Number(vitals["INP"]!.attribution["processing_duration_ms"])).toBeGreaterThanOrEqual(110);
         // The Event Timing monitor sees the same interaction
-        expect(tee.max("lag_event_duration_histogram")).toBeGreaterThanOrEqual(119);
+        expect(tee.max("lag.event_timing.duration")).toBeGreaterThanOrEqual(119);
     });
 
     it("MacrotaskLag, SchedulingFairness and idle monitors sample within one 5s cycle", async (ctx) => {
         // A sample comes in each cycle of 5 s. The iOS Simulator can stop the timers of the page for some
         // seconds (a wait of 5.5 s took 16.9 s in CI), thus the test waits for the first sample, up to 20 s.
         const timers = watchTimers({ stallMs : 1_000 });
-        const sampled = await waitUntil(() => tee.values("lag_macrotask_histogram").length > 0 && tee.values("lag_scheduling_message_channel_histogram").length > 0, 20_000);
+        const sampled = await waitUntil(() => tee.values("lag.macrotask.delay").length > 0 && tee.values("lag.scheduling.message_channel.delay").length > 0, 20_000);
         const stats = timers.stop();
         console.log(`Timer chain of 5 ms during the wait: ${stats.count} callbacks, longest gap ${Math.round(stats.maxGapMs)} ms, ` +
             `${stats.stalls.length} gaps of more than 1 s, at most ${Math.round(stats.longestRunMs)} ms without such a gap, a sample: ${sampled} (${pageState()})`);
@@ -240,10 +240,10 @@ describe("Lag Monitor Integration", () => {
             `The browser stopped the timers of the page: the longest gap of a chain of 5 ms timers was ${Math.round(stats.maxGapMs)} ms, ` +
             `and the timers operated for at most ${Math.round(stats.longestRunMs)} ms without a gap of more than 1 s, less than two cycles of 5 s and 1 s (${pageState()}).`);
 
-        expect(tee.values("lag_macrotask_histogram").length).toBeGreaterThan(0);
-        expect(tee.values("lag_scheduling_message_channel_histogram").length).toBeGreaterThan(0);
+        expect(tee.values("lag.macrotask.delay").length).toBeGreaterThan(0);
+        expect(tee.values("lag.scheduling.message_channel.delay").length).toBeGreaterThan(0);
         if (features.requestIdleCallback.supported) {
-            expect(tee.values("lag_idle_time_remaining_histogram").length).toBeGreaterThan(0);
+            expect(tee.values("lag.idle.time_remaining").length).toBeGreaterThan(0);
         } else {
             expect(handles.idleMonitor).toBeUndefined();
         }
@@ -251,8 +251,8 @@ describe("Lag Monitor Integration", () => {
 
     it("MemoryMonitor samples the heap through performance.memory", (ctx) => {
         ctx.skip(!features.performanceMemory.supported, features.performanceMemory.reason);
-        expect(tee.max("lag_memory_used_bytes_histogram")).toBeGreaterThan(0);
-        expect(tee.records("lag_memory_used_bytes_histogram")[0]?.attributes).toEqual({ source : "legacy" });
+        expect(tee.max("lag.memory.used")).toBeGreaterThan(0);
+        expect(tee.records("lag.memory.used")[0]?.attributes).toEqual({ source : "legacy" });
     });
 
     it("ClockReliabilityChecker reports the clock resolution", () => {
@@ -278,7 +278,7 @@ describe("Lag Monitor Integration", () => {
         console.log(`GCSignalDetector: before=${before} after=${after} delta=${after - before}`);
         // The engine decides when to GC, so the count itself is informational
         expect(after).toBeGreaterThanOrEqual(before);
-        expect(tee.values("lag_gc_events").length).toBe(after);
+        expect(tee.values("lag.gc.collections").length).toBe(after);
     });
 
     it("emits a synthetic log to verify the Loki bridge", () => {
@@ -308,9 +308,9 @@ describe("Lag Monitor Integration", () => {
         await otel.shutdown();
         // Alloy batches for up to 1 s before it forwards to Mimir. Without the stack, one query returns 0 at once.
         const driftCount = inject("e2e")
-            ? await waitForMimirCount("lag_drift_histogram", SERVICE_NAME, 45_000)
-            : await queryMimirCount("lag_drift_histogram", SERVICE_NAME);
-        console.log(`Mimir: lag_drift_histogram_count=${driftCount}`);
+            ? await waitForMimirCount("lag.drift.delay", SERVICE_NAME, 45_000)
+            : await queryMimirCount("lag.drift.delay", SERVICE_NAME);
+        console.log(`Mimir: lag_drift_delay_count=${driftCount}`);
         // Required in the e2e project (pnpm test:e2e starts the Grafana stack); optional elsewhere
         if (inject("e2e")) {
             expect(driftCount).toBeGreaterThan(0);

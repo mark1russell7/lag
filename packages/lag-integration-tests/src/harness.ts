@@ -62,7 +62,7 @@ export type RecordedValue = {
 
 export type TeeMeter = {
     meter : Meter;
-    /** Every value recorded so far by the named histogram or counter. */
+    /** Every value recorded so far by the named histogram or counter. The values of a histogram in seconds are in milliseconds. */
     values(name : string) : number[];
     /** Every value with its attributes and time. */
     records(name : string) : RecordedValue[];
@@ -73,6 +73,11 @@ export type TeeMeter = {
     totalRecords() : number;
 };
 
+/** The factor from the unit of a histogram to the unit that the tests use: 1000 for seconds, else 1. */
+function toMillisecondsScale(unit : string | undefined) : number {
+    return unit === "s" ? 1000 : 1;
+}
+
 function matches(recorded : Attributes | undefined, wanted : Attributes | undefined) : boolean {
     if (!wanted) return true;
     return Object.entries(wanted).every(([key, value]) => recorded?.[key] === value);
@@ -80,7 +85,9 @@ function matches(recorded : Attributes | undefined, wanted : Attributes | undefi
 
 /**
  * This function wraps a real OTel meter, so that the tests can examine the
- * recorded values. The values also go to the exporter.
+ * recorded values. The values also go to the exporter. The duration
+ * histograms of lag record seconds. The tee keeps their values in
+ * milliseconds, thus the limits of the tests and the measurements stay in ms.
  */
 export function createTeeMeter(inner : Meter) : TeeMeter {
     const recorded = new Map<string, RecordedValue[]>();
@@ -92,9 +99,10 @@ export function createTeeMeter(inner : Meter) : TeeMeter {
 
     // A meter that keeps the values. The tee is a fan-out of the real meter and this meter.
     const recorder : Meter = {
-        createHistogram(name) {
+        createHistogram(name, options) {
             const records = sink(name);
-            return { record : (value, attributes) => void records.push({ value, attributes, time : performance.now() }) };
+            const scale = toMillisecondsScale(options.unit);
+            return { record : (value, attributes) => void records.push({ value : value * scale, attributes, time : performance.now() }) };
         },
         createCounter(name) {
             const records = sink(name);
@@ -114,7 +122,7 @@ export function createTeeMeter(inner : Meter) : TeeMeter {
     };
 }
 
-/** The count, sum and maximum of each instrument, in constant memory (for long runs). */
+/** The count, sum and maximum of each instrument, in constant memory (for long runs). A histogram in seconds gives milliseconds, as in the tee meter. */
 export type SummaryMeter = {
     meter : Meter;
     count(name : string) : number;
@@ -140,7 +148,10 @@ export function createSummaryMeter() : SummaryMeter {
     };
     return {
         meter : {
-            createHistogram : (name) => ({ record : (value) => add(name, value) }),
+            createHistogram : (name, options) => {
+                const scale = toMillisecondsScale(options.unit);
+                return { record : (value) => add(name, value * scale) };
+            },
             createCounter : (name) => ({ add : (value) => add(name, value) }),
         },
         count : (name) => summaries.get(name)?.count ?? 0,
@@ -155,14 +166,16 @@ export function createSummaryMeter() : SummaryMeter {
  * accepts a native histogram and a classic histogram (a `_count` series).
  * Mimir translates the `service.name` attribute of the OTLP resource into the
  * `job` label. A `service_name` label exists only if Mimir promotes the
- * attribute. The query accepts both, and the `_milliseconds` unit suffix that
- * Mimir adds when it is configured to.
+ * attribute. The query accepts both. Mimir changes each dot of the name to an
+ * underscore: `lag.drift.delay` becomes `lag_drift_delay`. The query also
+ * accepts the `_seconds` unit suffix that Mimir adds when it is configured to.
  */
 export async function queryMimirCount(metric : string, service : string) : Promise<number> {
     // A native histogram (an exponential histogram of OTLP) is one series: histogram_count() gives its count.
     // A classic histogram has a _count series.
-    const native = `__name__=~"${metric}(_milliseconds)?"`;
-    const classic = `__name__=~"${metric}(_milliseconds)?_count"`;
+    const name = metric.replace(/./g, "_");
+    const native = `__name__=~"${name}(_seconds)?"`;
+    const classic = `__name__=~"${name}(_seconds)?_count"`;
     const query = [
         `sum(histogram_count({${native}, service_name="${service}"}))`,
         `sum(histogram_count({${native}, job=~"(.+/)?${service}"}))`,

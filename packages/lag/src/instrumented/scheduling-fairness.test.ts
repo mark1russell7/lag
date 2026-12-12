@@ -75,9 +75,9 @@ describe("createInstrumentedSchedulingFairness", () => {
         t.handle.stop();
 
         expect(t.handle.monitor).toBeDefined();
-        expect(t.meter.values("lag_scheduling_microtask_histogram")).toEqual([2]);
-        expect(t.meter.values("lag_scheduling_macrotask_histogram")).toEqual([6]);
-        expect(t.meter.values("lag_scheduling_message_channel_histogram")).toEqual([30]);
+        expect(t.meter.values("lag.scheduling.microtask.delay")).toEqual([0.002]);
+        expect(t.meter.values("lag.scheduling.macrotask.delay")).toEqual([0.006]);
+        expect(t.meter.values("lag.scheduling.message_channel.delay")).toEqual([0.03]);
     });
 
     it("with measurement conditions, validates a cycle by its longest latency", () => {
@@ -85,11 +85,11 @@ describe("createInstrumentedSchedulingFairness", () => {
 
         // The timeout waits 6 s: the cycle is an outlier that waits for late evidence
         t.cycle(1_000, 6_000);
-        expect(t.meter.values("lag_scheduling_macrotask_histogram")).toEqual([]);
+        expect(t.meter.values("lag.scheduling.macrotask.delay")).toEqual([]);
         vi.advanceTimersByTime(2_000);
 
-        expect(t.meter.values("lag_scheduling_macrotask_histogram")).toEqual([6_000]);
-        expect(t.meter.values("lag_scheduling_microtask_histogram")).toEqual([2]);
+        expect(t.meter.values("lag.scheduling.macrotask.delay")).toEqual([6]);
+        expect(t.meter.values("lag.scheduling.microtask.delay")).toEqual([0.002]);
     });
 
     it("with measurement conditions, stops while the page is hidden and starts again when it is visible", () => {
@@ -111,7 +111,7 @@ describe("createInstrumentedSchedulingFairness", () => {
         t.fake.setVisibility("hidden");
         t.fake.setVisibility("visible");
 
-        expect(t.meter.values("lag_scheduling_macrotask_histogram")).toEqual([]);
+        expect(t.meter.values("lag.scheduling.macrotask.delay")).toEqual([]);
         expect(vi.getTimerCount()).toBe(0);
         expect(t.intervalActive()).toBe(false);
     });

@@ -18,7 +18,7 @@ export type HeapUsage = {
 
 /** One set of values from a test, for the results collector. */
 export type MeasurementPayload = {
-    /** A unique name in the suite, for example "stress/heavy/lag_drift_histogram". The last segment is the metric. */
+    /** A unique name in the suite, for example "stress/heavy/lag.drift.delay". The last segment is the metric. */
     name : string;
     unit : string;
     values : number[];

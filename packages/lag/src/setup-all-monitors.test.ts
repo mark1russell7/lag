@@ -375,10 +375,10 @@ describe("setupAllMonitors", () => {
 
     it("flush() records the pending Web Vitals, for the before-flush hook of an exporter", async () => {
         await generateActivity(browser);
-        expect(browser.meter.values("lag_web_vital_fcp_histogram")).toEqual([]);
+        expect(browser.meter.values("lag.page_view.fcp")).toEqual([]);
 
         handles.flush();
-        expect(browser.meter.values("lag_web_vital_fcp_histogram")).toEqual([40]);
+        expect(browser.meter.values("lag.page_view.fcp")).toEqual([0.04]);
     });
 
     it("records each Web Vital once for each page view, and sends events with the semantic-convention names", async () => {
@@ -387,12 +387,12 @@ describe("setupAllMonitors", () => {
         browser.setVisibility("visible");
         browser.setVisibility("hidden");
 
-        expect(browser.meter.values("lag_web_vital_ttfb_histogram")).toEqual([120]);
-        expect(browser.meter.values("lag_web_vital_fcp_histogram")).toEqual([40]);
-        expect(browser.meter.values("lag_web_vital_lcp_histogram")).toEqual([60]);
-        expect(browser.meter.values("lag_web_vital_inp_histogram")).toEqual([43]);
-        expect(browser.meter.values("lag_web_vital_cls_histogram")).toEqual([0.013]);
-        expect(browser.meter.records().get("lag_web_vital_inp_histogram")![0]!.attributes).toEqual({ navigation_type : "navigate" });
+        expect(browser.meter.values("lag.page_view.ttfb")).toEqual([0.12]);
+        expect(browser.meter.values("lag.page_view.fcp")).toEqual([0.04]);
+        expect(browser.meter.values("lag.page_view.lcp")).toEqual([0.06]);
+        expect(browser.meter.values("lag.page_view.inp")).toEqual([0.043]);
+        expect(browser.meter.values("lag.page_view.cls")).toEqual([0.013]);
+        expect(browser.meter.records().get("lag.page_view.inp")![0]!.attributes).toEqual({ navigation_type : "navigate" });
 
         const view = handles.vitals!.getView();
         expect(browser.events.emit).toHaveBeenCalledWith("browser.web_vital", expect.objectContaining({
@@ -419,29 +419,29 @@ describe("setupAllMonitors", () => {
         browser.addLag(250);
         vi.advanceTimersByTime(1_000);
 
-        expect(Math.max(...browser.meter.values("lag_drift_histogram"))).toBe(250);
+        expect(Math.max(...browser.meter.values("lag.drift.delay"))).toBe(0.25);
         // + 1ms: fake timers run setTimeout(0), our fake message delivery, after 1ms (as Node does)
-        expect(Math.max(...browser.meter.values("lag_worker_main_block_histogram"))).toBe(251);
+        expect(Math.max(...browser.meter.values("lag.worker.main_block"))).toBe(0.251);
     });
 
     it("synchronizes the worker clock and records the offset", () => {
         vi.advanceTimersByTime(100);
-        expect(browser.meter.values("lag_worker_clock_offset_histogram").length).toBe(1);
+        expect(browser.meter.values("lag.worker.clock_offset").length).toBe(1);
         expect(handles.workerMonitor!.getClockSync()?.offsetMs).toBeCloseTo(0, 0);
     });
 
     it("discards a lag sample that overlaps a system suspend, after the worker reports it", async () => {
         await advance(1_000);
-        const before = browser.meter.values("lag_drift_histogram").length;
+        const before = browser.meter.values("lag.drift.delay").length;
 
         // The system sleeps for 60 s: both clocks jump, and every timer fires late
         vi.setSystemTime(Date.now() + 60_000);
         await advance(5_000);
 
-        expect(browser.meter.values("lag_drift_histogram").filter(v => v > 1_000)).toEqual([]);
-        expect(browser.meter.values("lag_drift_histogram").length).toBeGreaterThan(before);
+        expect(browser.meter.values("lag.drift.delay").filter(v => v > 1)).toEqual([]);
+        expect(browser.meter.values("lag.drift.delay").length).toBeGreaterThan(before);
         // The stall samples of all monitors are one episode
-        expect(browser.meter.records().get("lag_stalls")).toEqual([{ value : 1, attributes : { kind : "suspend" } }]);
+        expect(browser.meter.records().get("lag.stalls")).toEqual([{ value : 1, attributes : { kind : "suspend" } }]);
         expect(browser.reportHang).not.toHaveBeenCalled();
         expectCatalogInstruments(browser.meter);
         expectCatalogEvents(browser.events.emit);
@@ -459,10 +459,10 @@ describe("setupAllMonitors", () => {
 
         expect(browser.reportHang).toHaveBeenCalledWith(expect.objectContaining({ phase : "ended" }), expect.anything());
         // The stall samples of all monitors are one episode
-        expect(browser.meter.sum("lag_stalls")).toBe(1);
-        expect(browser.meter.sum("lag_main_thread_hangs")).toBe(1);
-        expect(Math.max(...browser.meter.values("lag_main_thread_hang_duration_histogram"))).toBeGreaterThanOrEqual(5_000);
-        expect(Math.max(...browser.meter.values("lag_worker_main_block_histogram"))).toBeGreaterThanOrEqual(7_000);
+        expect(browser.meter.sum("lag.stalls")).toBe(1);
+        expect(browser.meter.sum("lag.main_thread.hangs")).toBe(1);
+        expect(Math.max(...browser.meter.values("lag.main_thread.hang.duration"))).toBeGreaterThanOrEqual(5);
+        expect(Math.max(...browser.meter.values("lag.worker.main_block"))).toBeGreaterThanOrEqual(7);
         expect(browser.events.emit).toHaveBeenCalledWith("lag.main_thread.hang", expect.objectContaining({ phase : "ended" }), { time : expect.any(Number) });
         expect(browser.events.emit).toHaveBeenCalledWith("lag.stall", expect.objectContaining({ kind : "hang" }), { time : expect.any(Number) });
         expectCatalogInstruments(browser.meter);
@@ -475,7 +475,7 @@ describe("setupAllMonitors", () => {
         browser.document.visibilityState = "hidden";
         await advance(200);
 
-        expect(browser.meter.records().get("lag_samples_discarded")?.some(r => r.attributes?.["reason"] === "hidden")).toBe(true);
+        expect(browser.meter.records().get("lag.discarded_samples")?.some(r => r.attributes?.["reason"] === "hidden")).toBe(true);
         expectCatalogInstruments(browser.meter);
     });
 
@@ -484,7 +484,7 @@ describe("setupAllMonitors", () => {
         browser.shiftWallClock(-5_000);
         await advance(10_000);
 
-        expect(browser.meter.records().get("lag_clock_jumps")?.map(r => r.attributes)).toEqual([{ direction : "backward", kind : "step" }]);
+        expect(browser.meter.records().get("lag.clock.jumps")?.map(r => r.attributes)).toEqual([{ direction : "backward", kind : "step" }]);
         expect(browser.events.emit).toHaveBeenCalledWith("lag.clock.jump", expect.objectContaining({
             direction : "backward",
             kind : "step",
@@ -518,12 +518,12 @@ describe("setupAllMonitors", () => {
         await advance(6_000);
         browser.setVisibility("hidden");
         const paused = [
-            "lag_drift_histogram",
-            "lag_macrotask_histogram",
-            "lag_frame_delta_histogram",
-            "lag_idle_time_remaining_histogram",
-            "lag_scheduling_macrotask_histogram",
-            "lag_worker_main_block_histogram",
+            "lag.drift.delay",
+            "lag.macrotask.delay",
+            "lag.frame.delta",
+            "lag.idle.time_remaining",
+            "lag.scheduling.macrotask.delay",
+            "lag.worker.main_block",
         ];
         const counts = () => paused.map(name => browser.meter.values(name).length);
         const whenHidden = counts();
@@ -541,11 +541,11 @@ describe("setupAllMonitors", () => {
         browser.setVisibility("hidden");
         vi.advanceTimersByTime(5_000);
         browser.setVisibility("visible");
-        const before = browser.meter.values("lag_drift_histogram").length;
+        const before = browser.meter.values("lag.drift.delay").length;
 
         vi.advanceTimersByTime(100);
 
-        expect(browser.meter.values("lag_drift_histogram").length).toBe(before + 1);
+        expect(browser.meter.values("lag.drift.delay").length).toBe(before + 1);
     });
 
     it("gives each monitor of the registry through its typed getter", () => {
@@ -596,19 +596,19 @@ describe("setupAllMonitors", () => {
         // The main thread falls 6 s behind. Each timer-driven monitor gets a stall sample.
         browser.addLag(6_000);
         await advance(3_000);
-        expect(browser.meter.sum("lag_stalls")).toBe(0);
+        expect(browser.meter.sum("lag.stalls")).toBe(0);
 
         handles.stop();
 
-        expect(browser.meter.records().get("lag_stalls")).toEqual([{ value : 1, attributes : { kind : "hang" } }]);
-        expect(browser.meter.records().get("lag_stall_duration_histogram")).toEqual([{ value : expect.any(Number), attributes : { kind : "hang" } }]);
+        expect(browser.meter.records().get("lag.stalls")).toEqual([{ value : 1, attributes : { kind : "hang" } }]);
+        expect(browser.meter.records().get("lag.stall.duration")).toEqual([{ value : expect.any(Number), attributes : { kind : "hang" } }]);
     });
 
     it("counts lifecycle transitions", () => {
         browser.setVisibility("hidden");
         browser.setVisibility("visible");
 
-        const records = browser.meter.records().get("lag_lifecycle_transitions") ?? [];
+        const records = browser.meter.records().get("lag.lifecycle.transitions") ?? [];
         expect(records.map(r => r.attributes)).toEqual([
             { from : "active", to : "hidden", trigger : "visibilitychange" },
             { from : "hidden", to : "active", trigger : "visibilitychange" },
@@ -760,7 +760,7 @@ describe("setupAllMonitors degradation", () => {
         browser.addLag(6_000);
         await advance(5_000);
 
-        expect(browser.meter.sum("lag_stalls")).toBe(1);
+        expect(browser.meter.sum("lag.stalls")).toBe(1);
         handles.stop();
     });
 
@@ -856,7 +856,7 @@ describe("setupAllMonitors with BroadcastChannel and the Web Locks API", () => {
         browser.unblockMain();
         await advance(5_000);
         // One abandoned hang from the journal and one ended hang
-        expect(browser.meter.sum("lag_main_thread_hangs")).toBe(2);
+        expect(browser.meter.sum("lag.main_thread.hangs")).toBe(2);
         expect(noteHangEnded).toHaveBeenCalledTimes(1);
         handles.stop();
         noteHangEnded.mockRestore();
@@ -885,7 +885,7 @@ describe("setupAllMonitors with BroadcastChannel and the Web Locks API", () => {
         hungPage.kill();
         await advance(2_000);
 
-        expect(browser.meter.records().get("lag_main_thread_hang_duration_histogram")).toEqual([{ value : 6_200, attributes : { outcome : "abandoned" } }]);
+        expect(browser.meter.records().get("lag.main_thread.hang.duration")).toEqual([{ value : 6.2, attributes : { outcome : "abandoned" } }]);
         list.mockRestore();
         expect(await hangJournal.list()).toEqual([stale]);
         handles.stop();
@@ -918,7 +918,7 @@ describe("setupAllMonitors with BroadcastChannel and the Web Locks API", () => {
         await advance(8_000);
         browser.unblockMain();
         await advance(5_000);
-        expect(browser.meter.sum("lag_main_thread_hangs")).toBe(1);
+        expect(browser.meter.sum("lag.main_thread.hangs")).toBe(1);
         expect(browser.logger.log).not.toHaveBeenCalledWith("error", expect.anything(), expect.anything());
         handles.stop();
     });
@@ -940,7 +940,7 @@ describe("setupAllMonitors with an exporter that gets the pagehide event first",
         browser.window.addEventListener("pagehide", (event) => {
             if (passEvent) handles?.flush(event);
             else handles?.flush();
-            exported = (browser.meter.records().get("lag_lifecycle_transitions") ?? []).map(r => r.attributes);
+            exported = (browser.meter.records().get("lag.lifecycle.transitions") ?? []).map(r => r.attributes);
         });
         handles = setupAllMonitors(browser.deps);
         browser.window.dispatch("pagehide", { type : "pagehide", persisted : false });
@@ -957,7 +957,7 @@ describe("setupAllMonitors with an exporter that gets the pagehide event first",
         const { browser, exported, handles } = setupWithExporter(true);
         expect(exported).toEqual([{ from : "active", to : "terminated", trigger : "pagehide" }]);
         expect(browser.events.emit).toHaveBeenCalledWith("lag.lifecycle.transition", expect.objectContaining({ to : "terminated" }), { time : expect.any(Number) });
-        expect(browser.meter.records().get("lag_lifecycle_transitions")).toHaveLength(1);
+        expect(browser.meter.records().get("lag.lifecycle.transitions")).toHaveLength(1);
         handles.stop();
     });
 });
@@ -1035,7 +1035,7 @@ describe("setupAllMonitors with a span sink", () => {
         browser.addLag(6_000);
         await advance(5_000);
 
-        expect(browser.meter.sum("lag_stalls")).toBe(1);
+        expect(browser.meter.sum("lag.stalls")).toBe(1);
         expect(spans.named("lag.stall")).toEqual([]);
         handles.stop();
     });

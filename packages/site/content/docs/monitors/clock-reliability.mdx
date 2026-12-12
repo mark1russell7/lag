@@ -11,7 +11,7 @@ import { clockResolutionMetrics } from "./metrics.data";
 
 ## What it measures
 
-The signal is the resolution of `performance.now()` in milliseconds (`lag_clock_resolution_histogram`). `isHighResolution()` is true when the resolution is finer than 0.05 ms (50 μs), the resolution of a cross-origin-isolated page.
+The signal is the resolution of `performance.now()` (`lag.clock.resolution`, in seconds). `isHighResolution()` is true when the resolution is finer than 0.05 ms (50 μs), the resolution of a cross-origin-isolated page.
 
 The checker answers this question: how fine is the clock of this page? With a resolution r, a single reading is incorrect by up to r, and a difference by up to 2r ([clocks and timers](/research/clocks-and-timers)). Thus a lag value smaller than 2r is noise.
 
