@@ -112,14 +112,14 @@ jobs:
 
   # The real Safari, through safaridriver. Only macOS has it. Safari on a shared macOS runner
   # sometimes slows the timers of its window (by 9 s one time), and then a timing test fails for a
-  # reason that is not in the code. The rules of main require this check, so a failure blocks a pull
-  # request, even with continue-on-error.
+  # reason that is not in the code. The gate CI OK needs this job, so a failed test blocks a pull request.
+  # The job passed in 28 of 30 runs from 2026-12-04 to 2026-12-12. The 2 failures were an update of
+  # @vitest/browser-webdriverio that broke the tests.
   safari:
     name: Browser tests (safari)
     runs-on: macos-latest
     # The reads take approximately 16 min. The job took 23 min on 2026-11-05, before the scroll arm of the repaint read.
     timeout-minutes: 35
-    continue-on-error: true
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
@@ -155,6 +155,7 @@ jobs:
           exit "$status"
       # A read with no check: the chain of 5 ms timers over time, on a page with no load, in a new session.
       - name: Read the grid of the timers over time
+        id: read-over-time
         if: always()
         continue-on-error: true
         working-directory: packages/lag-integration-tests
@@ -164,6 +165,7 @@ jobs:
           LAG_SAFARI=1 LAG_SAFARI_READ=1 pnpm exec vitest run --project "browser (safari)"
       # The same read on a page with focus: one real click, then no input and no load, in a new session.
       - name: Read the grid of the timers on a page with focus
+        id: read-focus
         if: always()
         continue-on-error: true
         working-directory: packages/lag-integration-tests
@@ -173,6 +175,7 @@ jobs:
           LAG_SAFARI=1 LAG_SAFARI_READ=focus pnpm exec vitest run --project "browser (safari)"
       # The same read with a real click each 20 s: is it the time since the last input, or since the page loaded?
       - name: Read the grid of the timers on a page with input
+        id: read-input
         if: always()
         continue-on-error: true
         working-directory: packages/lag-integration-tests
@@ -183,6 +186,7 @@ jobs:
       # Three arms: a repaint each 20 s with no input, a click each 20 s with no repaint, and a scroll each 20 s
       # with no change of the document. The change clock of lag operates in each arm.
       - name: Read the grid of the timers with a repaint, and with an input that does not repaint
+        id: read-repaint
         if: always()
         continue-on-error: true
         working-directory: packages/lag-integration-tests
@@ -190,6 +194,25 @@ jobs:
         run: |
           caffeinate -dimsu -t 900 &
           LAG_SAFARI=1 LAG_SAFARI_READ=repaint pnpm exec vitest run --project "browser (safari)"
+      # The four reads above have no check, so a failed read does not fail the job. This step reads the outcome of each
+      # read, and it writes a warning and a summary line for each read that failed. Thus a failed read stays visible.
+      - name: Report the reads that failed
+        if: always()
+        shell: bash
+        env:
+          OVER_TIME: ${{ steps.read-over-time.outcome }}
+          FOCUS: ${{ steps.read-focus.outcome }}
+          INPUT: ${{ steps.read-input.outcome }}
+          REPAINT: ${{ steps.read-repaint.outcome }}
+        run: |
+          for read in "over-time=$OVER_TIME" "focus=$FOCUS" "input=$INPUT" "repaint=$REPAINT"; do
+            name="${read%%=*}"
+            outcome="${read#*=}"
+            echo "read $name: ${outcome:-not started}"
+            [ "$outcome" = failure ] || continue
+            echo "::warning title=Safari read failed::The read $name of the timer grid failed. It has no check, so the job continues."
+            echo "- The read $name of the timer grid failed." >> "$GITHUB_STEP_SUMMARY"
+          done
       # A page on the timer grid of 1 s fails the load cases. The summary names the grid, the version of Safari and the image.
       - name: Report the timer grid of the load cases
         if: always()
@@ -212,7 +235,9 @@ jobs:
 
   # Safari on iOS in the iOS Simulator of a macOS runner, through safaridriver. The job reports,
   # but it does not block: a simulator has the CPU and the power of the Mac, not of a phone, and
-  # its first page can take more than 60 s to open.
+  # its first page can take more than 60 s to open. It failed in 15 of 30 runs from 2026-12-04 to 2026-12-12.
+  # release.yml calls this file, so with no continue-on-error a failure of this job stops each release. The
+  # option advisory of the rule job-fails (package.json) keeps the key until a day, with its reason.
   ios:
     name: Browser tests (Safari on iOS, simulator)
     runs-on: macos-latest

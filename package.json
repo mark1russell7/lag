@@ -52,6 +52,12 @@
   },
   "conventions": {
     "rules": {
+      "job-fails": {
+        "advisory": [
+          "ci.yml#ios until 2027-01-11: the iOS simulator cannot open its WebDriver session; this job reports and does not gate. The job failed in 15 of 30 runs from 2026-12-04 to 2026-12-12. release.yml calls ci.yml, so with no continue-on-error each such failure stops a release."
+        ],
+        "reason": "The iOS simulator job reports, but it does not block a merge or a release. Each entry has its reason and its last day."
+      },
       "git-pin-on-npm": {
         "allow": [
           "@mark1russell7/otel-ts"
