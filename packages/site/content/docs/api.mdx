@@ -191,7 +191,7 @@ This entry point is an optional add-on. It finds the function and the operation 
 | Export | What it does |
 |---|---|
 | `setupLongCallbacks(monitors, addCallbackHook, options?)` | Adds the long callback monitor to the monitors of `setupAllMonitors()` with `monitors.add()`, and gives its handle. |
-| `createInstrumentedLongCallbacks(deps, options?)` | The factory: the histogram `lag_long_callback_duration_histogram`, and the event and the span `lag.long_callback`. `deps` has `addCallbackHook` (`CallbackHookDeps`). |
+| `createInstrumentedLongCallbacks(deps, options?)` | The factory: the histogram `lag.long_callback.duration`, and the event and the span `lag.long_callback`. `deps` has `addCallbackHook` (`CallbackHookDeps`). |
 | `LongCallbackMonitor`, `LongCallback`, `LongCallbackOptions` | The monitor, the report of one long callback, and the options `thresholdMs` (default 50) and `operation`. |
 | `activeSpanName(api)` | An `operation` function that gives the name of the active span. `api` is the module `@opentelemetry/api`. |
 | `CALLBACK_SOURCE_KINDS`, `callbackSourceKind(source)`, `CallbackSourceKind` | The 9 source kinds and the function that gives the kind of a source. |

@@ -119,7 +119,7 @@ The attribute names of `browser.web_vital` agree with the OpenTelemetry semantic
 This query gives the INP at the 75th percentile of the page views, for each navigation type:
 
 ```promql
-histogram_quantile(0.75, sum by (navigation_type) (rate(lag_web_vital_inp_histogram[1h])))
+histogram_quantile(0.75, sum by (navigation_type) (rate(lag_page_view_inp[1h])))
 ```
 
 ## The page-view context for the worker and for crash reports

@@ -6,6 +6,7 @@ import { usePrefersReducedMotion } from "../../lib/use-media-query";
 import { loadLabel } from "../../playground/catalog";
 import { DEMOS, type DemoInfo, type DemoLoad, type DemoValue } from "../../playground/demos";
 import { LivePlot } from "../../playground/LiveChart";
+import { displayUnit } from "../../playground/live-meter";
 import type { LiveSeries, PlaygroundSession, PlaygroundSnapshot, WatchedInstrument } from "../../playground/session";
 import { useSession } from "../../playground/use-session";
 import { supportSummary } from "./support";
@@ -60,7 +61,7 @@ function valueText(value : DemoValue, watched : WatchedInstrument) : string {
     const format = (number : number) : string => {
         if (value.format === "percent") return formatPercent(number * 100);
         if (definition.unit === "By") return formatBytes(number);
-        return formatValue(number, definition.unit);
+        return formatValue(number, displayUnit(definition.unit));
     };
     switch (value.show) {
         case "count": return formatNumber(watched.count, 0);
@@ -240,7 +241,7 @@ export default function LiveDemo({ monitor } : LiveDemoProps) {
                                 windowSeconds={snapshot?.windowSeconds ?? 30}
                                 elapsedSeconds={snapshot?.elapsedSeconds ?? 0}
                                 mark={chart.mark === "count" ? "total" : chart.mark}
-                                unit={chart.mark === "count" ? "{gc}" : METRIC_DEFINITIONS[chart.metric].unit}
+                                unit={chart.mark === "count" ? "{gc}" : displayUnit(METRIC_DEFINITIONS[chart.metric].unit)}
                                 height={150}
                                 {...(chart.reference ? { reference : chart.reference } : {})}
                             />

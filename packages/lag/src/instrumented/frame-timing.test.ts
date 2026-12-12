@@ -60,8 +60,8 @@ describe("createInstrumentedFrameTiming", () => {
         t.handle.stop();
 
         expect(t.handle.monitor).toBeDefined();
-        expect(t.meter.values("lag_frame_delta_histogram")).toEqual([16, 50]);
-        expect(t.meter.records().get("lag_frames")).toEqual([
+        expect(t.meter.values("lag.frame.delta")).toEqual([0.016, 0.05]);
+        expect(t.meter.records().get("lag.frames")).toEqual([
             { value : 1, attributes : { outcome : "delivered" } },
             { value : 1, attributes : { outcome : "delivered" } },
             { value : 2, attributes : { outcome : "dropped" } },
@@ -74,10 +74,10 @@ describe("createInstrumentedFrameTiming", () => {
 
         t.frame(1_000);
         t.frame(7_000);
-        expect(t.meter.values("lag_frame_delta_histogram")).toEqual([]);
+        expect(t.meter.values("lag.frame.delta")).toEqual([]);
         vi.advanceTimersByTime(2_000);
 
-        expect(t.meter.values("lag_frame_delta_histogram")).toEqual([6_000]);
+        expect(t.meter.values("lag.frame.delta")).toEqual([6]);
     });
 
     it("with measurement conditions, stops while the page is hidden and starts again when it is visible", () => {
@@ -117,7 +117,7 @@ describe("createInstrumentedFrameTiming", () => {
         t.frame(9_016);
         t.handle.stop();
 
-        expect(t.meter.values("lag_frame_delta_histogram")).toEqual([16, 16]);
+        expect(t.meter.values("lag.frame.delta")).toEqual([0.016, 0.016]);
         expect(listeners.size).toBe(0);
     });
 
@@ -134,7 +134,7 @@ describe("createInstrumentedFrameTiming", () => {
         t.frame(9_016);
         t.handle.stop();
 
-        expect(t.meter.values("lag_frame_delta_histogram")).toEqual([16, 16]);
+        expect(t.meter.values("lag.frame.delta")).toEqual([0.016, 0.016]);
     });
 
     it("stop() cancels the frame gaps that wait for evidence, and the page lifecycle does not start the monitor again", () => {
@@ -147,7 +147,7 @@ describe("createInstrumentedFrameTiming", () => {
         t.fake.setVisibility("hidden");
         t.fake.setVisibility("visible");
 
-        expect(t.meter.values("lag_frame_delta_histogram")).toEqual([]);
+        expect(t.meter.values("lag.frame.delta")).toEqual([]);
         expect(vi.getTimerCount()).toBe(0);
         expect(t.waitingFrames()).toBe(0);
     });

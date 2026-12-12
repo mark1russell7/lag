@@ -21,7 +21,7 @@ The monitor answers this question: how long was each block of the main thread, m
 2. It gives [DriftLag](/docs/monitors/drift-lag) a `setTimeoutFn` from `beatingSetTimeout()`. Before each DriftLag timer callback, the wrapper increments the counter with `Atomics.add()`. DriftLag sets a timer each 5 ms, thus the counter changes often while the main thread is free.
 3. The monitor sends `liveness-start` to the worker, with the buffer, the threshold (50 ms) and the poll interval (5 ms).
 4. The worker reads the counter with `Atomics.load()` each 5 ms. When the counter changes after a quiet period of 50 ms or more, the worker sends `liveness-block` with the duration of the quiet period.
-5. The monitor gives each duration to the sample validator, which records it in `lag_liveness_block_histogram`.
+5. The monitor gives each duration to the sample validator, which records it in `lag.liveness.block.duration`.
 
 The worker does not blame the main thread for time in which the worker itself did not operate. When a poll of the worker comes 50 ms or more late, the worker starts a new quiet period at that poll. The worker compares only counter values, thus it is not necessary that the two clocks agree.
 

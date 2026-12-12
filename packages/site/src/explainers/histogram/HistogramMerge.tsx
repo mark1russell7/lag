@@ -160,7 +160,7 @@ export default function HistogramMerge() {
                     percentile of the samples. The buckets of all browsers add together, thus the merged histogram keeps the
                     distribution. Its error is less than the width of the bucket of the rank.
                 </p>
-                <p className={explainerStyles.formula}>histogram_quantile(0.95, sum by (le) (rate(lag_drift_histogram_bucket[5m])))</p>
+                <p className={explainerStyles.formula}>histogram_quantile(0.95, sum by (le) (rate(lag_drift_delay_bucket[5m])))</p>
             </div>
         </Explainer>
     );

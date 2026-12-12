@@ -74,8 +74,8 @@ describe("createInstrumentedPageViewVitals", () => {
         // The exporter flushes the monitors before its last export
         t.vitals.flush();
 
-        expect(t.recording.values("lag_web_vital_fcp_histogram")).toEqual([500]);
-        expect(t.recording.values("lag_web_vital_inp_histogram")).toEqual([120]);
+        expect(t.recording.values("lag.page_view.fcp")).toEqual([0.5]);
+        expect(t.recording.values("lag.page_view.inp")).toEqual([0.12]);
     });
 
     it("records each vital of a view one time with the event sequence of the specification", () => {
@@ -85,7 +85,7 @@ describe("createInstrumentedPageViewVitals", () => {
         t.fake.setVisibility("hidden");
         t.vitals.flush();
 
-        expect(t.recording.values("lag_web_vital_fcp_histogram")).toEqual([500]);
+        expect(t.recording.values("lag.page_view.fcp")).toEqual([0.5]);
     });
 
     it("records each vital of a view one time when stop() comes after the final report", () => {
@@ -94,7 +94,7 @@ describe("createInstrumentedPageViewVitals", () => {
         t.fake.pagehide(false);
         t.handle.stop();
 
-        expect(t.recording.values("lag_web_vital_fcp_histogram")).toEqual([500]);
+        expect(t.recording.values("lag.page_view.fcp")).toEqual([0.5]);
     });
 
     it("sends events whose deltas add up to the value", () => {
@@ -120,7 +120,7 @@ describe("createInstrumentedPageViewVitals", () => {
         expect(inp).toEqual([[120, 120], [300, 180]]);
         // These events are the events of a view with a URL
         expectCatalogEvents(t.events.emit);
-        expect(t.recording.values("lag_web_vital_inp_histogram")).toEqual([120]);
+        expect(t.recording.values("lag.page_view.inp")).toEqual([0.12]);
     });
 
     it("sends the attributes of the semantic conventions with the attribution, and no URL attribute for a view without a URL", () => {
@@ -154,7 +154,7 @@ describe("createInstrumentedPageViewVitals", () => {
             t.fake.setVisibility("hidden");
 
             // Without the window, the monitor does not see the click
-            expect(t.recording.values("lag_web_vital_lcp_histogram")).toEqual([window ? 700 : 1_600]);
+            expect(t.recording.values("lag.page_view.lcp")).toEqual([window ? 0.7 : 1.6]);
         }
     });
 
@@ -164,7 +164,7 @@ describe("createInstrumentedPageViewVitals", () => {
         t.fake.setVisibility("hidden");
         t.fake.pagehide(false);
 
-        expect(t.recording.values("lag_web_vital_fcp_histogram")).toEqual([500]);
+        expect(t.recording.values("lag.page_view.fcp")).toEqual([0.5]);
         expect(t.events.emit).not.toHaveBeenCalled();
     });
 
@@ -175,7 +175,7 @@ describe("createInstrumentedPageViewVitals", () => {
             t.fake.setVisibility("hidden");
             t.fake.pagehide(false);
 
-            expect(t.recording.values("lag_web_vital_fcp_histogram")).toEqual([500]);
+            expect(t.recording.values("lag.page_view.fcp")).toEqual([0.5]);
             expect(t.logger.log).not.toHaveBeenCalled();
             expect(t.fake.logger.log).not.toHaveBeenCalled();
         }
@@ -190,7 +190,7 @@ describe("createInstrumentedPageViewVitals", () => {
         t.fake.setVisibility("hidden");
 
         // With 120 interactions, INP ignores the 2 longest interactions
-        expect(t.recording.values("lag_web_vital_inp_histogram")).toEqual([400]);
+        expect(t.recording.values("lag.page_view.inp")).toEqual([0.4]);
     });
 
     it("records the FCP of a restore from the animation frames, with the navigation type of the restore", () => {
@@ -203,7 +203,7 @@ describe("createInstrumentedPageViewVitals", () => {
         while (frames.length > 0) frames.shift()!(10_050);
         t.fake.setVisibility("hidden");
 
-        expect(t.recording.records().get("lag_web_vital_fcp_histogram")).toEqual([{ value : 50, attributes : { navigation_type : "back-forward-cache" } }]);
+        expect(t.recording.records().get("lag.page_view.fcp")).toEqual([{ value : 0.05, attributes : { navigation_type : "back-forward-cache" } }]);
     });
 
     it("sends a lag.page_view.start event for the load and for each later view, at the start of the view", () => {
@@ -280,7 +280,7 @@ describe("createInstrumentedPageViewVitals", () => {
         const collect = (t : ReturnType<typeof setup>) => {
             t.fake.setNow(9_000);
             t.fake.setVisibility("hidden", 9_000);
-            for (const { attributes } of t.recording.records().get("lag_web_vital_ttfb_histogram") ?? []) recorded.add(attributes?.["navigation_type"]);
+            for (const { attributes } of t.recording.records().get("lag.page_view.ttfb") ?? []) recorded.add(attributes?.["navigation_type"]);
         };
 
         collect(setup({ page : createFakePage({ navigation : navigation("navigate") }) }));

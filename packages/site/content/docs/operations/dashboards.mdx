@@ -28,20 +28,20 @@ The Lag Monitor dashboard has four variables:
 
 | Variable | Label | Type | Query or value |
 |---|---|---|---|
-| `service_name` | Service | Query, Mimir | `label_values(lag_drift_histogram, service_name)` |
-| `instance` | Page load | Query, Mimir | `label_values(lag_drift_histogram{service_name=~"$service_name"}, instance)` |
+| `service_name` | Service | Query, Mimir | `label_values(lag_drift_delay, service_name)` |
+| `instance` | Page load | Query, Mimir | `label_values(lag_drift_delay{service_name=~"$service_name"}, instance)` |
 | `session_id` | Session | Text box | The start of a `session.id`. The default is empty. |
-| `navigation_type` | Navigation type | Query, Mimir | `label_values(lag_web_vital_lcp_histogram{service_name=~"$service_name"}, navigation_type)` |
+| `navigation_type` | Navigation type | Query, Mimir | `label_values(lag_page_view_lcp{service_name=~"$service_name"}, navigation_type)` |
 
 The default value of each query variable is All, and All sends the regular expression `.+`. Thus each query uses the operator `=~`, for example `service_name=~"$service_name"`. Grafana gets the values again when the time range changes (`refresh: 2`). You can select more than one value of Service and of Navigation type. Page load has one value or All.
 
-The `service_name` label comes from the resource attribute `service.name`. Mimir promotes it to a label, and Loki indexes it. The Service list shows only the services that send `lag_drift_histogram` as a native histogram. A service with explicit-bucket histograms has only `_bucket`, `_sum` and `_count` series, thus the list does not show it.
+The `service_name` label comes from the resource attribute `service.name`. Mimir promotes it to a label, and Loki indexes it. The Service list shows only the services that send `lag.drift.delay` as a native histogram. A service with explicit-bucket histograms has only `_bucket`, `_sum` and `_count` series, thus the list does not show it.
 
 The `instance` variable selects one page load: one SDK instance. Mimir makes the `instance` label from the resource attribute `service.instance.id`. In Loki, the same value is in the structured metadata `service_instance_id`.
 
 Each Mimir query has the matcher `instance=~"$instance"`, and each Loki query has the filter `service_instance_id=~"$instance"`. The TraceQL query of the [Page view traces](#page-view-traces-tempo) table has the condition `resource.service.instance.id =~ "$instance"`. Thus, with one page load, each panel and each annotation layer shows only that page load. The row [Long range](#long-range-recording-rules-all-page-loads) is different: its recording rules sum all page loads, thus the variable does not apply to it.
 
-The Page load list has the page loads that sent `lag_drift_histogram` in the time range. The list is in alphabetical order, and each value is a UUID. To find a page load, use the [Page loads table](#events-loki). A click on a page load in the table sets the variable.
+The Page load list has the page loads that sent `lag.drift.delay` in the time range. The list is in alphabetical order, and each value is a UUID. To find a page load, use the [Page loads table](#events-loki). A click on a page load in the table sets the variable.
 
 With All, the matcher is `instance=~".+"`. This matcher does not find a series without the `instance` label. Thus the panels do not show the data of an SDK that does not set `service.instance.id`. In the same way, the Loki panels do not show an event without `service_instance_id`.
 
@@ -128,7 +128,7 @@ The panels use these units:
 
 | Unit | Meaning |
 |---|---|
-| `ms` | Milliseconds. |
+| `ms` | Milliseconds. From version 0.6.0 of lag, the duration metrics record seconds. A panel of a duration then uses the unit `s`, or its query multiplies the value by 1000. |
 | `bytes` | Bytes. |
 | `none` | A number without a unit, for example a count or a score. |
 | `percentunit` | A ratio from 0 to 1. Grafana shows it as a percentage. |
@@ -147,7 +147,7 @@ To see the metrics and the events of one page load, set the Page load variable. 
 
 ## The metric names are a contract
 
-The panels, the variables and the recording rules use the metric names of the catalog, `packages/lag/src/metric-catalog.ts`. Mimir keeps these names, because it adds no unit suffix and no `_total` suffix. Thus the metric names are a contract between the catalog and the dashboard. A change of a name in the catalog without the same change in grafana-infra gives empty panels.
+The panels, the variables and the recording rules use the metric names of the catalog, `packages/lag/src/metric-catalog.ts`. Mimir changes each dot of a name to an underscore, and it adds no unit suffix and no `_total` suffix. For example, `lag.drift.delay` becomes `lag_drift_delay`. Thus the metric names are a contract between the catalog and the dashboard. A change of a name in the catalog without the same change in grafana-infra gives empty panels.
 
 The names are in these files:
 
@@ -161,7 +161,7 @@ The names are in these files:
 
 The attribute names are also part of the contract. The panels group by attributes, for example `outcome`, `kind` and `navigation_type`. The Loki panels use the event names and the event attributes, for example `blocking_duration_ms`. The annotation layers use the event names, and their marks use the event attributes, for example `lag_hang_source`. The Trace column and the derived field of the Loki data source use `lag_page_view_trace_id`. The Page view traces table uses the span name `lag.page_view`.
 
-On 2026-10-12, the copy of commit `1caf020` agrees with the catalog on the `main` branch of this repository (commit `287b0b9`). Both have 43 metrics (33 histograms and 10 counters), 10 events and 7 spans, with the same names, kinds, units, attributes and permitted values. One metric, `lag_long_callback_duration_histogram`, comes only from the add-on `@mark1russell7/lag/async-context`.
+On 2026-10-12, the copy of commit `1caf020` agrees with the catalog on the `main` branch of this repository (commit `287b0b9`). Both have 43 metrics (33 histograms and 10 counters), 10 events and 7 spans, with the same names, kinds, units, attributes and permitted values. One metric, `lag.long_callback.duration`, comes only from the add-on `@mark1russell7/lag/async-context`.
 
 - The 10 events are `browser.web_vital`, `lag.main_thread.hang`, `lag.clock.jump`, `lag.long_animation_frame`, `lag.browser_report`, `lag.stall`, `lag.lifecycle.transition`, `lag.page_view.start`, `lag.pressure.change` and `lag.long_callback`.
 - The 7 spans are `lag.page_view`, `lag.main_thread.hang`, `lag.stall`, `lag.long_animation_frame`, `lag.page.hidden`, `lag.page.frozen` and `lag.long_callback`.
@@ -182,13 +182,15 @@ The copy also has a list of optional attributes (`optional`) for 4 events and 3 
 
 The catalog of this repository has no such list. The verification script does not expect the optional attributes in the structured metadata of each event. In each span, it expects the other attributes of the span catalog, and it accepts no attribute outside the catalog except `session.id`.
 
-The dashboard uses all 43 metric names, and no other metric name that starts with `lag_`. The other `lag_` names in the dashboard are the structured metadata of the events: `lag_page_view_id`, `lag_page_view_url`, `lag_page_view_previous_id`, `lag_page_view_trace_id`, `lag_hang_page_id` and `lag_hang_source`.
+Version 0.6.0 of lag renames the metrics to the naming rules of OpenTelemetry, and it records the durations in seconds. The copy in grafana-infra must move to the 45 new names and units. The Mimir names of 10 counters do not change, for example `lag_stalls` and `lag_frames`.
+
+On 2026-10-12, the dashboard used all 43 metric names, and no other metric name that starts with `lag_`. The other `lag_` names in the dashboard are the structured metadata of the events: `lag_page_view_id`, `lag_page_view_url`, `lag_page_view_previous_id`, `lag_page_view_trace_id`, `lag_hang_page_id` and `lag_hang_source`.
 
 ### Examine a change of a name
 
 1. Change the name in `metric-catalog.ts`.
 2. In grafana-infra, change the name in `scripts/lib/lag-catalog.mjs`.
-3. Change the name in `scripts/build-dashboards.mjs`. The variables use `lag_drift_histogram` and `lag_web_vital_lcp_histogram`.
+3. Change the name in `scripts/build-dashboards.mjs`. The variables use `lag_drift_delay` and `lag_page_view_lcp`.
 4. If the metric has recording rules, change the name in `config/mimir/rules/anonymous/lag.yaml`.
 5. Write the dashboard again:
 
@@ -253,7 +255,7 @@ row("Drift (DriftLag)");
 // The panels of the row
 timeseries("Drift lag p75",
     "The 75th percentile of the drift lag of all page loads.",
-    [prom(quantile(0.75, "lag_drift_histogram"), "p75")], { w : 12 });
+    [prom(quantile(0.75, "lag.drift.delay"), "p75")], { w : 12 });
 ```
 
 By default, a time series panel has the unit `ms`, a width of 12 and a height of 8. A stat panel has the unit `ms`, a width of 4 and a height of 4. The layout puts the panels from left to right. It starts a new line when a panel does not fit in the 24 columns of the grid.
@@ -326,7 +328,7 @@ Before these checks, the script compares the number of events of each name in Lo
 
 The script also examines the long callbacks and the traces:
 
-- **Long callbacks.** The `source_kind` label of `lag_long_callback_duration_histogram` has only the values of the closed set. Each `lag.long_callback` event has a callback name, a source, a source kind of the set and a duration of 50 ms or more. Some events have an operation, and some do not.
+- **Long callbacks.** The `source_kind` label of `lag.long_callback.duration` has only the values of the closed set. Each `lag.long_callback` event has a callback name, a source, a source kind of the set and a duration of 50 ms or more. Some events have an operation, and some do not.
 - **One trace for each view.** For each page view of the sample, Tempo has one trace. The trace has one root, the span `lag.page_view` with the ID of the view, from the page load of the view, with `lag.web_vital.lcp`. Each other span has the root as its parent, and the trace has the spans of the summary. Each span has the attributes of the span catalog, and no span ends before its start.
 - **The abandoned hang.** Its span is in the trace of the page that hung, with the phase `abandoned` and the ID of the hung page. The span has the resource of the page that reported the hang, and a link to the view of that page.
 - **The trace IDs on the events.** Each `lag.page_view.start` event has the `lag_page_view_trace_id` and the `lag_page_view_span_id` of its view.
@@ -394,13 +396,13 @@ Six stat panels give the state of the selected services and page loads.
 
 ```promql
 # Active page loads
-count(count_over_time(lag_drift_histogram{service_name=~"$service_name", instance=~"$instance"}[1m])) or vector(0)
+count(count_over_time(lag_drift_delay{service_name=~"$service_name", instance=~"$instance"}[1m])) or vector(0)
 # Drift p95
-histogram_quantile(0.95, sum (rate(lag_drift_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_drift_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Heartbeat delay p95
-histogram_quantile(0.95, sum (rate(lag_worker_main_block_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_worker_main_block{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # INP p75
-histogram_quantile(0.75, sum(increase(lag_web_vital_inp_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
+histogram_quantile(0.75, sum(increase(lag_page_view_inp{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
 # Hangs
 sum(increase(lag_main_thread_hangs{service_name=~"$service_name", instance=~"$instance"}[$__range]))
 # Stalls
@@ -419,15 +421,15 @@ Refer to [DriftLag](/docs/monitors/drift-lag).
 
 ```promql
 # Drift lag p50 / p95 / p99
-histogram_quantile(0.5, sum (rate(lag_drift_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_drift_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_drift_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_avg(sum (rate(lag_drift_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_drift_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_drift_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_drift_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_avg(sum (rate(lag_drift_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Drift baseline: timer granularity
-histogram_quantile(0.5, sum (rate(lag_drift_baseline_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_drift_baseline_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_drift_baseline{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_drift_baseline{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Drift windows per second
-histogram_count(sum (rate(lag_drift_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_count(sum (rate(lag_drift_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 ### Macrotask (MacrotaskLag)
@@ -440,10 +442,10 @@ Refer to [MacrotaskLag](/docs/monitors/macrotask-lag).
 
 ```promql
 # Macrotask queue delay p50 / p95 / p99
-histogram_quantile(0.5, sum (rate(lag_macrotask_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_macrotask_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_macrotask_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_avg(sum (rate(lag_macrotask_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_macrotask_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_macrotask_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_macrotask_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_avg(sum (rate(lag_macrotask_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 ### Scheduling fairness (SchedulingFairnessMonitor)
@@ -457,13 +459,13 @@ Refer to [scheduling fairness](/docs/monitors/scheduling-fairness).
 
 ```promql
 # Scheduling latency p50, by primitive
-histogram_quantile(0.5, sum (rate(lag_scheduling_microtask_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.5, sum (rate(lag_scheduling_macrotask_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.5, sum (rate(lag_scheduling_message_channel_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_scheduling_microtask_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_scheduling_macrotask_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_scheduling_message_channel_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Scheduling latency p99, by primitive
-histogram_quantile(0.99, sum (rate(lag_scheduling_microtask_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_scheduling_macrotask_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_scheduling_message_channel_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_scheduling_microtask_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_scheduling_macrotask_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_scheduling_message_channel_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 ### Worker heartbeat (WorkerLagMonitor)
@@ -478,18 +480,18 @@ Refer to [worker lag](/docs/monitors/worker-lag).
 
 ```promql
 # Heartbeat delivery delay: the lag that a random event sees
-histogram_quantile(0.5, sum (rate(lag_worker_main_block_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_worker_main_block_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_worker_main_block_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_avg(sum (rate(lag_worker_main_block_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_worker_main_block{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_worker_main_block{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_worker_main_block{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_avg(sum (rate(lag_worker_main_block{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Worker self-lag
-histogram_quantile(0.5, sum (rate(lag_worker_self_lag_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_worker_self_lag_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_worker_self_lag_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_worker_self_lag{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_worker_self_lag{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_worker_self_lag{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Worker clock offset
-histogram_quantile(0.5, sum (rate(lag_worker_clock_offset_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_worker_clock_offset_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_worker_clock_offset_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_worker_clock_offset{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_worker_clock_offset{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_worker_clock_offset{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 ### Hangs (WorkerLagMonitor)
@@ -505,8 +507,8 @@ Refer to [worker lag](/docs/monitors/worker-lag).
 # Hangs per minute, by outcome
 60 * sum by (outcome) (rate(lag_main_thread_hangs{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval]))
 # Hang duration p50 / p95, by outcome
-histogram_quantile(0.5, sum by (outcome) (rate(lag_main_thread_hang_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum by (outcome) (rate(lag_main_thread_hang_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum by (outcome) (rate(lag_main_thread_hang_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum by (outcome) (rate(lag_main_thread_hang_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 The annotation layer Hangs shows each hang event on the charts, with its phase, its duration and its source.
@@ -525,10 +527,10 @@ Refer to [measurement validity](/docs/concepts/measurement-validity).
 # Stalls per minute, by kind
 60 * sum by (kind) (rate(lag_stalls{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval]))
 # Stall duration p50 / p95, by kind
-histogram_quantile(0.5, sum by (kind) (rate(lag_stall_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum by (kind) (rate(lag_stall_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum by (kind) (rate(lag_stall_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum by (kind) (rate(lag_stall_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Samples discarded per minute, by reason
-60 * sum by (reason) (rate(lag_samples_discarded{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval]))
+60 * sum by (reason) (rate(lag_discarded_samples{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval]))
 ```
 
 The annotation layer Stalls shows each `lag.stall` event on the charts, at the start of the stall episode.
@@ -547,12 +549,12 @@ Refer to [clock drift](/docs/monitors/clock-drift) and [clock reliability](/docs
 # Clock jumps per minute, by kind and direction
 60 * sum by (kind, direction) (rate(lag_clock_jumps{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval]))
 # Clock skew p50 / p95 / p99
-histogram_quantile(0.5, sum (rate(lag_clock_skew_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_clock_skew_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_clock_skew_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_clock_skew{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_clock_skew{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_clock_skew{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # performance.now() resolution
-histogram_quantile(0.5, sum(increase(lag_clock_resolution_histogram{service_name=~"$service_name", instance=~"$instance"}[$__range])))
-histogram_quantile(0.95, sum(increase(lag_clock_resolution_histogram{service_name=~"$service_name", instance=~"$instance"}[$__range])))
+histogram_quantile(0.5, sum(increase(lag_clock_resolution{service_name=~"$service_name", instance=~"$instance"}[$__range])))
+histogram_quantile(0.95, sum(increase(lag_clock_resolution{service_name=~"$service_name", instance=~"$instance"}[$__range])))
 ```
 
 The annotation layer Clock jumps shows each `lag.clock.jump` event on the charts. It is off by default.
@@ -570,15 +572,15 @@ Refer to [long animation frames](/docs/monitors/long-animation-frames).
 
 ```promql
 # LoAF blocking duration p50 / p95 / p99
-histogram_quantile(0.5, sum (rate(lag_loaf_blocking_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_loaf_blocking_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_loaf_blocking_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_long_animation_frame_blocking_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_long_animation_frame_blocking_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_long_animation_frame_blocking_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # LoAF duration p50 / p95 / p99
-histogram_quantile(0.5, sum (rate(lag_loaf_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_loaf_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_loaf_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_long_animation_frame_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_long_animation_frame_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_long_animation_frame_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Long animation frames per minute
-60 * histogram_count(sum (rate(lag_loaf_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+60 * histogram_count(sum (rate(lag_long_animation_frame_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 ```logql
@@ -602,13 +604,13 @@ Refer to [long callbacks](/docs/monitors/long-callbacks). Only an app that enabl
 
 ```promql
 # Long callback duration p50 / p95 / p99
-histogram_quantile(0.5, sum (rate(lag_long_callback_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_long_callback_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_long_callback_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_long_callback_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_long_callback_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_long_callback_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Long callback duration p95, by source kind
-histogram_quantile(0.95, sum by (source_kind) (rate(lag_long_callback_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum by (source_kind) (rate(lag_long_callback_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Long callbacks per minute, by source kind
-60 * histogram_count(sum by (source_kind) (rate(lag_long_callback_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+60 * histogram_count(sum by (source_kind) (rate(lag_long_callback_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 ```logql
@@ -631,13 +633,13 @@ Refer to [Event Timing](/docs/monitors/event-timing).
 
 ```promql
 # Event duration p95, by interaction type
-histogram_quantile(0.95, sum by (interaction) (rate(lag_event_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum by (interaction) (rate(lag_event_timing_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Event phases p95
-histogram_quantile(0.95, sum (rate(lag_event_input_delay_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_event_processing_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_event_presentation_delay_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_event_timing_input_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_event_timing_processing_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_event_timing_presentation_delay{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Interactions per minute, by interaction type
-60 * histogram_count(sum by (interaction) (rate(lag_event_duration_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+60 * histogram_count(sum by (interaction) (rate(lag_event_timing_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 ### Layout shift (LayoutShiftMonitor)
@@ -651,11 +653,11 @@ Refer to [layout shift](/docs/monitors/layout-shift).
 
 ```promql
 # Layout shift score p50 / p95 / p99
-histogram_quantile(0.5, sum (rate(lag_layout_shift_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_layout_shift_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_layout_shift_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_layout_shift_score{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_layout_shift_score{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_layout_shift_score{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Layout shifts per minute
-60 * histogram_count(sum (rate(lag_layout_shift_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+60 * histogram_count(sum (rate(lag_layout_shift_score{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 ### Web Vitals (PageViewVitals)
@@ -680,27 +682,27 @@ Refer to [page-view vitals](/docs/monitors/page-view-vitals). The histogram of a
 
 ```promql
 # INP p75 (time range)
-histogram_quantile(0.75, sum by (navigation_type) (increase(lag_web_vital_inp_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
+histogram_quantile(0.75, sum by (navigation_type) (increase(lag_page_view_inp{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
 # CLS p75 (time range)
-histogram_quantile(0.75, sum by (navigation_type) (increase(lag_web_vital_cls_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
+histogram_quantile(0.75, sum by (navigation_type) (increase(lag_page_view_cls{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
 # LCP p75 (time range)
-histogram_quantile(0.75, sum by (navigation_type) (increase(lag_web_vital_lcp_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
+histogram_quantile(0.75, sum by (navigation_type) (increase(lag_page_view_lcp{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
 # FCP p75 (time range)
-histogram_quantile(0.75, sum by (navigation_type) (increase(lag_web_vital_fcp_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
+histogram_quantile(0.75, sum by (navigation_type) (increase(lag_page_view_fcp{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
 # TTFB p75 (time range)
-histogram_quantile(0.75, sum by (navigation_type) (increase(lag_web_vital_ttfb_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
+histogram_quantile(0.75, sum by (navigation_type) (increase(lag_page_view_ttfb{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
 # Page views (time range)
-histogram_count(sum(increase(lag_web_vital_lcp_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
+histogram_count(sum(increase(lag_page_view_lcp{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__range])))
 # INP p75, by navigation type
-histogram_quantile(0.75, sum by (navigation_type) (rate(lag_web_vital_inp_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__rate_interval])))
+histogram_quantile(0.75, sum by (navigation_type) (rate(lag_page_view_inp{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__rate_interval])))
 # CLS p75, by navigation type
-histogram_quantile(0.75, sum by (navigation_type) (rate(lag_web_vital_cls_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__rate_interval])))
+histogram_quantile(0.75, sum by (navigation_type) (rate(lag_page_view_cls{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__rate_interval])))
 # LCP p75, by navigation type
-histogram_quantile(0.75, sum by (navigation_type) (rate(lag_web_vital_lcp_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__rate_interval])))
+histogram_quantile(0.75, sum by (navigation_type) (rate(lag_page_view_lcp{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__rate_interval])))
 # FCP p75, by navigation type
-histogram_quantile(0.75, sum by (navigation_type) (rate(lag_web_vital_fcp_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__rate_interval])))
+histogram_quantile(0.75, sum by (navigation_type) (rate(lag_page_view_fcp{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__rate_interval])))
 # TTFB p75, by navigation type
-histogram_quantile(0.75, sum by (navigation_type) (rate(lag_web_vital_ttfb_histogram{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__rate_interval])))
+histogram_quantile(0.75, sum by (navigation_type) (rate(lag_page_view_ttfb{service_name=~"$service_name", instance=~"$instance", navigation_type=~"$navigation_type"}[$__rate_interval])))
 ```
 
 ```logql
@@ -729,9 +731,9 @@ sum by (outcome) (rate(lag_frames{service_name=~"$service_name", instance=~"$ins
 # Dropped frame ratio
 sum(rate(lag_frames{service_name=~"$service_name", instance=~"$instance", outcome="dropped"}[$__rate_interval])) / sum(rate(lag_frames{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval]))
 # Frame delta p50 / p95 / p99
-histogram_quantile(0.5, sum (rate(lag_frame_delta_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_frame_delta_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_frame_delta_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_frame_delta{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_frame_delta{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_frame_delta{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 ### Idle time (IdleAvailabilityMonitor)
@@ -747,13 +749,13 @@ Refer to [idle availability](/docs/monitors/idle-availability).
 
 ```promql
 # Idle time remaining p10 / p50 / p90
-histogram_quantile(0.1, sum (rate(lag_idle_time_remaining_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.5, sum (rate(lag_idle_time_remaining_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.9, sum (rate(lag_idle_time_remaining_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.1, sum (rate(lag_idle_time_remaining{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_idle_time_remaining{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.9, sum (rate(lag_idle_time_remaining{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Idle gap p50 / p95 / p99
-histogram_quantile(0.5, sum (rate(lag_idle_gap_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_idle_gap_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_idle_gap_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_idle_gap{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_idle_gap{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_idle_gap{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Idle callbacks per minute, by timed_out
 60 * sum by (timed_out) (rate(lag_idle_callbacks{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval]))
 # Idle callbacks that timed out
@@ -771,11 +773,11 @@ Refer to [memory](/docs/monitors/memory).
 
 ```promql
 # Used JS heap p50 / p95, by source
-histogram_quantile(0.5, sum by (source) (rate(lag_memory_used_bytes_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum by (source) (rate(lag_memory_used_bytes_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum by (source) (rate(lag_memory_used{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum by (source) (rate(lag_memory_used{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Heap usage ratio p50 / p95
-histogram_quantile(0.5, sum (rate(lag_memory_usage_ratio_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_memory_usage_ratio_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_memory_utilization{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_memory_utilization{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 ### Compute pressure (ComputePressureMonitor)
@@ -789,9 +791,9 @@ Refer to [compute pressure](/docs/monitors/compute-pressure).
 
 ```promql
 # Mean pressure state, by source
-histogram_avg(sum by (source) (rate(lag_pressure_state_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_avg(sum by (source) (rate(lag_pressure_state{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Records at serious or critical pressure, by source
-1 - histogram_fraction(-Inf, 1.5, sum by (source) (rate(lag_pressure_state_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+1 - histogram_fraction(-Inf, 1.5, sum by (source) (rate(lag_pressure_state{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 The annotation layer Compute pressure shows each change of the pressure state of a source (`lag.pressure.change`) on the charts. It is off by default.
@@ -808,7 +810,7 @@ Refer to [GC signal](/docs/monitors/gc-signal), [lifecycle](/docs/monitors/lifec
 
 ```promql
 # GC events per minute
-60 * sum (rate(lag_gc_events{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval]))
+60 * sum (rate(lag_gc_collections{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval]))
 # Lifecycle transitions per minute
 60 * sum by (from, to, trigger) (rate(lag_lifecycle_transitions{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval]))
 # Throttled timer calibrations
@@ -849,11 +851,11 @@ Refer to [shared-memory liveness](/docs/monitors/shared-liveness).
 
 ```promql
 # Liveness block duration p50 / p95 / p99
-histogram_quantile(0.5, sum (rate(lag_liveness_block_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.95, sum (rate(lag_liveness_block_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
-histogram_quantile(0.99, sum (rate(lag_liveness_block_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.5, sum (rate(lag_liveness_block_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.95, sum (rate(lag_liveness_block_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+histogram_quantile(0.99, sum (rate(lag_liveness_block_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 # Liveness blocks per minute
-60 * histogram_count(sum (rate(lag_liveness_block_histogram{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
+60 * histogram_count(sum (rate(lag_liveness_block_duration{service_name=~"$service_name", instance=~"$instance"}[$__rate_interval])))
 ```
 
 ### Events (Loki)
@@ -919,32 +921,32 @@ The panels of this row read the series of the [recording rules](/docs/operations
 
 ```promql
 # p95 by service (recorded)
-service_name:lag_drift_histogram:p95_rate5m{service_name=~"$service_name"}
-service_name:lag_macrotask_histogram:p95_rate5m{service_name=~"$service_name"}
-service_name:lag_worker_main_block_histogram:p95_rate5m{service_name=~"$service_name"}
-service_name:lag_loaf_blocking_histogram:p95_rate5m{service_name=~"$service_name"}
-service_name:lag_event_duration_histogram:p95_rate5m{service_name=~"$service_name"}
-service_name:lag_frame_delta_histogram:p95_rate5m{service_name=~"$service_name"}
+service_name:lag_drift_delay:p95_rate5m{service_name=~"$service_name"}
+service_name:lag_macrotask_delay:p95_rate5m{service_name=~"$service_name"}
+service_name:lag_worker_main_block:p95_rate5m{service_name=~"$service_name"}
+service_name:lag_long_animation_frame_blocking_duration:p95_rate5m{service_name=~"$service_name"}
+service_name:lag_event_timing_duration:p95_rate5m{service_name=~"$service_name"}
+service_name:lag_frame_delta:p95_rate5m{service_name=~"$service_name"}
 # p99 by service (recorded)
-service_name:lag_drift_histogram:p99_rate5m{service_name=~"$service_name"}
-service_name:lag_macrotask_histogram:p99_rate5m{service_name=~"$service_name"}
-service_name:lag_worker_main_block_histogram:p99_rate5m{service_name=~"$service_name"}
-service_name:lag_loaf_blocking_histogram:p99_rate5m{service_name=~"$service_name"}
-service_name:lag_event_duration_histogram:p99_rate5m{service_name=~"$service_name"}
-service_name:lag_frame_delta_histogram:p99_rate5m{service_name=~"$service_name"}
+service_name:lag_drift_delay:p99_rate5m{service_name=~"$service_name"}
+service_name:lag_macrotask_delay:p99_rate5m{service_name=~"$service_name"}
+service_name:lag_worker_main_block:p99_rate5m{service_name=~"$service_name"}
+service_name:lag_long_animation_frame_blocking_duration:p99_rate5m{service_name=~"$service_name"}
+service_name:lag_event_timing_duration:p99_rate5m{service_name=~"$service_name"}
+service_name:lag_frame_delta:p99_rate5m{service_name=~"$service_name"}
 # Fleet p95 from recorded rates
-histogram_quantile(0.95, sum(service_name:lag_drift_histogram:rate5m{service_name=~"$service_name"}))
-histogram_quantile(0.95, sum(service_name:lag_macrotask_histogram:rate5m{service_name=~"$service_name"}))
-histogram_quantile(0.95, sum(service_name:lag_worker_main_block_histogram:rate5m{service_name=~"$service_name"}))
-histogram_quantile(0.95, sum(service_name:lag_loaf_blocking_histogram:rate5m{service_name=~"$service_name"}))
-histogram_quantile(0.95, sum(service_name:lag_event_duration_histogram:rate5m{service_name=~"$service_name"}))
-histogram_quantile(0.95, sum(service_name:lag_frame_delta_histogram:rate5m{service_name=~"$service_name"}))
+histogram_quantile(0.95, sum(service_name:lag_drift_delay:rate5m{service_name=~"$service_name"}))
+histogram_quantile(0.95, sum(service_name:lag_macrotask_delay:rate5m{service_name=~"$service_name"}))
+histogram_quantile(0.95, sum(service_name:lag_worker_main_block:rate5m{service_name=~"$service_name"}))
+histogram_quantile(0.95, sum(service_name:lag_long_animation_frame_blocking_duration:rate5m{service_name=~"$service_name"}))
+histogram_quantile(0.95, sum(service_name:lag_event_timing_duration:rate5m{service_name=~"$service_name"}))
+histogram_quantile(0.95, sum(service_name:lag_frame_delta:rate5m{service_name=~"$service_name"}))
 # Web Vitals p75 from recorded rates
-histogram_quantile(0.75, sum(service_name_navigation_type:lag_web_vital_inp_histogram:rate5m{service_name=~"$service_name", navigation_type=~"$navigation_type"}))
-histogram_quantile(0.75, sum(service_name_navigation_type:lag_web_vital_cls_histogram:rate5m{service_name=~"$service_name", navigation_type=~"$navigation_type"}))
-histogram_quantile(0.75, sum(service_name_navigation_type:lag_web_vital_lcp_histogram:rate5m{service_name=~"$service_name", navigation_type=~"$navigation_type"}))
-histogram_quantile(0.75, sum(service_name_navigation_type:lag_web_vital_fcp_histogram:rate5m{service_name=~"$service_name", navigation_type=~"$navigation_type"}))
-histogram_quantile(0.75, sum(service_name_navigation_type:lag_web_vital_ttfb_histogram:rate5m{service_name=~"$service_name", navigation_type=~"$navigation_type"}))
+histogram_quantile(0.75, sum(service_name_navigation_type:lag_page_view_inp:rate5m{service_name=~"$service_name", navigation_type=~"$navigation_type"}))
+histogram_quantile(0.75, sum(service_name_navigation_type:lag_page_view_cls:rate5m{service_name=~"$service_name", navigation_type=~"$navigation_type"}))
+histogram_quantile(0.75, sum(service_name_navigation_type:lag_page_view_lcp:rate5m{service_name=~"$service_name", navigation_type=~"$navigation_type"}))
+histogram_quantile(0.75, sum(service_name_navigation_type:lag_page_view_fcp:rate5m{service_name=~"$service_name", navigation_type=~"$navigation_type"}))
+histogram_quantile(0.75, sum(service_name_navigation_type:lag_page_view_ttfb:rate5m{service_name=~"$service_name", navigation_type=~"$navigation_type"}))
 ```
 
 ## The Frontend Observability panels

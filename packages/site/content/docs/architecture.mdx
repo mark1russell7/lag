@@ -97,12 +97,12 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     P[Probe: a timer step, a heartbeat, a frame] --> V{Sample validator}
-    V -->|overlaps hidden, frozen or suspend| X[Discard: lag_samples_discarded]
+    V -->|overlaps hidden, frozen or suspend| X[Discard: lag.discarded_samples]
     V -->|5000 ms or more| Q[Quarantine for 2000 ms]
     Q -->|overlaps an interval now| X
     X -->|suspend, 5000 ms or more| S[Stall sample, kind suspend]
     Q -->|no evidence| K[Stall sample, kind hang]
-    S --> N[Stall episode: lag_stalls]
+    S --> N[Stall episode: lag.stalls]
     K --> N
     V -->|valid| H[Histogram]
     K --> H

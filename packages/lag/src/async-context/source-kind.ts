@@ -1,6 +1,6 @@
 /**
  * The source kinds of the callbacks: a closed set of values for the
- * attribute `source_kind` of the metric `lag_long_callback_duration_histogram`.
+ * attribute `source_kind` of the metric `lag.long_callback.duration`.
  *
  * The callback hook of async-browser-context gives the API that got each
  * callback as `source`, for example `"setTimeout"`,

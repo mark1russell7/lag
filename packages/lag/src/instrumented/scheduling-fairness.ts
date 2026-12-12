@@ -27,9 +27,9 @@ export function createInstrumentedSchedulingFairness(
         const validator = conditions?.createValidator();
 
         const record = (m : SchedulingMeasurement) : void => {
-            microHist.record(m.microtaskMs);
-            macroHist.record(m.macrotaskMs);
-            channelHist.record(m.messageChannelMs);
+            microHist.record(m.microtaskMs / 1000);
+            macroHist.record(m.macrotaskMs / 1000);
+            channelHist.record(m.messageChannelMs / 1000);
         };
 
         const monitor = new SchedulingFairnessMonitor(

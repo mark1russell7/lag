@@ -29,7 +29,7 @@ describe("createInstrumentedLifecycle", () => {
         t.fake.setNow(9_000);
         t.fake.pagehide(true);
 
-        expect(t.meter.records().get("lag_lifecycle_transitions")).toEqual([
+        expect(t.meter.records().get("lag.lifecycle.transitions")).toEqual([
             { value : 1, attributes : { from : "active", to : "hidden", trigger : "visibilitychange" } },
             { value : 1, attributes : { from : "hidden", to : "frozen", trigger : "pagehide" } },
         ]);
@@ -147,13 +147,13 @@ describe("createInstrumentedLifecycle with a tracker that the page shares", () =
 
         expect(handle.monitor).toBe(shared);
         fake.setVisibility("hidden");
-        expect(meter.records().get("lag_lifecycle_transitions")).toHaveLength(1);
+        expect(meter.records().get("lag.lifecycle.transitions")).toHaveLength(1);
 
         handle.stop();
         fake.setVisibility("visible");
         // The tracker still operates for the other libraries of the page, without the counter of lag
         expect(exporter).toHaveBeenCalledTimes(2);
-        expect(meter.records().get("lag_lifecycle_transitions")).toHaveLength(1);
+        expect(meter.records().get("lag.lifecycle.transitions")).toHaveLength(1);
         shared.dispose();
     });
 });

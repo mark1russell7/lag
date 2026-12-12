@@ -175,7 +175,7 @@ sequenceDiagram
     W->>J: remove the record
     W->>C: hang ended (fetch with keepalive)
     W->>M: hang-ended
-    Note over M: lag_main_thread_hangs, outcome ended
+    Note over M: lag.main_thread.hangs, outcome ended
 `;
 
 /**
@@ -195,7 +195,7 @@ sequenceDiagram
     J-->>P: the record of page 1
     P->>J: take the record, only if it is still stale
     J-->>P: the record, to one page only
-    Note over P: lag_main_thread_hangs, outcome abandoned
+    Note over P: lag.main_thread.hangs, outcome abandoned
 `;
 
 /** The events of `EVENT_CATALOG`, for a `DataTable`. */

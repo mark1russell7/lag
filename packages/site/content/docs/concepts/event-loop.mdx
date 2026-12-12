@@ -118,7 +118,7 @@ Other measurements show the same differences. Nolan Lawson measured these median
 | A nested `setTimeout(0)` | 4.2 ms | 4.72 ms | 26.73 ms |
 | A `MessageChannel` message | 0.05 ms | 0.02 ms | 0.52 ms |
 
-A probe that thinks that each step takes 5 ms reports lag that is not real. Thus DriftLag calibrates: it calculates the idle duration of one step from the recent steps, and it subtracts this baseline. The `lag_drift_baseline_histogram` metric records the baseline at the end of each window. In experiment E3, the calibrated DriftLag gave these results:
+A probe that thinks that each step takes 5 ms reports lag that is not real. Thus DriftLag calibrates: it calculates the idle duration of one step from the recent steps, and it subtracts this baseline. The `lag.drift.baseline` metric records the baseline at the end of each window. In experiment E3, the calibrated DriftLag gave these results:
 
 | Measurement | Chromium 145 | Firefox 146 | WebKit |
 |---|---|---|---|
@@ -126,7 +126,7 @@ A probe that thinks that each step takes 5 ms reports lag that is not real. Thus
 | Median lag on an idle page | 0.1 ms | −0.3 ms | −0.4 ms |
 | Lag after a block of 300 ms | 297.4 ms | 282.7 ms | 294.6 ms |
 
-The `DriftLag` class gives a negative lag when the jitter of a window is below the baseline. The metric `lag_drift_histogram` records such a value as 0.
+The `DriftLag` class gives a negative lag when the jitter of a window is below the baseline. The metric `lag.drift.delay` records such a value as 0.
 
 <Callout type="warning" title="Hidden pages">
   Browsers throttle the timers of a hidden page much more, for example to one wake-up each second in Chrome. The monitors pause and discard such samples. Refer to [measurement validity](/docs/concepts/measurement-validity).

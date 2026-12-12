@@ -69,8 +69,8 @@ describe("createInstrumentedWorkerLag with a hang journal", () => {
         ]);
         await vi.advanceTimersByTimeAsync(0);
 
-        expect(t.meter.records().get("lag_main_thread_hangs")).toEqual([{ value : 1, attributes : { outcome : "abandoned" } }]);
-        expect(t.meter.records().get("lag_main_thread_hang_duration_histogram")).toEqual([{ value : 12_000, attributes : { outcome : "abandoned" } }]);
+        expect(t.meter.records().get("lag.main_thread.hangs")).toEqual([{ value : 1, attributes : { outcome : "abandoned" } }]);
+        expect(t.meter.records().get("lag.main_thread.hang.duration")).toEqual([{ value : 12, attributes : { outcome : "abandoned" } }]);
         expect(t.events.emit).toHaveBeenCalledWith("lag.main_thread.hang", {
             phase : "abandoned",
             duration_ms : 12_000,
@@ -162,7 +162,7 @@ describe("createInstrumentedWorkerLag: two pages of the origin start at the same
         const b = page("tab-b", journal);
         await new Promise(resolve => setTimeout(resolve, 10));
 
-        expect(a.sum("lag_main_thread_hangs") + b.sum("lag_main_thread_hangs")).toBe(1);
+        expect(a.sum("lag.main_thread.hangs") + b.sum("lag.main_thread.hangs")).toBe(1);
     });
 
     it("reports an abandoned hang one time with IndexedDB", async () => {
@@ -172,7 +172,7 @@ describe("createInstrumentedWorkerLag: two pages of the origin start at the same
         const b = page("tab-b", createIndexedDbHangJournal(factory));
         await new Promise(resolve => setTimeout(resolve, 200));
 
-        expect(a.sum("lag_main_thread_hangs") + b.sum("lag_main_thread_hangs")).toBe(1);
+        expect(a.sum("lag.main_thread.hangs") + b.sum("lag.main_thread.hangs")).toBe(1);
     });
 });
 
@@ -243,7 +243,7 @@ describe("createInstrumentedWorkerLag with a real worker handler", () => {
         runWorker();
         runMain();
 
-        expect(meter.sum("lag_main_thread_hangs")).toBe(1);
+        expect(meter.sum("lag.main_thread.hangs")).toBe(1);
     });
 });
 
@@ -289,8 +289,8 @@ describe("createInstrumentedWorkerLag with a real worker handler and a main thre
             page.handle.stop();
             await vi.advanceTimersByTimeAsync(0);
 
-            expect(page.meter.values("lag_worker_main_block_histogram"), `${intervalMs} ms`).toHaveLength(60_000 / intervalMs);
-            expect(page.meter.sum("lag_main_thread_hangs"), `${intervalMs} ms`).toBe(0);
+            expect(page.meter.values("lag.worker.main_block"), `${intervalMs} ms`).toHaveLength(60_000 / intervalMs);
+            expect(page.meter.sum("lag.main_thread.hangs"), `${intervalMs} ms`).toBe(0);
         }
     });
 });
@@ -365,8 +365,8 @@ describe("createInstrumentedWorkerLag with the messages of a worker", () => {
         t.deliver({ type : "hang-ended", startedAt : NOW - 9_000, durationMs : 8_000 });
         t.handle.stop();
 
-        expect(t.meter.records().get("lag_main_thread_hangs")).toEqual([{ value : 1, attributes : { outcome : "ended" } }]);
-        expect(t.meter.records().get("lag_main_thread_hang_duration_histogram")).toEqual([{ value : 8_000, attributes : { outcome : "ended" } }]);
+        expect(t.meter.records().get("lag.main_thread.hangs")).toEqual([{ value : 1, attributes : { outcome : "ended" } }]);
+        expect(t.meter.records().get("lag.main_thread.hang.duration")).toEqual([{ value : 8, attributes : { outcome : "ended" } }]);
         // At the start of the hang that the worker gives, not at the time of the message
         expect(t.events.emit).toHaveBeenCalledWith("lag.main_thread.hang", { phase : "ended", duration_ms : 8_000 }, { time : NOW - 9_000 });
         expectCatalogInstruments(t.meter);
@@ -389,8 +389,8 @@ describe("createInstrumentedWorkerLag with the messages of a worker", () => {
         t.deliver({ type : "hang-ended", startedAt : NOW - 8_000, durationMs : 8_000 });
         t.handle.stop();
 
-        expect(t.meter.values("lag_worker_self_lag_histogram")).toEqual([6_000]);
-        expect(t.meter.sum("lag_main_thread_hangs")).toBe(1);
+        expect(t.meter.values("lag.worker.self_lag")).toEqual([6]);
+        expect(t.meter.sum("lag.main_thread.hangs")).toBe(1);
         expect(t.logger.log).not.toHaveBeenCalled();
     });
 
@@ -407,7 +407,7 @@ describe("createInstrumentedWorkerLag with the messages of a worker", () => {
         t.handle.stop();
         vi.advanceTimersByTime(5_000);
 
-        expect(t.meter.values("lag_worker_main_block_histogram")).toEqual([]);
+        expect(t.meter.values("lag.worker.main_block")).toEqual([]);
         expect(vi.getTimerCount()).toBe(0);
     });
 
@@ -418,7 +418,7 @@ describe("createInstrumentedWorkerLag with the messages of a worker", () => {
         await vi.advanceTimersByTimeAsync(0);
         t.handle.stop();
 
-        expect(t.meter.records().get("lag_main_thread_hangs")).toEqual([{ value : 1, attributes : { outcome : "abandoned" } }]);
+        expect(t.meter.records().get("lag.main_thread.hangs")).toEqual([{ value : 1, attributes : { outcome : "abandoned" } }]);
         expect(t.logger.log).not.toHaveBeenCalled();
     });
 
@@ -429,7 +429,7 @@ describe("createInstrumentedWorkerLag with the messages of a worker", () => {
         await vi.advanceTimersByTimeAsync(0);
         t.handle.stop();
 
-        expect(t.meter.sum("lag_main_thread_hangs")).toBe(1);
+        expect(t.meter.sum("lag.main_thread.hangs")).toBe(1);
         expect(t.logger.log).not.toHaveBeenCalled();
     });
 
@@ -442,7 +442,7 @@ describe("createInstrumentedWorkerLag with the messages of a worker", () => {
         await vi.advanceTimersByTimeAsync(0);
         t.handle.stop();
 
-        expect(t.meter.sum("lag_main_thread_hangs")).toBe(0);
+        expect(t.meter.sum("lag.main_thread.hangs")).toBe(0);
         expect((await journal.list()).map(r => r.pageId)).toEqual(["other-page"]);
     });
 
@@ -452,7 +452,7 @@ describe("createInstrumentedWorkerLag with the messages of a worker", () => {
         await vi.advanceTimersByTimeAsync(0);
         t.handle.stop();
 
-        expect(t.meter.sum("lag_main_thread_hangs")).toBe(0);
+        expect(t.meter.sum("lag.main_thread.hangs")).toBe(0);
         expect(t.logger.log).not.toHaveBeenCalled();
     });
 
@@ -500,7 +500,7 @@ describe("createInstrumentedWorkerLag with the messages of a worker", () => {
         await vi.advanceTimersByTimeAsync(0);
         t.handle.stop();
 
-        expect(t.meter.sum("lag_main_thread_hangs")).toBe(1);
+        expect(t.meter.sum("lag.main_thread.hangs")).toBe(1);
         expect(t.events.emit).toHaveBeenCalledTimes(1);
         expect(t.events.emit).toHaveBeenCalledWith("lag.main_thread.hang", expect.objectContaining({ "lag.hang.page_id" : "closed-page" }), { time : expect.any(Number) });
         expect(await journal.list()).toEqual([]);
@@ -520,7 +520,7 @@ describe("createInstrumentedWorkerLag with the messages of a worker", () => {
         await vi.advanceTimersByTimeAsync(0);
         t.handle.stop();
 
-        expect(t.meter.sum("lag_main_thread_hangs")).toBe(0);
+        expect(t.meter.sum("lag.main_thread.hangs")).toBe(0);
         expect(storage.keys()).toEqual(["lag-hang-reported:live-page", "lag-hang-reported:recent-mark"]);
     });
 
@@ -541,7 +541,7 @@ describe("createInstrumentedWorkerLag with the messages of a worker", () => {
 
         expect(t.events.emit).toHaveBeenCalledTimes(1);
         expect(t.events.emit).toHaveBeenCalledWith("lag.main_thread.hang", expect.objectContaining({ "lag.hang.page_id" : "closed-page" }), { time : expect.any(Number) });
-        expect(t.meter.sum("lag_main_thread_hangs")).toBe(1);
+        expect(t.meter.sum("lag.main_thread.hangs")).toBe(1);
         expect(storage.keys()).toEqual([]);
         expect(t.logger.log).toHaveBeenCalledTimes(1);
         expect(t.logger.log).toHaveBeenCalledWith("warn", "Could not take a record of the hang journal.", { error : expect.any(Error), pageId : "broken-page", type : "WorkerLagMonitor" });

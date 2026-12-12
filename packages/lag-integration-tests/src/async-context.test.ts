@@ -24,7 +24,7 @@ function createRecorder() {
     const meter : Meter = {
         createHistogram : (name) => ({
             record : (value, attributes) => {
-                if (name === "lag_long_callback_duration_histogram") durations.push({ value, attributes });
+                if (name === "lag.long_callback.duration") durations.push({ value, attributes });
             },
         }),
         createCounter : () => ({ add() {} }),
@@ -76,7 +76,8 @@ describe("Long callbacks (async-browser-context)", () => {
         // The hook reads the clock before and after the callback, thus the duration includes the full block
         expect(durationMs).toBeGreaterThanOrEqual(150);
         expect(durationMs).toBeLessThan(1_000);
-        expect(recorder.durations).toContainEqual({ value : durationMs, attributes : { source_kind : "timer" } });
+        // The histogram records seconds, and the event attribute has milliseconds
+        expect(recorder.durations).toContainEqual({ value : durationMs / 1000, attributes : { source_kind : "timer" } });
         // The time of the event is the start of the callback, after the timeout
         expect(event!.time! - performance.timeOrigin).toBeGreaterThan(scheduledAt);
         expect(recorder.logs).toEqual([]);

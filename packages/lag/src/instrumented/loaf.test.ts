@@ -43,8 +43,8 @@ describe("createInstrumentedLoaf", () => {
 
         t.observer.deliver("long-animation-frame", frame(149), frame(150));
 
-        expect(t.meter.values("lag_loaf_blocking_histogram")).toEqual([149, 150]);
-        expect(t.meter.values("lag_loaf_duration_histogram")).toEqual([199, 200]);
+        expect(t.meter.values("lag.long_animation_frame.blocking_duration")).toEqual([0.149, 0.15]);
+        expect(t.meter.values("lag.long_animation_frame.duration")).toEqual([0.199, 0.2]);
         // At the start time of the frame (100 ms after the time origin)
         expect(t.events.emit.mock.calls).toEqual([["lag.long_animation_frame", { duration_ms : 200, blocking_duration_ms : 150 }, { time : 1_000_100 }]]);
         expectCatalogInstruments(t.meter);
@@ -56,7 +56,7 @@ describe("createInstrumentedLoaf", () => {
 
         t.observer.deliver("long-animation-frame", ...Array.from({ length : 12 }, () => frame(200)));
 
-        expect(t.meter.values("lag_loaf_blocking_histogram")).toHaveLength(12);
+        expect(t.meter.values("lag.long_animation_frame.blocking_duration")).toHaveLength(12);
         expect(t.events.emit).toHaveBeenCalledTimes(10);
     });
 
@@ -65,7 +65,7 @@ describe("createInstrumentedLoaf", () => {
 
         t.observer.deliver("long-animation-frame", frame(200));
 
-        expect(t.meter.values("lag_loaf_blocking_histogram")).toEqual([200]);
+        expect(t.meter.values("lag.long_animation_frame.blocking_duration")).toEqual([0.2]);
         expect(t.logger.log).not.toHaveBeenCalled();
     });
 

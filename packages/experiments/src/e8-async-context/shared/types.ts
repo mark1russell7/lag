@@ -63,7 +63,7 @@ export type SetupFacts = {
 
 /** The values of an idle window with the monitors (measurement 3). */
 export type IdleReadings = {
-    /** The values of `lag_drift_histogram` in the window, in ms. */
+    /** The values of `lag.drift.delay` in the window, in ms (the metric is in s). */
     drift : number[];
 };
 
@@ -83,7 +83,7 @@ export type ClickReadings = {
     lagInpMs : number | undefined;
     /** The duration of each interaction, from the Event Timing entries of the page, in ms. */
     interactionMs : number[];
-    /** The values of `lag_event_duration_histogram`, in ms. */
+    /** The values of `lag.event_timing.duration`, in ms (the metric is in s). */
     eventDurationMs : number[];
 };
 
@@ -100,7 +100,7 @@ export type LoafScript = {
 export type LoafReadings = {
     /** False if the browser has no long animation frame entries. */
     supported : boolean;
-    /** The values of `lag_loaf_blocking_histogram`, in ms. */
+    /** The values of `lag.long_animation_frame.blocking_duration`, in ms (the metric is in s). */
     blockingMs : number[];
     /** The longest script of each long frame of a blocking task. */
     topScripts : LoafScript[];

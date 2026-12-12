@@ -14,7 +14,7 @@ export type ThrottleDetectorDeps = CoreDeps & Pick<TimerDeps, "setTimeoutFn" | "
 
 /**
  * This factory makes a `TimerThrottleDetector` that records into the
- * `lag_timer_calibrations` counter, with the attribute `throttled`. The
+ * `lag.timer.calibrations` counter, with the attribute `throttled`. The
  * fraction of throttled rounds is
  * `rate(lag_timer_calibrations{throttled="true"})` divided by the rate of
  * all rounds.

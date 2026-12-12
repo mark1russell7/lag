@@ -9,7 +9,7 @@ const MAX_EVENTS_PER_MINUTE = 10;
 
 /**
  * This factory makes a `BrowserReportMonitor` that records into the
- * `lag_browser_reports` counter, with the attribute `type`. With
+ * `lag.browser_reports` counter, with the attribute `type`. With
  * `deps.events`, each report also emits a `lag.browser_report` event with
  * its ID, message and source (no more than 10 events each minute).
  */

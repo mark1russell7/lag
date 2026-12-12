@@ -9,7 +9,7 @@ import { createHandle, validatedRecorder } from "./shared.js";
 
 /**
  * This factory makes a `MacrotaskLag` monitor that records into
- * `lag_macrotask_histogram`.
+ * `lag.macrotask.delay`.
  *
  * `MacrotaskLag` measures how long a `setTimeout(0)` waits in the task
  * queue. The value is an indirect measure of the queue depth. The monitor
@@ -27,7 +27,7 @@ export function createInstrumentedMacrotaskLag(
 ) : MonitorHandle<MacrotaskLag> {
     return createHandle("macrotask-lag", deps.logger, () => {
         const histogram = createHistogram(deps.meter, METRICS.macrotask);
-        const recorder = validatedRecorder(conditions, (lag) => histogram.record(lag));
+        const recorder = validatedRecorder(conditions, (lag) => histogram.record(lag / 1000));
         const tasks = deps.MessageChannel ? createMessageTaskQueue(deps.MessageChannel) : undefined;
 
         const monitor = new MacrotaskLag(

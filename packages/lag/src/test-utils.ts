@@ -117,7 +117,7 @@ export function createRecordingMeter() {
     const instruments = new Map<string, RecordedInstrument>();
 
     // Two instruments with the same name share their values, as in the OpenTelemetry SDK. For
-    // example, the worker monitor and the peer hang watch both record lag_main_thread_hangs.
+    // example, the worker monitor and the peer hang watch both record lag.main_thread.hangs.
     const recorder = (name : string, kind : RecordedInstrument["kind"], unit : string, advice : InstrumentAdvice | undefined) => {
         const instrument : RecordedInstrument = instruments.get(name) ?? { name, kind, unit, advice, values : [] };
         instruments.set(name, instrument);

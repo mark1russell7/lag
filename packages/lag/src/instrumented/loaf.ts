@@ -22,8 +22,8 @@ function stripInvokerUrl(invoker : string, invokerType : string) : string {
 
 /**
  * This factory makes a `LongAnimationFrameMonitor` that records into two
- * histograms (`lag_loaf_blocking_histogram` and
- * `lag_loaf_duration_histogram`).
+ * histograms (`lag.long_animation_frame.blocking_duration` and
+ * `lag.long_animation_frame.duration`).
  *
  * With `deps.events`, a frame that blocks for 150 ms or more also emits a
  * `lag.long_animation_frame` event that names the longest script. The time
@@ -42,8 +42,8 @@ export function createInstrumentedLoaf(
 
         const monitor = new LongAnimationFrameMonitor(
             (entry) => {
-                blockingHist.record(entry.blockingDuration);
-                durationHist.record(entry.duration);
+                blockingHist.record(entry.blockingDuration / 1000);
+                durationHist.record(entry.duration / 1000);
                 if ((deps.events || deps.spans) && entry.blockingDuration >= ATTRIBUTION_THRESHOLD_MS && limiter.tryAcquire()) {
                     const script = entry.topScript;
                     const attributes = {

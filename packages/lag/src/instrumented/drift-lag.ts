@@ -20,7 +20,7 @@ function pageState(sinceChangeMs : number | undefined) : PageState {
 
 /**
  * This factory makes a `DriftLag` monitor that records into
- * `lag_drift_histogram`, into `lag_drift_baseline_histogram` (the calibrated
+ * `lag.drift.delay`, into `lag.drift.baseline` (the calibrated
  * idle step) and into `LagLogger`. `LagLogger` logs sustained lag in periods
  * of 2 s and 5 s.
  *
@@ -36,12 +36,12 @@ function pageState(sinceChangeMs : number | undefined) : PageState {
  * (`setTimersThrottled`).
  *
  * With `options.recordThrottledSteps`, a long step of throttled timers can give
- * a value. The attribute `source` of `lag_drift_histogram` and the log mark it.
+ * a value. The attribute `source` of `lag.drift.delay` and the log mark it.
  * The window of that value holds the long step. Thus the conditions discard it
  * when the long step overlaps an unreliable interval.
  *
  * With `deps.pageChanges`, the monitor reads the time since the last change of the page at the start of the
- * throttling and at each unread step. `lag_drift_throttle_starts` and `lag_drift_unread_steps` get the attribute
+ * throttling and at each unread step. `lag.drift.throttle_starts` and `lag.drift.unread_steps` get the attribute
  * `page`: `unchanged` when the source saw no change for 30 s or more. That does not prove that the page did not repaint.
  */
 export function createInstrumentedDriftLag(
@@ -59,9 +59,9 @@ export function createInstrumentedDriftLag(
         const lagLogger = new LagLogger(highFrequencyLagIntervalMs, deps.logger);
         const tasks = deps.MessageChannel ? createMessageTaskQueue(deps.MessageChannel) : undefined;
         const record = (source : LagValueSource | undefined) => (lag : number, windowMs : number) : void => {
-            if (source === undefined) histogram.record(lag);
-            else histogram.record(lag, { source });
-            baselineHistogram.record(monitor.getBaselineMs());
+            if (source === undefined) histogram.record(lag / 1000);
+            else histogram.record(lag / 1000, { source });
+            baselineHistogram.record(monitor.getBaselineMs() / 1000);
             lagLogger.addMeasurement({ value : lag, attributes : source === undefined ? { wasHidden : false } : { wasHidden : false, source }, intervalMs : windowMs - lag });
         };
         // A sample can wait for evidence, so each mark has its own recorder

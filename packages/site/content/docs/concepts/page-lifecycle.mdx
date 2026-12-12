@@ -74,7 +74,7 @@ const unsubscribe = monitors.lifecycleStateMachine?.subscribe(({ from, to, trigg
 
 The browser changes `document.visibilityState` immediately, but it dispatches the `visibilitychange` event in a separate task. A timer callback can start between the two. Thus `getState()`, `mark()` and `resolve()` read `document.visibilityState` again each time. If the value is different, the state machine makes the transition at that time, with the trigger `visibilitychange`.
 
-This read is important for the [sample validator](/docs/concepts/measurement-validity). The validator reads the state before it examines a sample. Thus a sample whose window stops after the change of `visibilityState` overlaps the hidden interval, also before the event comes. A unit test of `setupAllMonitors()` changes `visibilityState` without the event, and it makes sure that `lag_samples_discarded` counts a sample with the cause `hidden`.
+This read is important for the [sample validator](/docs/concepts/measurement-validity). The validator reads the state before it examines a sample. Thus a sample whose window stops after the change of `visibilityState` overlaps the hidden interval, also before the event comes. A unit test of `setupAllMonitors()` changes `visibilityState` without the event, and it makes sure that `lag.discarded_samples` counts a sample with the cause `hidden`.
 
 ## Capture-phase listeners
 
