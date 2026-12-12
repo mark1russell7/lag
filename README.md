@@ -69,7 +69,7 @@ You can also use each monitor alone, as a class (`new DriftLag(...)`) or through
 
 ## Metrics
 
-All durations are in milliseconds. All metrics are counters or histograms. The attributes have a small, fixed set of values. Details with many values (CSS selectors, URLs, IDs) go into the events. The table comes from the metric catalog (`packages/lag/src/metric-catalog.ts`): do not edit it here. Use `pnpm readme:metrics` to make it again.
+The durations of the browser monitors are in milliseconds. The durations of the Node.js metrics are in seconds, by the naming rules of OpenTelemetry. All metrics are counters or histograms. The attributes have a small, fixed set of values. Details with many values (CSS selectors, URLs, IDs) go into the events. The table comes from the metric catalog (`packages/lag/src/metric-catalog.ts`): do not edit it here. Use `pnpm readme:metrics` to make it again.
 
 <!-- metrics:start -->
 | Monitor | Metric | Type | Unit | Attributes | Description |
@@ -119,6 +119,8 @@ All durations are in milliseconds. All metrics are counters or histograms. The a
 | BrowserReportMonitor | `lag_browser_reports` | counter | `{report}` | `type` | The number of reports from the Reporting API, for example interventions and deprecations. |
 | SharedLivenessMonitor | `lag_liveness_block_histogram` | histogram | `ms` |  | The duration of each main-thread block that a worker saw through shared memory. |
 | LongCallbackMonitor | `lag_long_callback_duration_histogram` | histogram | `ms` | `source_kind` | The duration of each long callback that the callback hook of async-browser-context measured (50 ms or more by default): a timer, a promise reaction, an event listener, an observer, a stream method, a lock callback, an animation frame callback or the step of an async function after an await. A callback that a long callback starts synchronously is in both durations. Only with the add-on @mark1russell7/lag/async-context. |
+| recordEventLoop | `lag.event_loop.blocks` | counter | `{block}` |  | The number of blocks of the event loop of Node.js: the long tasks of a service. A block is a gap between two ticks of the timer of the watch that is longer than the limit (50 ms by default). Only with the entry @mark1russell7/lag/node. |
+| recordEventLoop | `lag.event_loop.block.duration` | histogram | `s` |  | The duration of each block of the event loop of Node.js, in seconds: the gap between the two ticks of the timer around it. A block of d s gives a value from d to d plus the resolution (10 ms by default). Only with the entry @mark1russell7/lag/node. |
 <!-- metrics:end -->
 
 ## Design rules

@@ -14,6 +14,31 @@ import type { LifecycleState, LifecycleTrigger } from "./LifecycleStateMachine.j
 import type { ClockJump } from "./ClockDriftMonitor.js";
 import type { BrowserReportType } from "./BrowserReportMonitor.js";
 
+/**
+ * The names of the first form, before the naming rules of OpenTelemetry. Apps read them, thus a rename is a breaking
+ * change. A later breaking release renames them. The list does not grow: each new name uses the rules of OpenTelemetry.
+ */
+const LEGACY_NAMES : ReadonlySet<string> = new Set([
+    "lag_drift_histogram", "lag_drift_unread_steps", "lag_drift_throttle_starts",
+    "lag_drift_baseline_histogram", "lag_macrotask_histogram", "lag_samples_discarded",
+    "lag_stalls", "lag_stall_duration_histogram", "lag_worker_main_block_histogram",
+    "lag_worker_self_lag_histogram", "lag_worker_clock_offset_histogram", "lag_main_thread_hangs",
+    "lag_main_thread_hang_duration_histogram", "lag_loaf_blocking_histogram", "lag_loaf_duration_histogram",
+    "lag_event_duration_histogram", "lag_event_input_delay_histogram", "lag_event_processing_histogram",
+    "lag_event_presentation_delay_histogram", "lag_layout_shift_histogram", "lag_web_vital_inp_histogram",
+    "lag_web_vital_cls_histogram", "lag_web_vital_lcp_histogram", "lag_web_vital_fcp_histogram",
+    "lag_web_vital_ttfb_histogram", "lag_frame_delta_histogram", "lag_frames",
+    "lag_idle_time_remaining_histogram", "lag_idle_gap_histogram", "lag_idle_callbacks",
+    "lag_scheduling_microtask_histogram", "lag_scheduling_macrotask_histogram", "lag_scheduling_message_channel_histogram",
+    "lag_memory_used_bytes_histogram", "lag_memory_usage_ratio_histogram", "lag_pressure_state_histogram",
+    "lag_gc_events", "lag_lifecycle_transitions", "lag_timer_calibrations",
+    "lag_clock_resolution_histogram", "lag_clock_skew_histogram", "lag_clock_jumps",
+    "lag_browser_reports", "lag_liveness_block_histogram", "lag_long_callback_duration_histogram",
+]);
+
+/** The monitors of the entry @mark1russell7/lag/node that record metrics of the catalog. */
+const NODE_ENTRY_MONITORS : readonly string[] = ["recordEventLoop"];
+
 /** The keys of a record, sorted. TypeScript makes sure that the record has each value of the union `T`, and no other value. */
 const valuesOf = <T extends string>(values : Record<T, true>) : string[] => Object.keys(values).sort();
 const sorted = (values : readonly string[] | undefined) : string[] => [...(values ?? [])].sort();
@@ -24,8 +49,17 @@ describe("metric catalog", () => {
         expect(new Set(names).size).toBe(names.length);
     });
 
-    it("uses the naming rules: lag_ prefix; histograms end in _histogram, counters do not", () => {
-        for (const m of METRIC_CATALOG) {
+    it("uses the naming rules of OpenTelemetry for each new name: lag. prefix, dots between the parts, no kind and no unit", () => {
+        for (const m of METRIC_CATALOG.filter(definition => !LEGACY_NAMES.has(definition.name))) {
+            expect(m.name, m.name).toMatch(/^lag(\.[a-z][a-z0-9_]*)+$/);
+            expect(m.name, m.name).not.toMatch(/[_.](histogram|counter|total|ms|seconds|bytes|ratio)$/);
+        }
+    });
+
+    it("keeps the old names of the first form and adds none: lag_ prefix; histograms end in _histogram, counters do not", () => {
+        const old = METRIC_CATALOG.filter(m => LEGACY_NAMES.has(m.name));
+        expect(old.map(m => m.name).sort()).toEqual([...LEGACY_NAMES].sort());
+        for (const m of old) {
             expect(m.name, m.name).toMatch(/^lag_[a-z0-9_]+$/);
             expect(m.name.endsWith("_histogram"), m.name).toBe(m.kind === "histogram");
         }
@@ -130,8 +164,9 @@ describe("metric catalog", () => {
     });
 
     it("names a monitor of the package for each metric and each event", () => {
-        // The monitors of the main export and of the add-on @mark1russell7/lag/async-context
-        const exported = new Set([...Object.keys(lag), ...Object.keys(asyncContext)]);
+        // The monitors of the main export and of the add-on @mark1russell7/lag/async-context, and the monitors of the
+        // entry /node. This test has no Node.js types, so node/event-loop-metrics.test.ts checks that the entry exports them.
+        const exported = new Set([...Object.keys(lag), ...Object.keys(asyncContext), ...NODE_ENTRY_MONITORS]);
         const known = (monitor : string) => exported.has(monitor) || exported.has(`create${monitor}`);
 
         for (const m of METRIC_CATALOG) expect(known(m.monitor), `${m.name}: ${m.monitor}`).toBe(true);
@@ -186,6 +221,7 @@ describe("histogram buckets", () => {
             const expected = m === METRICS.pressureState ? HISTOGRAM_BOUNDARIES.ordinal
                 : m.unit === "ms" ? HISTOGRAM_BOUNDARIES.duration
                 : m.unit === "By" ? HISTOGRAM_BOUNDARIES.bytes
+                : m.unit === "s" ? HISTOGRAM_BOUNDARIES.seconds
                 : HISTOGRAM_BOUNDARIES.score;
             expect(boundariesOf(m), m.name).toBe(expected);
         }

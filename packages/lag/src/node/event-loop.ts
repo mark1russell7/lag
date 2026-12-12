@@ -166,12 +166,25 @@ export type EventLoopWatch = {
     stop() : void;
 };
 
-const NODE_DEPS : EventLoopWatchDeps<NodeJS.Timeout> = {
+/**
+ * The dependencies of the fold of the ticks: those of a watch, with an optional histogram. A fold with no histogram gives
+ * spans with no delay. The metrics of `recordEventLoop()` use such a fold.
+ */
+export type TickFoldDeps<Timer extends NodeTimer> = Omit<EventLoopWatchDeps<Timer>, "histogram"> & {
+    readonly histogram? : EventLoopWatchDeps<Timer>["histogram"] | undefined;
+};
+
+/** The clock and the timers of Node.js. */
+export const NODE_TIMER_DEPS : Pick<EventLoopWatchDeps<NodeJS.Timeout>, "clock" | "setTimeout" | "clearTimeout"> = {
     clock : performance,
     setTimeout : (handler, ms) => setTimeout(handler, ms),
     clearTimeout : (timer) => {
         clearTimeout(timer);
     },
+};
+
+const NODE_DEPS : EventLoopWatchDeps<NodeJS.Timeout> = {
+    ...NODE_TIMER_DEPS,
     histogram : (resolutionMs) => monitorEventLoopDelay({ resolution : resolutionMs }),
     activity : () => performance.eventLoopUtilization(),
     cpu : threadCpuMs,
@@ -239,8 +252,8 @@ function busyOf(start : LoopActivity | undefined, end : LoopActivity | undefined
     return { activeMs, idleMs, utilization : activeMs / totalMs };
 }
 
-function checked(name : string, value : number, valid : boolean) : number {
-    if (!valid) throw new RangeError(`The option ${name} of watchEventLoop() is not valid: ${String(value)}.`);
+function checked(caller : string, name : string, value : number, valid : boolean) : number {
+    if (!valid) throw new RangeError(`The option ${name} of ${caller}() is not valid: ${String(value)}.`);
     return value;
 }
 
@@ -269,20 +282,30 @@ export function watchEventLoop<Timer extends NodeTimer>(
     options : EventLoopWatchOptions = {},
     deps? : EventLoopWatchDeps<Timer>,
 ) : EventLoopWatch {
-    if (deps === undefined) return watchWith(options, NODE_DEPS);
-    return watchWith(options, deps);
+    if (deps === undefined) return foldTicks("watchEventLoop", options, NODE_DEPS);
+    return foldTicks("watchEventLoop", options, deps);
 }
 
-function watchWith<Timer extends NodeTimer>(options : EventLoopWatchOptions, deps : EventLoopWatchDeps<Timer>) : EventLoopWatch {
+/**
+ * This function starts the fold over the ticks of a watch. `watchEventLoop()` and `recordEventLoop()` use it. `caller` names the
+ * function in the errors. `onBlock` gets each block at the time that the fold closes its gap, also when the span keeps no more
+ * blocks. The block that it gets has no pause time: the pauses come only at the read of the span.
+ */
+export function foldTicks<Timer extends NodeTimer>(
+    caller : string,
+    options : EventLoopWatchOptions,
+    deps : TickFoldDeps<Timer>,
+    onBlock? : (block : LoopBlock) => void,
+) : EventLoopWatch {
     const resolutionMs = options.resolutionMs ?? EVENT_LOOP_RESOLUTION_MS;
     const limitMs = options.limitMs ?? EVENT_LOOP_BLOCK_LIMIT_MS;
     const maxBlocks = options.maxBlocks ?? EVENT_LOOP_MAX_BLOCKS;
-    checked("resolutionMs", resolutionMs, Number.isInteger(resolutionMs) && resolutionMs >= 1);
-    checked("limitMs", limitMs, Number.isFinite(limitMs) && limitMs >= 0);
-    checked("maxBlocks", maxBlocks, Number.isInteger(maxBlocks) && maxBlocks >= 0);
+    checked(caller, "resolutionMs", resolutionMs, Number.isInteger(resolutionMs) && resolutionMs >= 1);
+    checked(caller, "limitMs", limitMs, Number.isFinite(limitMs) && limitMs >= 0);
+    checked(caller, "maxBlocks", maxBlocks, Number.isInteger(maxBlocks) && maxBlocks >= 0);
 
-    const histogram = deps.histogram(resolutionMs);
-    histogram.enable();
+    const histogram = deps.histogram?.(resolutionMs);
+    histogram?.enable();
     let spanStart = deps.clock.now();
     let activityStart = deps.activity?.();
     const gc = deps.gc?.();
@@ -304,9 +327,9 @@ function watchWith<Timer extends NodeTimer>(options : EventLoopWatchOptions, dep
             blockCount += 1;
             const cpuMs = cpu === undefined || lastCpu === undefined ? undefined : Math.max(0, cpu - lastCpu);
             const majorFaults = faults === undefined || lastFaults === undefined ? undefined : Math.max(0, faults - lastFaults);
-            if (blocks.length < maxBlocks) {
-                blocks.push({ startedAt : last, durationMs : gap, ...(cpuMs === undefined ? {} : { cpuMs }), ...(majorFaults === undefined ? {} : { majorFaults }) });
-            }
+            const block : LoopBlock = { startedAt : last, durationMs : gap, ...(cpuMs === undefined ? {} : { cpuMs }), ...(majorFaults === undefined ? {} : { majorFaults }) };
+            if (blocks.length < maxBlocks) blocks.push(block);
+            onBlock?.(block);
         }
         last = now;
         lastCpu = cpu;
@@ -325,7 +348,7 @@ function watchWith<Timer extends NodeTimer>(options : EventLoopWatchOptions, dep
 
     return {
         span : () => {
-            if (stopped) throw new Error("watchEventLoop(): span() after stop().");
+            if (stopped) throw new Error(`${caller}(): span() after stop().`);
             const now = deps.clock.now();
             const activity = deps.activity?.();
             close(now);
@@ -339,10 +362,10 @@ function watchWith<Timer extends NodeTimer>(options : EventLoopWatchOptions, dep
                 longestMs,
                 blockCount,
                 blocks : timed,
-                delay : delayOf(histogram),
+                delay : histogram === undefined ? undefined : delayOf(histogram),
                 busy : busyOf(activityStart, activity),
             };
-            histogram.reset();
+            histogram?.reset();
             spanStart = now;
             activityStart = activity;
             longestMs = 0;
@@ -354,7 +377,7 @@ function watchWith<Timer extends NodeTimer>(options : EventLoopWatchOptions, dep
             if (stopped) return;
             stopped = true;
             deps.clearTimeout(timer);
-            histogram.disable();
+            histogram?.disable();
             gc?.stop();
         },
     };
