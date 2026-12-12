@@ -69,7 +69,7 @@ The heartbeat also has limits:
 
 DriftLag reports, for each window of approximately 100 ms, its duration minus the idle duration of its steps. Each block in the window adds approximately its duration to the lag. Thus the sum of all samples is approximately the blocked time.
 
-The metric records seconds. Thus the rate of the sum is the blocked time in seconds for each second: the fraction of the time that the main thread was blocked. With native histograms, this query gives the fraction for each page:
+The metric records seconds. Thus the rate of the sum is the blocked time in seconds for each second. This rate is the fraction of the time that the main thread was blocked. With native histograms, this query gives the fraction for each page:
 
 ```promql
 histogram_sum(rate(lag_drift_delay[5m]))

@@ -166,14 +166,16 @@ export function createSummaryMeter() : SummaryMeter {
  * accepts a native histogram and a classic histogram (a `_count` series).
  * Mimir translates the `service.name` attribute of the OTLP resource into the
  * `job` label. A `service_name` label exists only if Mimir promotes the
- * attribute. The query accepts both. Mimir changes each dot of the name to an
- * underscore: `lag.drift.delay` becomes `lag_drift_delay`. The query also
- * accepts the `_seconds` unit suffix that Mimir adds when it is configured to.
+ * attribute. The query accepts both.
+ *
+ * Mimir changes each dot of the name to an underscore: `lag.drift.delay`
+ * becomes `lag_drift_delay`. The query also accepts the `_seconds` unit
+ * suffix that Mimir adds when it is configured to.
  */
 export async function queryMimirCount(metric : string, service : string) : Promise<number> {
     // A native histogram (an exponential histogram of OTLP) is one series: histogram_count() gives its count.
     // A classic histogram has a _count series.
-    const name = metric.replace(/./g, "_");
+    const name = metric.split(".").join("_");
     const native = `__name__=~"${name}(_seconds)?"`;
     const classic = `__name__=~"${name}(_seconds)?_count"`;
     const query = [

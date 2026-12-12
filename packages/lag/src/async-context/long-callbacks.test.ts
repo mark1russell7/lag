@@ -306,6 +306,6 @@ describe("@mark1russell7/lag/async-context", () => {
     it("puts typical durations of long callbacks into different buckets", () => {
         const boundaries = METRICS.longCallbackDuration.advice!.explicitBucketBoundaries;
         const bucketOf = (value : number) : number => boundaries.findIndex(boundary => value <= boundary);
-        expect(new Set([50, 60, 120, 180, 250, 400, 700, 1_500, 6_000].map(bucketOf)).size).toBe(9);
+        expect(new Set([0.05, 0.06, 0.12, 0.18, 0.25, 0.4, 0.7, 1.5, 6].map(bucketOf)).size).toBe(9);
     });
 });
