@@ -29,7 +29,11 @@ describe("metric catalog", () => {
     // https://github.com/open-telemetry/semantic-conventions/blob/main/docs/general/metrics.md
     it("uses the OpenTelemetry naming rules: lowercase dot namespaces under lag, snake_case components", () => {
         for (const m of METRIC_CATALOG) {
-            expect(m.name, m.name).toMatch(/^lag(.[a-z][a-z0-9]*(_[a-z0-9]+)*)+$/);
+            // One linear test for each part, so the check has no nested quantifier over the full name
+            const [namespace, ...parts] = m.name.split(".");
+            expect(namespace, m.name).toBe("lag");
+            expect(parts.length, m.name).toBeGreaterThan(0);
+            for (const part of parts) expect(part, m.name).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/);
             // The instrument name syntax of the OpenTelemetry API: at most 255 characters
             expect(m.name.length, m.name).toBeLessThanOrEqual(255);
         }
@@ -44,7 +48,7 @@ describe("metric catalog", () => {
     it("gives each counter a plural name and a singular annotation as its unit", () => {
         for (const m of METRIC_CATALOG.filter(definition => definition.kind === "counter")) {
             expect(m.name, m.name).toMatch(/s$/);
-            expect(m.unit, m.name).toMatch(/^{[a-z_]+}$/);
+            expect(m.unit, m.name).toMatch(/^\{[a-z_]+\}$/);
             expect(m.unit.endsWith("s}"), m.name).toBe(false);
         }
     });

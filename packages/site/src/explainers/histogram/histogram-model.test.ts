@@ -1,10 +1,18 @@
 import { normalQuantile } from "@mark1russell7/rigor-statistics";
 import { describe, expect, it } from "vitest";
-import { HISTOGRAM_BOUNDARIES } from "../../adapters/lag-core";
+import { DURATION_BOUNDARIES_MS, HISTOGRAM_BOUNDARIES } from "../../adapters/lag-core";
 import { formatMs } from "../../lib/format";
 import { aggregate, aggregateSamples, bucketCounts, histogramQuantile, samplesOf, type BrowserLoad } from "./histogram-model";
 
-const DURATION = HISTOGRAM_BOUNDARIES.duration;
+const DURATION = DURATION_BOUNDARIES_MS;
+
+describe("DURATION_BOUNDARIES_MS", () => {
+    it("gives the duration boundaries of the catalog in milliseconds, with no floating-point error", () => {
+        expect(DURATION.length).toBe(HISTOGRAM_BOUNDARIES.duration.length);
+        expect(DURATION).toEqual(expect.arrayContaining([0.01, 0.05, 1, 16, 33, 50, 5_000, 60_000]));
+        DURATION.forEach((ms, index) => expect(ms / 1000).toBeCloseTo(HISTOGRAM_BOUNDARIES.duration[index]!, 12));
+    });
+});
 
 describe("normalQuantile", () => {
     it("gives the known values of the standard normal distribution", () => {
