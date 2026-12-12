@@ -43,7 +43,7 @@ describe("createInstrumentedClockDrift", () => {
         t.advance(1_000);
         t.advance(1_000, 60_000);
 
-        expect(t.meter.records().get("lag.clock.jumps")).toEqual([{ value : 1, attributes : { direction : "forward", kind : "suspend" } }]);
+        expect(t.meter.records().get("lag_clock_jumps")).toEqual([{ value : 1, attributes : { direction : "forward", kind : "suspend" } }]);
         expect(t.conditions.tracker.findOverlap(1_500, 1_600)).toMatchObject({ reason : "suspend" });
         expect(t.conditions.tracker.findOverlap(500, 900)).toBeUndefined();
         t.handle.stop();
@@ -82,7 +82,7 @@ describe("createInstrumentedClockDrift", () => {
         vi.advanceTimersByTime(1_000);
         handle.stop();
 
-        expect(meter.records().get("lag.clock.jumps")).toEqual([{ value : 1, attributes : { direction : "forward", kind : "suspend" } }]);
+        expect(meter.records().get("lag_clock_jumps")).toEqual([{ value : 1, attributes : { direction : "forward", kind : "suspend" } }]);
         expect(logger.log).not.toHaveBeenCalled();
     });
 
@@ -94,7 +94,7 @@ describe("createInstrumentedClockDrift", () => {
         t.advance(1_000, 300);
         t.handle.stop();
 
-        expect(t.meter.records().get("lag.clock.jumps")!.map(r => r.attributes)).toEqual([
+        expect(t.meter.records().get("lag_clock_jumps")!.map(r => r.attributes)).toEqual([
             { direction : "forward", kind : "suspend" },
             { direction : "backward", kind : "step" },
             { direction : "forward", kind : "step" },

@@ -247,7 +247,7 @@ export const METRICS : Readonly<Record<MetricKey, MetricDefinition>> = {
         "The resolution of performance.now(). The checker measures it one time for each page."),
     clockSkew : metric("lag.clock.skew", "histogram", "s", "ClockDriftMonitor",
         "The absolute difference between Date.now() and the absolute monotonic clock (timeOrigin from the start plus performance.now())."),
-    clockJumps : metric("lag.clock.jumps", "counter", "{jump}", "ClockDriftMonitor",
+    clockJumps : metric("lag_clock_jumps", "counter", "{jump}", "ClockDriftMonitor",
         "The number of discontinuities between the wall clock and the monotonic clock: a suspend (the monotonic clock stopped while the device slept) or a step of the system clock.",
         { direction : ["forward", "backward"], kind : ["suspend", "step"] }),
 
