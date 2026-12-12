@@ -50,8 +50,10 @@ export type MetricDefinition = {
  *   0.1 and 0.25 are boundaries.
  * - `ordinal`: the pressure states 0 to 3. Each state has its own bucket.
  * - `bytes`: the powers of 2 from 1 MiB to 16 GiB.
+ * - `seconds`: the lengths of the blocks of an event loop, in seconds. A block is longer than its limit, thus the
+ *   boundaries start at 10 ms. 0.05 is the long-task limit, and 5 is the stall limit.
  */
-export const HISTOGRAM_BOUNDARIES : Readonly<Record<"duration" | "score" | "ordinal" | "bytes", readonly number[]>> = {
+export const HISTOGRAM_BOUNDARIES : Readonly<Record<"duration" | "score" | "ordinal" | "bytes" | "seconds", readonly number[]>> = {
     duration : [
         0, 0.01, 0.05, 0.1, 0.5, 1, 2, 5, 10, 16, 25, 33, 50, 75, 100, 150, 200, 300, 500, 800,
         1_000, 1_800, 2_500, 3_000, 4_000, 5_000, 10_000, 30_000, 60_000,
@@ -59,6 +61,7 @@ export const HISTOGRAM_BOUNDARIES : Readonly<Record<"duration" | "score" | "ordi
     score : [0, 0.001, 0.01, 0.025, 0.05, 0.1, 0.15, 0.25, 0.5, 0.75, 0.9, 1],
     ordinal : [0, 1, 2, 3],
     bytes : Array.from({ length : 15 }, (_, index) => 2 ** (20 + index)),
+    seconds : [0.01, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, 0.75, 1, 2.5, 5, 10, 30, 60],
 };
 
 /** The boundaries of a histogram with this unit, if the definition does not give other boundaries. */
@@ -66,6 +69,7 @@ const BOUNDARIES_OF_UNIT : Readonly<Record<string, readonly number[]>> = {
     ms : HISTOGRAM_BOUNDARIES.duration,
     "1" : HISTOGRAM_BOUNDARIES.score,
     By : HISTOGRAM_BOUNDARIES.bytes,
+    s : HISTOGRAM_BOUNDARIES.seconds,
 };
 
 export type MetricKey =
@@ -87,7 +91,8 @@ export type MetricKey =
     | "clockResolution" | "clockSkew" | "clockJumps"
     | "browserReports"
     | "livenessBlock"
-    | "longCallbackDuration";
+    | "longCallbackDuration"
+    | "eventLoopBlocks" | "eventLoopBlockDuration";
 
 const LIFECYCLE_STATES = ["active", "passive", "hidden", "frozen", "terminated"] as const;
 const INTERACTION_TYPES = ["pointer", "keyboard", "other"] as const;
@@ -246,6 +251,11 @@ export const METRICS : Readonly<Record<MetricKey, MetricDefinition>> = {
     longCallbackDuration : metric("lag_long_callback_duration_histogram", "histogram", "ms", "LongCallbackMonitor",
         "The duration of each long callback that the callback hook of async-browser-context measured (50 ms or more by default): a timer, a promise reaction, an event listener, an observer, a stream method, a lock callback, an animation frame callback or the step of an async function after an await. A callback that a long callback starts synchronously is in both durations. Only with the add-on @mark1russell7/lag/async-context.",
         { source_kind : CALLBACK_SOURCE_KINDS }),
+
+    eventLoopBlocks : metric("lag.event_loop.blocks", "counter", "{block}", "recordEventLoop",
+        "The number of blocks of the event loop of Node.js: the long tasks of a service. A block is a gap between two ticks of the timer of the watch that is longer than the limit (50 ms by default). Only with the entry @mark1russell7/lag/node."),
+    eventLoopBlockDuration : metric("lag.event_loop.block.duration", "histogram", "s", "recordEventLoop",
+        "The duration of each block of the event loop of Node.js, in seconds: the gap between the two ticks of the timer around it. A block of d s gives a value from d to d plus the resolution (10 ms by default). Only with the entry @mark1russell7/lag/node."),
 };
 
 export const METRIC_CATALOG : readonly MetricDefinition[] = Object.values(METRICS);
