@@ -301,9 +301,9 @@ function measurements(random : () => number, scale : number) : Measurement[] {
     const result : Measurement[] = [];
     for (const [profile, shapes] of Object.entries(PROFILE_SHAPES)) {
         const metrics : Array<[string, readonly [number, number, number]]> = [
-            ["lag_drift_histogram", shapes.drift],
-            ["lag_worker_main_block_histogram", shapes.worker],
-            ["lag_frame_delta_histogram", shapes.frame],
+            ["lag.drift.delay", shapes.drift],
+            ["lag.worker.main_block", shapes.worker],
+            ["lag.frame.delta", shapes.frame],
         ];
         for (const [metric, [median, spread, spikes]] of metrics) {
             result.push({
@@ -318,7 +318,7 @@ function measurements(random : () => number, scale : number) : Measurement[] {
     for (const [browser, factor] of [["firefox", 1.25], ["webkit", 1.4]] as const) {
         result.push({
             suiteId : `integration-browser-${browser}`,
-            name : `stress/moderate/lag_drift_histogram`,
+            name : `stress/moderate/lag.drift.delay`,
             unit : "ms",
             values : lagValues(random, 200, 6 * factor * scale, 0.75, 0.05),
             labels : { profile : "moderate", browser },

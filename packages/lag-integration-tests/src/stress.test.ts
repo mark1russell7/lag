@@ -72,11 +72,11 @@ async function teardown(ctx : StressContext) : Promise<void> {
 
 /** The histograms of each profile that the results collector keeps. */
 const MEASURED = [
-    ["lag_drift_histogram", "ms"],
-    ["lag_worker_main_block_histogram", "ms"],
-    ["lag_frame_delta_histogram", "ms"],
-    ["lag_macrotask_histogram", "ms"],
-    ["lag_scheduling_message_channel_histogram", "ms"],
+    ["lag.drift.delay", "ms"],
+    ["lag.worker.main_block", "ms"],
+    ["lag.frame.delta", "ms"],
+    ["lag.macrotask.delay", "ms"],
+    ["lag.scheduling.message_channel.delay", "ms"],
 ] as const;
 
 type ProfileResult = WorkloadResult & { frames : FrameStats; timers : TimerStats };
@@ -96,7 +96,7 @@ async function logResult(profile : string, result : ProfileResult, tee : TeeMete
     console.log(
         `[${profile}] seed=${result.seed} events=${result.eventCount} totalLagMs=${result.totalLagMs.toFixed(0)} ` +
         `runDurationMs=${result.durationMs.toFixed(0)} byName=${JSON.stringify(result.eventsByName)} ` +
-        `driftMax=${tee.max("lag_drift_histogram").toFixed(0)} workerBlockMax=${tee.max("lag_worker_main_block_histogram").toFixed(0)} ` +
+        `driftMax=${tee.max("lag.drift.delay").toFixed(0)} workerBlockMax=${tee.max("lag.worker.main_block").toFixed(0)} ` +
         `frames=${result.frames.count} frameGapMax=${result.frames.maxGapMs.toFixed(0)} ` +
         `timerCallbacks=${result.timers.count} timerGapMax=${result.timers.maxGapMs.toFixed(0)}`,
     );
@@ -143,8 +143,8 @@ const THROTTLED_DELAY_MS = 2_000;
 const MIN_TIMER_CALLBACKS_PER_S = 25;
 
 function skipIfThrottled(test : TestContext, result : ProfileResult, tee : TeeMeter) : void {
-    const timerDelay = tee.max("lag_drift_histogram");
-    const blocked = tee.max("lag_worker_main_block_histogram");
+    const timerDelay = tee.max("lag.drift.delay");
+    const blocked = tee.max("lag.worker.main_block");
     const reasons : string[] = [];
     if (result.durationMs > PROFILE_DURATION_MS * 1.5) {
         reasons.push(`the profile took ${Math.round(result.durationMs)} ms for ${PROFILE_DURATION_MS} ms`);
@@ -181,7 +181,7 @@ describe("Lag Monitor Stress Tests", () => {
             // ~10 DriftLag samples per second. The spikes are 30 ms or less, approximately two each
             // second, thus most windows have no lag. A shared machine can stop the page for longer
             // (a CI runner stopped it for 490 ms one time), thus the test examines the 95th percentile.
-            const drift = [...ctx.tee.values("lag_drift_histogram")].sort((a, b) => a - b);
+            const drift = [...ctx.tee.values("lag.drift.delay")].sort((a, b) => a - b);
             expect(drift.length).toBeGreaterThan(50);
             expect(drift[Math.floor(0.95 * (drift.length - 1))]).toBeLessThan(75);
         } finally {
@@ -198,7 +198,7 @@ describe("Lag Monitor Stress Tests", () => {
             expect(result.eventCount).toBeGreaterThan(10);
             // Moderate covers cpu, macrotask, layout, loaf — at least 3 of 4
             expect(Object.keys(result.eventsByName).length).toBeGreaterThanOrEqual(3);
-            expect(ctx.tee.max("lag_drift_histogram")).toBeGreaterThan(20);
+            expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(20);
         } finally {
             await teardown(ctx);
         }
@@ -214,8 +214,8 @@ describe("Lag Monitor Stress Tests", () => {
             // Heavy load should consume substantial wall-time as lag
             expect(result.totalLagMs).toBeGreaterThan(PROFILE_DURATION_MS * 0.3);
             // Blocks of 20-300ms (and power-law spikes) must show up in both views
-            expect(ctx.tee.max("lag_drift_histogram")).toBeGreaterThan(100);
-            expect(ctx.tee.max("lag_worker_main_block_histogram")).toBeGreaterThan(50);
+            expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(100);
+            expect(ctx.tee.max("lag.worker.main_block")).toBeGreaterThan(50);
         } finally {
             await teardown(ctx);
         }
@@ -239,7 +239,7 @@ describe("Lag Monitor Stress Tests", () => {
             expect(result.eventCount).toBeGreaterThan(20);
             if (larges > 0) {
                 // A ≥200ms block lands in DriftLag's 100ms windows
-                expect(ctx.tee.max("lag_drift_histogram")).toBeGreaterThan(100);
+                expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(100);
             }
         } finally {
             await teardown(ctx);
@@ -283,7 +283,7 @@ describe("Lag Monitor Stress Tests", () => {
             const types = Object.keys(result.eventsByName).length;
             expect(types).toBeGreaterThanOrEqual(result.eventCount >= 40 ? 6 : 5);
             expect(result.eventCount).toBeGreaterThan(20);
-            expect(ctx.tee.max("lag_drift_histogram")).toBeGreaterThan(30);
+            expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(30);
         } finally {
             await teardown(ctx);
         }
@@ -292,8 +292,8 @@ describe("Lag Monitor Stress Tests", () => {
     it("exports the heavy profile to Mimir", async (ctx) => {
         ctx.skip(!inject("e2e"), "Needs the Grafana stack: run pnpm test:e2e.");
         // Each profile shut its SDK down, which flushed the metrics. Alloy forwards them to Mimir.
-        const count = await waitForMimirCount("lag_drift_histogram", `${SERVICE_NAME}-heavy`, 45_000);
-        console.log(`Mimir: lag_drift_histogram_count for the heavy profile = ${count}`);
+        const count = await waitForMimirCount("lag.drift.delay", `${SERVICE_NAME}-heavy`, 45_000);
+        console.log(`Mimir: lag_drift_delay_count for the heavy profile = ${count}`);
         expect(count).toBeGreaterThan(0);
     }, 90_000);
 });

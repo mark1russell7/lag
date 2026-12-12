@@ -122,7 +122,7 @@ The synchronization uses these rules:
 - **The best result stays.** The monitor synchronizes when it starts and each 60 s. It keeps the result with the shortest round trip of all synchronizations. A synchronization while the main thread is busy has a long round trip, thus it cannot replace a better result.
 - **A correction only outside the uncertainty.** The correction is the offset only if the absolute value of the offset is more than half of the round trip plus 1 ms. If not, the two clocks agree in the limits of the uncertainty, and the correction is 0.
 
-The delay of a heartbeat is max(0, arrival time − send time + correction). The metric `lag_worker_clock_offset_histogram` records the absolute offset of each synchronization. The coarse clocks limit the accuracy: approximately ±(round trip / 2 + 0.2 ms) in Chrome, and ±1 ms to 2 ms in Firefox and Safari.
+The delay of a heartbeat is max(0, arrival time − send time + correction). The metric `lag.worker.clock_offset` records the absolute offset of each synchronization. The coarse clocks limit the accuracy: approximately ±(round trip / 2 + 0.2 ms) in Chrome, and ±1 ms to 2 ms in Firefox and Safari.
 
 ## Why the offset is constant
 

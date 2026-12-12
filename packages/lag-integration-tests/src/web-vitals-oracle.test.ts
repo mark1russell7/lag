@@ -119,7 +119,7 @@ describe("PageViewVitals agrees with web-vitals", () => {
 
     // This test found a library bug: the core reported CLS = 0 where the
     // browser has no layout-shift entries, and web-vitals reports no CLS
-    // there. Those zeros were false "good" values in lag_web_vital_cls_histogram.
+    // there. Those zeros were false "good" values in lag.page_view.cls.
     it("reports no CLS where the browser cannot measure it, as web-vitals does", async (ctx) => {
         ctx.skip(features.layoutShift.supported, "This browser measures layout shifts.");
         await waitUntil(() => core("FCP") !== undefined, 5_000);

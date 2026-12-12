@@ -38,7 +38,7 @@ describe("createInstrumentedComputePressure", () => {
         t.handle.stop();
 
         expect(t.observed).toEqual([{ source : "cpu", options : { sampleInterval : 1_000 } }]);
-        expect(t.meter.records().get("lag_pressure_state_histogram")).toEqual([{ value : 2, attributes : { source : "cpu" } }]);
+        expect(t.meter.records().get("lag.pressure.state")).toEqual([{ value : 2, attributes : { source : "cpu" } }]);
         expectCatalogInstruments(t.meter);
         // A change of the state without an event sink is not an error
         expect(t.logger.log).not.toHaveBeenCalled();
@@ -53,7 +53,7 @@ describe("createInstrumentedComputePressure", () => {
         t.handle.stop();
 
         // Each record goes into the histogram, but a record with the same state emits no event
-        expect(t.meter.values("lag_pressure_state_histogram")).toEqual([0, 0, 1, 3]);
+        expect(t.meter.values("lag.pressure.state")).toEqual([0, 0, 1, 3]);
         expect(t.events.emit.mock.calls).toEqual([
             ["lag.pressure.change", { source : "cpu", state : "nominal" }, { time : 1_001_000 }],
             ["lag.pressure.change", { source : "thermals", state : "fair" }, { time : 1_002_000 }],

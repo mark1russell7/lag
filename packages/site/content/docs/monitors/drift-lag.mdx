@@ -119,7 +119,7 @@ With `MessageChannel`, the monitor finds this case:
 - A probe examines one throttled step of each 30. A shorter step, or a probe that finds a busy thread, ends the throttling. The monitor logs "DriftLag: the timers are not throttled. The windows continue."
 - The option `onThrottle` gets `true` and `false` at these changes, and `false` at a stop during the throttling. The factory gives the state to the measurement conditions, and the [frame-timing monitor](/docs/monitors/frame-timing) pauses with it.
 
-During the throttling, a block gives no value by default. **Thus no value in that time does not tell that no block occurred.** The counter `lag_drift_unread_steps` tells that a throttled step was too long for the grid and gave no value, with the reason in its attribute `mode`. A block that ends before the next step of the grid changes no step, so this counter does not see it. The option `recordThrottledSteps` changes this:
+During the throttling, a block gives no value by default. **Thus no value in that time does not tell that no block occurred.** The counter `lag.drift.unread_steps` tells that a throttled step was too long for the grid and gave no value, with the reason in its attribute `mode`. A block that ends before the next step of the grid changes no step, so this counter does not see it. The option `recordThrottledSteps` changes this:
 
 - Two throttled steps in a row that agree within 10% give the grid.
 - A step of more than 2.2 grids gives a value of its duration minus one grid. The next step must be shorter than a grid, and the two steps must give whole grids within 5%.
@@ -130,7 +130,7 @@ The evidence for this option is a replay on a simulated clock (`DriftLag.replay.
 | Read in the frame off the screen | Jobs | Result |
 | --- | --- | --- |
 | An idle frame for 65 s | 7 | 65 steps of the grid in each job. No long step, and no value. |
-| 6 known blocks of 2500 ms and 6000 ms in each job | 7 (42 blocks) | 37 blocks gave a value. Each value was 23 ms to 992 ms less than its block. 5 blocks gave no value. The counter `lag_drift_unread_steps` counted 5. |
+| 6 known blocks of 2500 ms and 6000 ms in each job | 7 (42 blocks) | 37 blocks gave a value. Each value was 23 ms to 992 ms less than its block. 5 blocks gave no value. The counter `lag.drift.unread_steps` counted 5. |
 
 Six jobs used Safari 26.6.2 and one job used Safari 27.2, in CI on 2026-11-05. These are 7 reads, not a rate. No read had a timer that wakes off the grid with no block. Thus the false value of [the limits](#limits) has no read in a browser.
 
@@ -168,14 +168,14 @@ The read with the clock (pull request 119) has 3 arms. The scroll arm scrolls a 
 Thus the clock saw each change and each scroll, and the click was not a change for it. The scroll arm also went to the grid. Its box had no visible content, so a scroll changed no pixel. A grid step on such a page gets `changed`. Then the label does not explain the grid step, but it does not call a lag `unchanged`. These are 6 rows from 2 jobs on GitHub macOS runners with Safari 26.6.2, not a rate.
 
 - The log of the start of the throttling has the field `sinceChangeMs`. The options `onThrottle` and `onUnreadStep` get it as a last argument.
-- The counter `lag_drift_throttle_starts` and the counter `lag_drift_unread_steps` have the attribute `page`. The value `unchanged` means no change seen for 30 s or more (`IDLE_GRID_CHANGE_MS`), the earliest start of the grid in the 4 rows. The value `changed` means a more recent change. The value `not-read` means that the monitor has no change clock.
+- The counter `lag.drift.throttle_starts` and the counter `lag.drift.unread_steps` have the attribute `page`. The value `unchanged` means no change seen for 30 s or more (`IDLE_GRID_CHANGE_MS`), the earliest start of the grid in the 4 rows. The value `changed` means a more recent change. The value `not-read` means that the monitor has no change clock.
 - The option `pageChanges: false` of `createBrowserDeps()` turns the clock off.
 
 ### Windows and records
 
 A window has a whole number of steps. Thus its length is 100 ms only when the baseline divides 100 ms. In Firefox and WebKit on Windows, a window has 6 steps of 15.6 ms, thus approximately 93 ms. The first window has 20 steps, thus approximately 310 ms there. `getLastWindowMs()` gives the measured length of the last window, with its lag.
 
-For each window, the factory gives the lag and the measured window length to the sample validator. For a valid sample, the factory records the lag in `lag_drift_histogram` and the current baseline in `lag_drift_baseline_histogram`. A negative lag is jitter around the baseline, thus the factory records it as 0.
+For each window, the factory gives the lag and the measured window length to the sample validator. For a valid sample, the factory records the lag in `lag.drift.delay` and the current baseline in `lag.drift.baseline`. A negative lag is jitter around the baseline, thus the factory records it as 0.
 
 `LagLogger` gets each lag that the validator records, with its interval: the window length minus the lag. The logger examines the most recent 2 s and 5 s of measurements, by time. The lag of a period is the sum of the lags divided by the sum of the intervals. A period goes above its threshold at more than 100% (2 s) or more than 50% (5 s). After each 30 s of measurement intervals, it logs a warning for each period that went above its threshold.
 
@@ -215,7 +215,7 @@ Each window goes to a `SampleValidator` with its measured length (`getLastWindow
 - If the worker or the clock-drift monitor reports a suspend in that time, the validator discards the window. It is a stall of the type `suspend`.
 - If no evidence comes, the validator records the window. It is a stall of the type `hang`.
 
-The conditions of `setupAllMonitors()` count the discarded windows in `lag_samples_discarded`. They join the stall samples of all monitors whose windows overlap into one stall episode, and they count the episodes in `lag_stalls`.
+The conditions of `setupAllMonitors()` count the discarded windows in `lag.discarded_samples`. They join the stall samples of all monitors whose windows overlap into one stall episode, and they count the episodes in `lag.stalls`.
 
 The validator reads `document.visibilityState` again for each window. Thus it also discards a window that ends after the page became hidden, but before the `visibilitychange` event. Refer to [measurement validity](/docs/concepts/measurement-validity).
 
@@ -332,7 +332,7 @@ Unit tests (Vitest, fake timers):
 - `DriftLag.power.test.ts`: the timer alignment of WebKit on the simulated thread, with three offsets of the grid. A grid of 4 ms gives a baseline of 8 ms. A grid of 30 ms (Low Power Mode) gives a baseline of 30 ms, an idle lag near 0, and the lag of a 300 ms block. A change into Low Power Mode and out of it. A change out of Low Power Mode at 120 times in a window gives less than 2 ms of lag. A change into it gives not more than the jitter limit of 4 ms.
 - `DriftLag.power.test.ts`, the warm-up: after a restart, no window has more lag than the extra duration of the 11th step. A block of 150 ms during the warm-up after a restart gives its duration minus the baseline.
 - `LagLogger.test.ts`: the thresholds of the 2 s and 5 s periods, the reset after each report, and no log for a hidden tab. The logger uses the interval of each measurement, for example windows of 93 ms.
-- `setup-all-monitors.test.ts`: a 250 ms lag goes into `lag_drift_histogram`. The validator discards a window that overlaps a system suspend. The monitor pauses while the page is hidden, and it keeps the first window after the page is visible again.
+- `setup-all-monitors.test.ts`: a 250 ms lag goes into `lag.drift.delay`. The validator discards a window that overlaps a system suspend. The monitor pauses while the page is hidden, and it keeps the first window after the page is visible again.
 
 Browser tests ([Vitest browser mode with Playwright](/docs/testing/strategy), in Chromium, Firefox, WebKit and Chrome, unless an item names other browsers):
 

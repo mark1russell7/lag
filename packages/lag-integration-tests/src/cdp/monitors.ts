@@ -11,12 +11,12 @@ import { createBrowserDeps, createRecordingLogger, createTeeMeter, type Recorded
 
 /** The histograms of the monitors that pause while the page is hidden or frozen. */
 export const PAUSED_METRICS = [
-    "lag_drift_histogram",
-    "lag_macrotask_histogram",
-    "lag_worker_main_block_histogram",
-    "lag_frame_delta_histogram",
-    "lag_idle_time_remaining_histogram",
-    "lag_scheduling_macrotask_histogram",
+    "lag.drift.delay",
+    "lag.macrotask.delay",
+    "lag.worker.main_block",
+    "lag.frame.delta",
+    "lag.idle.time_remaining",
+    "lag.scheduling.macrotask.delay",
 ] as const;
 
 export type RecordedEvent = { name : string; attributes : EventAttributes; time : number };

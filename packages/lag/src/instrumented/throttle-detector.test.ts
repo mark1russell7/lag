@@ -25,7 +25,7 @@ describe("createInstrumentedThrottleDetector", () => {
         vi.advanceTimersByTime(3_000);
         handle.stop();
 
-        expect(meter.records().get("lag_timer_calibrations")!.slice(0, 2)).toEqual([
+        expect(meter.records().get("lag.timer.calibrations")!.slice(0, 2)).toEqual([
             { value : 1, attributes : { throttled : "false" } },
             { value : 1, attributes : { throttled : "true" } },
         ]);
@@ -55,7 +55,7 @@ describe("createInstrumentedThrottleDetector", () => {
         await vi.advanceTimersByTimeAsync(blockMs);
         handle.stop();
 
-        expect(meter.records().get("lag_timer_calibrations")).toEqual([{ value : 1, attributes : { throttled : "false" } }]);
+        expect(meter.records().get("lag.timer.calibrations")).toEqual([{ value : 1, attributes : { throttled : "false" } }]);
         expect(channels).toHaveLength(1);
         expect(channels[0]!.port1.close).toHaveBeenCalledTimes(1);
         expect(channels[0]!.port2.close).toHaveBeenCalledTimes(1);

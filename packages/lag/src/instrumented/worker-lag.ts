@@ -18,12 +18,12 @@ const DEFAULT_HANG_THRESHOLD_MS = 5_000;
 
 /**
  * This factory makes a `WorkerLagMonitor` that records into:
- * - `lag_worker_main_block_histogram`: how long each heartbeat waited for
+ * - `lag.worker.main_block`: how long each heartbeat waited for
  *   the main thread (main-thread blocking, measured from outside it)
- * - `lag_worker_self_lag_histogram`: the lateness of the timer of the worker
- * - `lag_worker_clock_offset_histogram`: the absolute offset of each clock
+ * - `lag.worker.self_lag`: the lateness of the timer of the worker
+ * - `lag.worker.clock_offset`: the absolute offset of each clock
  *   synchronization
- * - `lag_main_thread_hangs` and `lag_main_thread_hang_duration_histogram`:
+ * - `lag.main_thread.hangs` and `lag.main_thread.hang.duration`:
  *   the hangs that the worker detected
  *
  * A heartbeat for which the worker itself was late by 5 s or more is
@@ -55,12 +55,12 @@ export function createInstrumentedWorkerLag(
         const hangDurationHist = createHistogram<{ outcome : "ended" | "abandoned" }>(deps.meter, METRICS.hangDuration);
         const pageId = deps.pageId ?? createRandomId();
         const clock = deps.absoluteClock ?? createAbsoluteClock(deps.performance);
-        const recorder = validatedRecorder(conditions, (delay) => mainBlockHist.record(delay));
+        const recorder = validatedRecorder(conditions, (delay) => mainBlockHist.record(delay / 1000));
 
         const monitor = new WorkerLagMonitor(
             deps.worker,
             (m) => {
-                selfLagHist.record(m.workerSelfLagMs);
+                selfLagHist.record(m.workerSelfLagMs / 1000);
                 recorder.submit(m.deliveryDelayMs, m.deliveryDelayMs);
             },
             deps.logger,
@@ -77,12 +77,12 @@ export function createInstrumentedWorkerLag(
                     onSystemStall : (stall) => conditions?.tracker.add(stall.start, stall.end, "suspend"),
                     onHangEnded : (durationMs, startedAt) => {
                         hangs.add(1, { outcome : "ended" });
-                        hangDurationHist.record(durationMs, { outcome : "ended" });
+                        hangDurationHist.record(durationMs / 1000, { outcome : "ended" });
                         // The absolute times of the worker and of the page share the Unix epoch
                         deps.events?.emit(EVENTS.hang.name, { phase : "ended", duration_ms : durationMs }, { time : startedAt });
                         recordHangSpan(deps, { startedAt, durationMs, attributes : { phase : "ended", duration_ms : durationMs } });
                     },
-                    onClockSync : ({ offsetMs }) => offsetHist.record(Math.abs(offsetMs)),
+                    onClockSync : ({ offsetMs }) => offsetHist.record(Math.abs(offsetMs) / 1000),
                 },
                 // Without a journal on this side, the worker writes none either
                 ...(deps.hangJournal ? { pageId } : {}),
@@ -111,7 +111,7 @@ export function createInstrumentedWorkerLag(
                         if (marks?.take(record.pageId)) continue;
                         const durationMs = record.lastSeenAt - record.startedAt;
                         hangs.add(1, { outcome : "abandoned" });
-                        hangDurationHist.record(durationMs, { outcome : "abandoned" });
+                        hangDurationHist.record(durationMs / 1000, { outcome : "abandoned" });
                         deps.events?.emit(EVENTS.hang.name, {
                             ...record.attributes,
                             phase : "abandoned",

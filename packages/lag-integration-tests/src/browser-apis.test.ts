@@ -45,7 +45,7 @@ describe("Monitors of engine-specific APIs", () => {
             expect(await waitUntil(() => raw.length > 0 && reports.length === raw.length, 3_000)).toBe(true);
             expect(reports.map(r => r.value)).toEqual(raw);
             expect(monitor.getCLS()).toBeCloseTo(raw.reduce((a, b) => a + b, 0), 12);
-            await recordMeasurement("browser-apis/layout-shift/lag_layout_shift_histogram", "1", raw);
+            await recordMeasurement("browser-apis/layout-shift/lag.layout_shift.score", "1", raw);
         } finally {
             monitor.stop();
             observer.disconnect();
@@ -107,7 +107,7 @@ describe("Monitors of engine-specific APIs", () => {
             expect(measurements.length).toBeGreaterThan(0);
             // The deadline of an idle period is at most 50 ms (the spec cap)
             for (const m of measurements) expect(m.timeRemainingMs).toBeLessThanOrEqual(50);
-            await recordMeasurement("browser-apis/idle/lag_idle_time_remaining_histogram", "ms", measurements.map(m => m.timeRemainingMs));
+            await recordMeasurement("browser-apis/idle/lag.idle.time_remaining", "ms", measurements.map(m => m.timeRemainingMs));
         } finally {
             monitor.stop();
         }

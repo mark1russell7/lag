@@ -55,7 +55,7 @@ The detector does not pause while the page is hidden, and it uses no `SampleVali
 
 <MetricTable metrics={throttleMetrics} />
 
-The part of the throttled rounds is the rate of `lag_timer_calibrations{throttled="true"}` divided by the rate of all `lag_timer_calibrations`. A round with blocked samples, but without a majority of throttled samples, counts as `throttled="false"`. The detector sends no events. It writes the start and the end of each throttled period to the logger. The report of each round (`ThrottleCalibration`) gives `throttledSamples`, `blockedSamples` and `totalSamples`.
+The part of the throttled rounds is the rate of `lag_timer_calibrations{throttled="true"}` divided by the rate of all `lag.timer.calibrations`. A round with blocked samples, but without a majority of throttled samples, counts as `throttled="false"`. The detector sends no events. It writes the start and the end of each throttled period to the logger. The report of each round (`ThrottleCalibration`) gives `throttledSamples`, `blockedSamples` and `totalSamples`.
 
 ## Configuration
 

@@ -42,8 +42,8 @@ describe("demoFocusOf", () => {
 
 describe("demoMetricNames", () => {
     it("gives each instrument of the demo one time", () => {
-        expect(demoMetricNames("drift-lag")).toEqual(["lag_drift_histogram", "lag_drift_baseline_histogram"]);
-        expect(demoMetricNames("lifecycle")).toEqual(["lag_lifecycle_transitions"]);
+        expect(demoMetricNames("drift-lag")).toEqual(["lag.drift.delay", "lag.drift.baseline"]);
+        expect(demoMetricNames("lifecycle")).toEqual(["lag.lifecycle.transitions"]);
     });
 });
 

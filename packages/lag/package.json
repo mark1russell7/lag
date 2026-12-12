@@ -1,6 +1,6 @@
 {
   "name": "@mark1russell7/lag",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "description": "Main-thread lag monitors for browser apps, on the devices of real users: blocked time, hangs, long animation frames, INP and the Core Web Vitals of each page view, as OpenTelemetry metrics, events and spans. The entry /node watches the event loop of Node.js.",
   "keywords": [
     "main thread",
@@ -93,8 +93,12 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
-    "@mark1russell7/rigor-testkit": "^0.2.0",
+    "@mark1russell7/rigor-generators": "^0.2.10",
+    "@mark1russell7/rigor-testkit": "^0.2.14",
     "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/sdk-logs": "^3.1.1",
+    "@opentelemetry/sdk-metrics": "^3.1.1",
+    "@opentelemetry/sdk-trace": "^3.1.1",
     "@stryker-mutator/core": "^10.0.0",
     "@stryker-mutator/vitest-runner": "^10.0.0",
     "@types/node": "^26.0.0",

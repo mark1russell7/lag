@@ -18,7 +18,7 @@ export type CallbackHookDeps = {
 
 /**
  * This factory makes a `LongCallbackMonitor` that records the duration of
- * each long callback into `lag_long_callback_duration_histogram`, with the
+ * each long callback into `lag.long_callback.duration`, with the
  * attribute `source_kind`.
  *
  * With `deps.events`, each long callback also emits a `lag.long_callback`
@@ -42,7 +42,7 @@ export function createInstrumentedLongCallbacks(
         const monitor = new LongCallbackMonitor(
             deps.addCallbackHook,
             (callback) => {
-                durations.record(callback.durationMs, { source_kind : callback.sourceKind });
+                durations.record(callback.durationMs / 1000, { source_kind : callback.sourceKind });
                 // Without an event sink and a span sink, the limit and the attributes have no effect
                 if (limiter.tryAcquire()) {
                     const attributes = {

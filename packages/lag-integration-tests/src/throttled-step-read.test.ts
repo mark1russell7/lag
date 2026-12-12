@@ -142,11 +142,11 @@ describe("A read of long throttled steps", () => {
         window.scrollTo(0, 0);
 
         const wakes = watch.wakes.filter(at => at > offAt && at < onAt);
-        const records = tee.records("lag_drift_histogram").filter(record => record.time > offAt);
+        const records = tee.records("lag.drift.delay").filter(record => record.time > offAt);
         const isMarked = (attributes : unknown) : boolean => (attributes as { source? : string } | undefined)?.source === "throttled-step";
         const marked = records.filter(record => isMarked(record.attributes));
         const unread : Record<string, number> = {};
-        for (const record of tee.records("lag_drift_unread_steps").filter(row => row.time > offAt)) {
+        for (const record of tee.records("lag.drift.unread_steps").filter(row => row.time > offAt)) {
             const mode = String((record.attributes as { mode? : string } | undefined)?.mode);
             unread[mode] = (unread[mode] ?? 0) + 1;
         }

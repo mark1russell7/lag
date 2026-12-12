@@ -21,6 +21,9 @@ const DEFINITIONS : Readonly<Record<VitalName, MetricDefinition>> = {
 
 type VitalAttributes = { navigation_type : NavigationType };
 
+/** The value of a vital in the unit of its histogram: seconds for a time, and the score for CLS. */
+const inUnit = (name : VitalName, value : number) : number => (DEFINITIONS[name].unit === "s" ? value / 1000 : value);
+
 /**
  * This factory makes `PageViewVitals` with one histogram for each vital,
  * with the attribute `navigation_type`, and with `browser.web_vital` events.
@@ -62,7 +65,7 @@ export function createInstrumentedPageViewVitals(
                 const key = `${view.id}:${vital.name}`;
                 const last = reported.get(key);
                 if (last === undefined) {
-                    histograms[vital.name].record(vital.value, { navigation_type : view.navigationType });
+                    histograms[vital.name].record(inUnit(vital.name, vital.value), { navigation_type : view.navigationType });
                 }
                 if (last !== vital.value && deps.events) emitVital(deps.events, view, vital, last, clock);
                 reported.set(key, vital.value);

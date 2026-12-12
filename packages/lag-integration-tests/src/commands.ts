@@ -53,8 +53,8 @@ export const cdp = {
 /**
  * This function saves a set of values for the results collector. The site
  * groups the measurements of a run by the last segment of `name` and the
- * unit. For example, "stress/heavy/lag_drift_histogram" is in the family
- * "lag_drift_histogram (ms)".
+ * unit. For example, "stress/heavy/lag.drift.delay" is in the family
+ * "lag.drift.delay (ms)".
  */
 export function recordMeasurement(name : string, unit : string, values : readonly number[], labels : Record<string, string> = {}) : Promise<void> {
     return commands.recordMeasurement({ name, unit, values : [...values], labels });

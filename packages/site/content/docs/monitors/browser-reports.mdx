@@ -19,7 +19,7 @@ The monitor answers this question: did the browser act against the page, or does
 
 1. The monitor makes a `ReportingObserver` for the types `intervention` and `deprecation`, with `buffered: true`. Thus it also gets the reports from before its start. After `stop()` and `start()`, the new observer does not ask for the buffered reports, because the monitor counted them already. The monitor does not get the reports during the stop.
 2. For each report of these types, it reads `id`, `message`, `sourceFile` and `lineNumber` from the body. A missing field gives an empty string or 0.
-3. The factory adds 1 to `lag_browser_reports` and, with an event sink, sends a `lag.browser_report` event. It sends at most 10 events in each period of 60 s, and it removes the query string and the fragment from the source file.
+3. The factory adds 1 to `lag.browser_reports` and, with an event sink, sends a `lag.browser_report` event. It sends at most 10 events in each period of 60 s, and it removes the query string and the fragment from the source file.
 
 When the constructor fails, the monitor logs a warning and gets no reports. The monitor cannot get crash reports, for example `oom` or `unresponsive`. The browser sends them only to the endpoints of the `Reporting-Endpoints` header, because the page is gone. The [page-view context](/docs/monitors/page-view-context) puts the page-view ID into those crash reports.
 

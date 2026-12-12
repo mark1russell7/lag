@@ -3,6 +3,20 @@ import { RingBuffer } from "./ring-buffer";
 
 export type InstrumentKind = "histogram" | "counter";
 
+/**
+ * The unit in which the playground shows the values of an instrument. The
+ * duration histograms of lag record seconds (`s`), and the playground shows
+ * them in milliseconds. The other units stay as they are.
+ */
+export function displayUnit(unit : string) : string {
+    return unit === "s" ? "ms" : unit;
+}
+
+/** The factor from the unit of an instrument to its display unit. */
+function displayScale(unit : string) : number {
+    return unit === "s" ? 1000 : 1;
+}
+
 export type MeterSample = {
     /** The clock time of the sample, in ms. */
     t : number;
@@ -54,7 +68,8 @@ export type LiveMeterOptions = {
 
 /**
  * A `Meter` that keeps the recent values in the page, so the playground can
- * show them. Each instrument keeps its newest samples in a ring buffer.
+ * show them. Each instrument keeps its newest samples in a ring buffer. A
+ * histogram in seconds keeps its values in milliseconds (`displayUnit`).
  */
 export class LiveMeter implements Meter {
     private readonly instruments = new Map<string, Instrument>();
@@ -65,8 +80,9 @@ export class LiveMeter implements Meter {
     }
 
     createHistogram<A extends Attributes = Attributes>(name : string, options : { unit : string }) : Histogram<A> {
-        const instrument = this.instrument(name, "histogram", options.unit);
-        return { record : (value, attributes) => instrument.add(this.sample(value, attributes)) };
+        const instrument = this.instrument(name, "histogram", displayUnit(options.unit));
+        const scale = displayScale(options.unit);
+        return { record : (value, attributes) => instrument.add(this.sample(value * scale, attributes)) };
     }
 
     createCounter<A extends Attributes = Attributes>(name : string, options : { unit : string }) : Counter<A> {

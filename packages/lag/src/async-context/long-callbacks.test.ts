@@ -68,10 +68,10 @@ describe("createInstrumentedLongCallbacks", () => {
         t.host.run(checkout, "await", 300);
 
         expect(t.handle.name).toBe("long-callbacks");
-        expect(t.meter.records().get("lag_long_callback_duration_histogram")).toEqual([
-            { value : 50, attributes : { source_kind : "timer" } },
-            { value : 120, attributes : { source_kind : "event" } },
-            { value : 300, attributes : { source_kind : "await" } },
+        expect(t.meter.records().get("lag.long_callback.duration")).toEqual([
+            { value : 0.05, attributes : { source_kind : "timer" } },
+            { value : 0.12, attributes : { source_kind : "event" } },
+            { value : 0.3, attributes : { source_kind : "await" } },
         ]);
         expect(t.meter.instruments()[0]!.advice).toEqual({ explicitBucketBoundaries : HISTOGRAM_BOUNDARIES.duration });
         expectCatalogInstruments(t.meter);
@@ -108,7 +108,7 @@ describe("createInstrumentedLongCallbacks", () => {
         t.host.run(checkout, "setTimeout", 150);
         t.host.run(checkout, "setTimeout", 200);
 
-        expect(t.meter.values("lag_long_callback_duration_histogram")).toEqual([200]);
+        expect(t.meter.values("lag.long_callback.duration")).toEqual([0.2]);
         expect(t.events.emit).toHaveBeenCalledTimes(1);
     });
 
@@ -116,7 +116,7 @@ describe("createInstrumentedLongCallbacks", () => {
         const t = setup();
 
         for (let i = 0; i < 12; i++) t.host.run(checkout, "setTimeout", 100);
-        expect(t.meter.values("lag_long_callback_duration_histogram")).toHaveLength(12);
+        expect(t.meter.values("lag.long_callback.duration")).toHaveLength(12);
         expect(t.events.emit).toHaveBeenCalledTimes(10);
 
         // 12 callbacks of 100 ms: the minute of the limit ends 60 s after the first event
@@ -140,7 +140,7 @@ describe("createInstrumentedLongCallbacks", () => {
 
         for (let i = 0; i < 12; i++) t.host.run(checkout, "setTimeout", 100);
 
-        expect(t.meter.values("lag_long_callback_duration_histogram")).toHaveLength(12);
+        expect(t.meter.values("lag.long_callback.duration")).toHaveLength(12);
         expect(t.events.emit).not.toHaveBeenCalled();
         expect(t.logger.log).not.toHaveBeenCalled();
     });
@@ -250,7 +250,7 @@ describe("setupLongCallbacks", () => {
         const [view] = t.spans.named("lag.page_view");
         expect(t.spans.named("lag.long_callback")).toEqual([expect.objectContaining({ startTime : TIME_ORIGIN + 590, endTime : TIME_ORIGIN + 690, parent : view!.identity })]);
         expectCatalogSpans(t.spans.spans);
-        expect(t.meter.values("lag_long_callback_duration_histogram")).toEqual([100]);
+        expect(t.meter.values("lag.long_callback.duration")).toEqual([0.1]);
 
         expect(host.hookCount()).toBe(1);
         t.monitors.stop();
@@ -306,6 +306,6 @@ describe("@mark1russell7/lag/async-context", () => {
     it("puts typical durations of long callbacks into different buckets", () => {
         const boundaries = METRICS.longCallbackDuration.advice!.explicitBucketBoundaries;
         const bucketOf = (value : number) : number => boundaries.findIndex(boundary => value <= boundary);
-        expect(new Set([50, 60, 120, 180, 250, 400, 700, 1_500, 6_000].map(bucketOf)).size).toBe(9);
+        expect(new Set([0.05, 0.06, 0.12, 0.18, 0.25, 0.4, 0.7, 1.5, 6].map(bucketOf)).size).toBe(9);
     });
 });

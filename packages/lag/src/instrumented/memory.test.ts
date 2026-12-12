@@ -26,8 +26,8 @@ describe("createInstrumentedMemory", () => {
         await vi.advanceTimersByTimeAsync(0);
         t.handle.stop();
 
-        expect(t.meter.records().get("lag_memory_used_bytes_histogram")).toEqual([{ value : 25, attributes : { source : "legacy" } }]);
-        expect(t.meter.values("lag_memory_usage_ratio_histogram")).toEqual([0.25]);
+        expect(t.meter.records().get("lag.memory.used")).toEqual([{ value : 25, attributes : { source : "legacy" } }]);
+        expect(t.meter.values("lag.memory.utilization")).toEqual([0.25]);
     });
 
     it("records no usage ratio for the modern source, because it gives no limit", async () => {
@@ -35,8 +35,8 @@ describe("createInstrumentedMemory", () => {
         await vi.advanceTimersByTimeAsync(0);
         t.handle.stop();
 
-        expect(t.meter.records().get("lag_memory_used_bytes_histogram")).toEqual([{ value : 4_096, attributes : { source : "modern" } }]);
-        expect(t.meter.values("lag_memory_usage_ratio_histogram")).toEqual([]);
+        expect(t.meter.records().get("lag.memory.used")).toEqual([{ value : 4_096, attributes : { source : "modern" } }]);
+        expect(t.meter.values("lag.memory.utilization")).toEqual([]);
         expectCatalogInstruments(t.meter);
     });
 
@@ -46,6 +46,6 @@ describe("createInstrumentedMemory", () => {
         t.handle.stop();
 
         // The monitor takes one sample at the start and one after 1000 ms
-        expect(t.meter.values("lag_memory_used_bytes_histogram")).toEqual([25, 25]);
+        expect(t.meter.values("lag.memory.used")).toEqual([25, 25]);
     });
 });

@@ -29,9 +29,9 @@ The library records no gauges, for two causes:
 
 `METRIC_CATALOG` in `metric-catalog.ts` is the single source of truth for the metrics. Each definition has these properties:
 
-- `name`: the instrument name, for example `lag_drift_histogram`.
+- `name`: the instrument name, for example `lag.drift.delay`.
 - `kind`: `counter` or `histogram`.
-- `unit`: for example `ms`, `By`, `1`, or an annotation in braces, for example `{sample}`.
+- `unit`: `s` for a duration, `By` for bytes, `1` for a score or a ratio, or a count unit in braces, for example `{sample}`.
 - `monitor`: the monitor that records the metric.
 - `description`: the description that the instrument and the documentation show.
 - `attributes`: each attribute name with its permitted values.
@@ -41,7 +41,8 @@ The factories make their instruments only with `createHistogram(meter, definitio
 
 Tests make sure of this agreement:
 
-- **The naming rules.** Each name starts with `lag_` and has only lowercase letters, digits and underscores. A histogram name has the suffix `_histogram`, and a counter name does not. Each metric has a description, a unit and a closed set of values for each attribute.
+- **The naming rules.** The names follow the [naming rules of OpenTelemetry](https://opentelemetry.io/docs/specs/semconv/general/naming/). Each name is in the namespace `lag`, with dots between the parts of the namespace and `snake_case` in each part, for example `lag.event_timing.input_delay`. A name has no unit and no instrument kind, because the unit and the kind are properties of the instrument. A counter has a plural name and a unit in braces, for example `lag.stalls` with `{stall}`. A duration is in seconds (`s`). No name is also the namespace of another name. Each metric has a description, a unit and a closed set of values for each attribute.
+- **The names and the units.** A test makes each instrument with the OpenTelemetry SDK. Then it compares each exported name and unit with a fixed table of the 45 metrics.
 - **The conformance test.** A unit test of `setupAllMonitors()` starts all monitors with fake browser APIs, and it makes activity. Then it examines each instrument that the monitors made. Each instrument must be in the catalog, with the same `kind` and `unit`, and each attribute value must be a permitted value of the catalog.
 - **The coverage test.** The same test file makes sure that the normal activity records a value for each metric of the catalog. The exceptions are the metrics that need a special condition, for example a stall or a clock jump. Other tests cover them.
 
@@ -129,16 +130,16 @@ With the default settings of Mimir, the series of a native histogram has the nam
 
 ## Bucket boundaries
 
-With the explicit-bucket aggregation, the SDK puts each value into a bucket with fixed boundaries. The default boundaries of the SDK go from 0 to 10000, for durations in milliseconds. With them, all scores and ratios go into the bucket from 0 to 5, and all byte counts go into the last bucket. Thus each histogram of the catalog has its own boundaries in `advice.explicitBucketBoundaries`. `createHistogram()` gives this advice to the `Meter`. An exponential histogram does not use the advice, and a view of the SDK can replace it.
+With the explicit-bucket aggregation, the SDK puts each value into a bucket with fixed boundaries. The default boundaries of the SDK go from 0 to 10000, for durations in milliseconds. With them, all durations in seconds and all scores and ratios go into the first buckets, and all byte counts go into the last bucket. Thus each histogram of the catalog has its own boundaries in `advice.explicitBucketBoundaries`. `createHistogram()` gives this advice to the `Meter`. An exponential histogram does not use the advice, and a view of the SDK can replace it.
 
 The catalog has one set of boundaries for each type of value (`HISTOGRAM_BOUNDARIES`):
 
-- **Durations** (`ms`): from 0 to 60000 ms. The boundaries below 1 ms separate the clock resolutions of the browsers. The boundaries 16 and 33 are the frame budgets at 60 Hz and 30 Hz. The boundary 50 is the limit of a long task, and 5000 is the limit of a stall.
+- **Durations** (`s`): from 0 to 60 s. The boundaries below 0.001 s (1 ms) separate the clock resolutions of the browsers. The boundaries 0.016 and 0.033 are the frame budgets at 60 Hz and 30 Hz. The boundary 0.05 is the limit of a long task, and 5 is the limit of a stall.
 - **Scores and ratios** (`1`): from 0 to 1, for layout shifts, CLS and the memory ratio. The CLS thresholds 0.1 and 0.25 are boundaries.
 - **The pressure state**: 0, 1, 2 and 3. Each state has its own bucket.
 - **Bytes** (`By`): the powers of 2 from 1 MiB to 16 GiB.
 
-Each bucket includes its upper boundary. The thresholds of the Web Vitals are boundaries, thus the buckets give the exact number of good values. For example, the `_bucket` series of `lag_web_vital_cls_histogram` with `le="0.1"` counts the page views with a good CLS. The boundaries of two library versions must agree: a different set of boundaries gives different `_bucket` series.
+Each bucket includes its upper boundary. The thresholds of the Web Vitals are boundaries, thus the buckets give the exact number of good values. For example, the `_bucket` series of `lag.page_view.cls` with `le="0.1"` counts the page views with a good CLS. The boundaries of two library versions must agree: a different set of boundaries gives different `_bucket` series.
 
 <DataTable spec={bucketTable} label="Bucket boundaries" />
 
@@ -155,19 +156,19 @@ The explainer below has three groups of browsers with different loads. Change th
 With native histograms:
 
 ```promql
-histogram_quantile(0.95, sum by (service_name) (rate(lag_drift_histogram[5m])))
+histogram_quantile(0.95, sum by (service_name) (rate(lag_drift_delay[5m])))
 ```
 
 With explicit-bucket histograms:
 
 ```promql
-histogram_quantile(0.95, sum by (service_name, le) (rate(lag_drift_histogram_bucket[5m])))
+histogram_quantile(0.95, sum by (service_name, le) (rate(lag_drift_delay_bucket[5m])))
 ```
 
 For a counter:
 
 ```promql
-sum by (reason) (rate(lag_samples_discarded[5m]))
+sum by (reason) (rate(lag_discarded_samples[5m]))
 ```
 
 These rules also help:

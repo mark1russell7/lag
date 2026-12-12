@@ -41,15 +41,15 @@ describe("A cross-origin-isolated page", () => {
         expect(handles.registry.get("shared-liveness")?.monitor).toBeDefined();
         // The watcher polls the counter every 5 ms; DriftLag's timer beats it
         await wait(700);
-        expect(tee.values("lag_liveness_block_histogram")).toEqual([]);
+        expect(tee.values("lag.liveness.block.duration")).toEqual([]);
 
         blockMainThread(300);
-        expect(await waitUntil(() => tee.values("lag_liveness_block_histogram").length > 0, 2_000)).toBe(true);
+        expect(await waitUntil(() => tee.values("lag.liveness.block.duration").length > 0, 2_000)).toBe(true);
         await wait(200);
 
-        const blocks = tee.values("lag_liveness_block_histogram");
+        const blocks = tee.values("lag.liveness.block.duration");
         console.log(`Liveness blocks after a 300 ms block: ${blocks.map(b => b.toFixed(1)).join(", ")}`);
-        await recordMeasurement("coi/block-300ms/lag_liveness_block_histogram", "ms", blocks, { scenario : "block-300ms" });
+        await recordMeasurement("coi/block-300ms/lag.liveness.block.duration", "ms", blocks, { scenario : "block-300ms" });
         // The block, plus or minus one DriftLag step (the beat) and one poll of the watcher. Each is
         // about 5 ms in Chromium and up to 16 ms in Firefox and WebKit on Windows (the system tick).
         // Measured: 305 ms (Chromium), 288 ms (Firefox), 330 ms (WebKit). The upper limit leaves
@@ -63,8 +63,8 @@ describe("A cross-origin-isolated page", () => {
         ctx.skip(!features.measureUserAgentSpecificMemory.supported, features.measureUserAgentSpecificMemory.reason);
         // The first sample starts at once. The coi project starts Chromium with ForceEagerMeasureMemory, so the
         // promise resolves at once (by default it waits for the next garbage collection, up to about 20 s).
-        expect(await waitUntil(() => tee.records("lag_memory_used_bytes_histogram").length > 0, 5_000)).toBe(true);
-        const sample = tee.records("lag_memory_used_bytes_histogram")[0]!;
+        expect(await waitUntil(() => tee.records("lag.memory.used").length > 0, 5_000)).toBe(true);
+        const sample = tee.records("lag.memory.used")[0]!;
         console.log(`measureUserAgentSpecificMemory: ${(sample.value / 1e6).toFixed(1)} MB`);
         expect(sample.attributes).toEqual({ source : "modern" });
         expect(sample.value).toBeGreaterThan(1_000_000);
@@ -74,7 +74,7 @@ describe("A cross-origin-isolated page", () => {
         const checker = new ClockReliabilityChecker(performance);
         const resolution = checker.getResolutionMs();
         console.log(`performance.now() resolution: ${(resolution * 1000).toFixed(1)} µs`);
-        await recordMeasurement("coi/clock/lag_clock_resolution_histogram", "ms", [resolution]);
+        await recordMeasurement("coi/clock/lag.clock.resolution", "ms", [resolution]);
         // 5 µs in Chromium, 20 µs in Firefox and WebKit, against 100 µs to 1 ms without isolation
         expect(checker.isHighResolution()).toBe(true);
         expect(resolution).toBeLessThanOrEqual(0.02 + 1e-9);

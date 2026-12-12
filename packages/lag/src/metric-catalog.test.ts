@@ -24,10 +24,45 @@ describe("metric catalog", () => {
         expect(new Set(names).size).toBe(names.length);
     });
 
-    it("uses the naming rules: lag_ prefix; histograms end in _histogram, counters do not", () => {
+    // The naming rules of the OpenTelemetry semantic conventions:
+    // https://github.com/open-telemetry/semantic-conventions/blob/main/docs/general/naming.md
+    // https://github.com/open-telemetry/semantic-conventions/blob/main/docs/general/metrics.md
+    it("uses the OpenTelemetry naming rules: lowercase dot namespaces under lag, snake_case components", () => {
         for (const m of METRIC_CATALOG) {
-            expect(m.name, m.name).toMatch(/^lag_[a-z0-9_]+$/);
-            expect(m.name.endsWith("_histogram"), m.name).toBe(m.kind === "histogram");
+            // One linear test for each part, so the check has no nested quantifier over the full name
+            const [namespace, ...parts] = m.name.split(".");
+            expect(namespace, m.name).toBe("lag");
+            expect(parts.length, m.name).toBeGreaterThan(0);
+            for (const part of parts) expect(part, m.name).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/);
+            // The instrument name syntax of the OpenTelemetry API: at most 255 characters
+            expect(m.name.length, m.name).toBeLessThanOrEqual(255);
+        }
+    });
+
+    it("puts no kind and no unit in a name: the unit is in the unit field", () => {
+        for (const m of METRIC_CATALOG) {
+            expect(m.name, m.name).not.toMatch(/[._](histogram|counter|gauge|total|ms|milliseconds|seconds|bytes|ratio|percent)($|[._])/);
+        }
+    });
+
+    it("gives each counter a plural name and a singular annotation as its unit", () => {
+        for (const m of METRIC_CATALOG.filter(definition => definition.kind === "counter")) {
+            expect(m.name, m.name).toMatch(/s$/);
+            expect(m.unit, m.name).toMatch(/^\{[a-z_]+\}$/);
+            expect(m.unit.endsWith("s}"), m.name).toBe(false);
+        }
+    });
+
+    it("gives each histogram a unit of UCUM: s for a time, By for a size, 1 for a ratio or a score", () => {
+        for (const m of METRIC_CATALOG.filter(definition => definition.kind === "histogram")) {
+            expect(["s", "By", "1"], m.name).toContain(m.unit);
+        }
+    });
+
+    it("uses no metric name as a namespace of another metric", () => {
+        const names = METRIC_CATALOG.map(m => m.name);
+        for (const name of names) {
+            expect(names.filter(other => other.startsWith(`${name}.`)), name).toEqual([]);
         }
     });
 
@@ -54,8 +89,8 @@ describe("metric catalog", () => {
         createCounter(recording.meter, METRICS.gcEvents).add(1);
 
         expect(recording.instruments().map(i => [i.name, i.kind, i.unit])).toEqual([
-            ["lag_drift_histogram", "histogram", "ms"],
-            ["lag_gc_events", "counter", "{gc}"],
+            ["lag.drift.delay", "histogram", "s"],
+            ["lag.gc.collections", "counter", "{collection}"],
         ]);
     });
 
@@ -74,17 +109,17 @@ describe("metric catalog", () => {
             advice : { explicitBucketBoundaries : HISTOGRAM_BOUNDARIES.score },
         });
         expect(options.advice!.explicitBucketBoundaries).not.toBe(HISTOGRAM_BOUNDARIES.score);
-        expect(createCounterSpy.mock.calls[0]![1]).toEqual({ unit : "{gc}", description : METRICS.gcEvents.description });
+        expect(createCounterSpy.mock.calls[0]![1]).toEqual({ unit : "{collection}", description : METRICS.gcEvents.description });
 
         // A histogram definition of the caller, without advice: the SDK uses its default buckets
         const { advice : _advice, ...withoutAdvice } = METRICS.drift;
         createHistogram(meter, withoutAdvice);
-        expect(createHistogramSpy.mock.calls[1]![1]).toEqual({ unit : "ms", description : METRICS.drift.description });
+        expect(createHistogramSpy.mock.calls[1]![1]).toEqual({ unit : "s", description : METRICS.drift.description });
     });
 
     it("refuses to create an instrument of the wrong kind", () => {
         const recording = createRecordingMeter();
-        expect(() => createCounter(recording.meter, METRICS.drift)).toThrow("lag_drift_histogram is a histogram, not a counter.");
+        expect(() => createCounter(recording.meter, METRICS.drift)).toThrow("lag.drift.delay is a histogram, not a counter.");
         expect(() => createHistogram(recording.meter, METRICS.gcEvents)).toThrow();
     });
 
@@ -184,7 +219,7 @@ describe("histogram buckets", () => {
     it("selects the boundaries from the unit, and the ordinal boundaries for the pressure state", () => {
         for (const m of METRIC_CATALOG.filter(definition => definition.kind === "histogram")) {
             const expected = m === METRICS.pressureState ? HISTOGRAM_BOUNDARIES.ordinal
-                : m.unit === "ms" ? HISTOGRAM_BOUNDARIES.duration
+                : m.unit === "s" ? HISTOGRAM_BOUNDARIES.duration
                 : m.unit === "By" ? HISTOGRAM_BOUNDARIES.bytes
                 : HISTOGRAM_BOUNDARIES.score;
             expect(boundariesOf(m), m.name).toBe(expected);
@@ -195,8 +230,10 @@ describe("histogram buckets", () => {
         const definitions = { INP : METRICS.vitalInp, CLS : METRICS.vitalCls, LCP : METRICS.vitalLcp, FCP : METRICS.vitalFcp, TTFB : METRICS.vitalTtfb };
         for (const [name, definition] of Object.entries(definitions)) {
             const { good, poor } = VITAL_THRESHOLDS[name as keyof typeof definitions];
-            expect(boundariesOf(definition), name).toContain(good);
-            expect(boundariesOf(definition), name).toContain(poor);
+            // The thresholds of a time are in ms, and the histogram records seconds
+            const scale = definition.unit === "s" ? 1000 : 1;
+            expect(boundariesOf(definition), name).toContain(good / scale);
+            expect(boundariesOf(definition), name).toContain(poor / scale);
         }
     });
 
@@ -208,10 +245,10 @@ describe("histogram buckets", () => {
         expect(bucketCount(METRICS.pressureState, [0, 1, 2, 3])).toBe(4);
         expect(bucketCount(METRICS.memoryUsed, [16, 64, 256, 1_024, 4_096].map(mib => mib * 2 ** 20 * 0.9))).toBe(5);
         // The clock resolutions: cross-origin isolated Chrome and Firefox, Chrome, Firefox and Safari
-        expect(bucketCount(METRICS.clockResolution, [0.005, 0.02, 0.1, 1])).toBe(4);
+        expect(bucketCount(METRICS.clockResolution, [0.000_005, 0.000_02, 0.000_1, 0.001])).toBe(4);
         // Frame deltas at 120 Hz, 60 Hz and 30 Hz
-        expect(bucketCount(METRICS.frameDelta, [8.3, 16.7, 33.4])).toBe(3);
-        expect(bucketCount(METRICS.drift, [3, 30, 60, 120, 600, 6_000, 40_000])).toBe(7);
+        expect(bucketCount(METRICS.frameDelta, [0.008_3, 0.016_7, 0.033_4])).toBe(3);
+        expect(bucketCount(METRICS.drift, [0.003, 0.03, 0.06, 0.12, 0.6, 6, 40])).toBe(7);
     });
 
     it("gives exactly the documented boundaries", () => {
@@ -220,6 +257,7 @@ describe("histogram buckets", () => {
         expect(HISTOGRAM_BOUNDARIES.bytes[0]).toBe(2 ** 20);
         expect(HISTOGRAM_BOUNDARIES.bytes.at(-1)).toBe(2 ** 34);
         expect(HISTOGRAM_BOUNDARIES.bytes.every(value => Number.isInteger(Math.log2(value)))).toBe(true);
-        expect(HISTOGRAM_BOUNDARIES.duration).toEqual(expect.arrayContaining([0, 16, 33, 50, 100, 5_000, 60_000]));
+        // Seconds: the frame budgets at 60 Hz and 30 Hz, the long-task limit, the stall limit and 1 minute
+        expect(HISTOGRAM_BOUNDARIES.duration).toEqual(expect.arrayContaining([0, 0.016, 0.033, 0.05, 0.1, 5, 60]));
     });
 });

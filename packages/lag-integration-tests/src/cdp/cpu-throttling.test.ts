@@ -44,8 +44,8 @@ async function phase(page : MonitoredPage, rate : number, iterations : number) {
         durations.push(work(iterations));
         await wait(GAP_MS);
         const end = performance.now();
-        drift.push(Math.max(0, ...page.between("lag_drift_histogram", start, end).map(r => r.value)));
-        worker.push(Math.max(0, ...page.between("lag_worker_main_block_histogram", start, end).map(r => r.value)));
+        drift.push(Math.max(0, ...page.between("lag.drift.delay", start, end).map(r => r.value)));
+        worker.push(Math.max(0, ...page.between("lag.worker.main_block", start, end).map(r => r.value)));
     }
     return { durations, drift, worker };
 }
@@ -72,8 +72,8 @@ describe("CPU throttling (CDP Emulation.setCPUThrottlingRate)", () => {
             });
             console.log(`CPU throttling 1x: ${JSON.stringify(summary(normal))}; 4x: ${JSON.stringify(summary(throttled))}`);
             for (const [rate, p] of [["1x", normal], ["4x", throttled]] as const) {
-                await recordMeasurement(`cdp/cpu-${rate}/lag_drift_histogram`, "ms", p.drift, { cpu : rate });
-                await recordMeasurement(`cdp/cpu-${rate}/lag_worker_main_block_histogram`, "ms", p.worker, { cpu : rate });
+                await recordMeasurement(`cdp/cpu-${rate}/lag.drift.delay`, "ms", p.drift, { cpu : rate });
+                await recordMeasurement(`cdp/cpu-${rate}/lag.worker.main_block`, "ms", p.worker, { cpu : rate });
                 await recordMeasurement(`cdp/cpu-${rate}/work_duration`, "ms", p.durations, { cpu : rate });
             }
 

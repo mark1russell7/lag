@@ -13,7 +13,7 @@ type TransitionAttributes = {
 
 /**
  * This factory makes a `LifecycleStateMachine` that records into the
- * `lag_lifecycle_transitions` counter, with the attributes `from`, `to` and
+ * `lag.lifecycle.transitions` counter, with the attributes `from`, `to` and
  * `trigger`. With an event sink, it also emits a `lag.lifecycle.transition`
  * event for each transition, at the time of the browser event. Thus a chart
  * can show the transitions on the metrics.
