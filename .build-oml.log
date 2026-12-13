@@ -1,0 +1,42 @@
+headroom: lease f6539bff for lag-oml-build-api, granted.
+headroom: the client of job lag-oml-build-api runs outside the jobs of the caller. Its relay (process 39944) has the shell (process 35948) as its parent.
+headroom: job lag-oml-build-api runs detached, lease f6539bff. Log: D:\git\lag-wt\o-metrics-lag\.build-oml.log. State: headroom job lag-oml-build-api
+
+> @mark1russell7/lag@0.5.4 build D:\git\lag-wt\o-metrics-lag\packages\lag
+> tsc -b tsconfig.json tsconfig.worker.json tsconfig.node.json
+
+
+> lag@ readme:metrics D:\git\lag-wt\o-metrics-lag
+> tsx packages/scripts/src/readme-metrics.ts
+
+1 public packages with a report of the API, 6 private packages without a report.
+Written:
+  packages/lag/test/api/public-api.txt
+Written (the page of each export):
+  packages/site/content/docs/api-exports.mdx
+
+> lag@ lint:ste D:\git\lag-wt\o-metrics-lag
+> ste-lint
+
+packages/lag-integration-tests/src/grid-input-read.ts
+  7:4  warning  This paragraph has 7 sentences. Use no more than 6 sentences in a paragraph. Divide it into two paragraphs, each with one topic.  paragraph-length
+
+packages/lag-integration-tests/src/grid-repaint-read.ts
+  8:4    warning  This paragraph has 9 sentences. Use no more than 6 sentences in a paragraph. Divide it into two paragraphs, each with one topic.  paragraph-length
+  17:4   warning  This paragraph has 8 sentences. Use no more than 6 sentences in a paragraph. Divide it into two paragraphs, each with one topic.  paragraph-length
+  36:78  warning  Write "use" or "start", not "calls". This applies when the verb means to start a function.  word-list
+
+packages/lag/src/page-change.ts
+  9:21   warning  Write "use" or "start", not "calls". This applies when the verb means to start a function.  word-list
+  11:64  warning  Write "start", "starts" or "operates", not "runs".  word-list
+
+packages/site/content/docs/monitors/drift-lag.mdx
+  158:1    warning  This paragraph has 7 sentences. Use no more than 6 sentences in a paragraph. Divide it into two paragraphs, each with one topic.  paragraph-length
+  168:294  warning  Write "use" or "start", not "call". This applies when the verb means to start a function.  word-list
+
+8 problems (0 errors, 8 warnings) in 4 files of 382.
+
+Findings by rule:
+  paragraph-length      4  (4 warnings)
+  word-list             4  (4 warnings)
+headroom: the job used at most 558 MB of its lease of 1000 MB. It started 28 processes, and used 1.4 cores on average.

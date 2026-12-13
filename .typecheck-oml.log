@@ -1,0 +1,12 @@
+headroom: lag-oml-typecheck waits for memory: needs 1000, 740 free
+headroom: lag-oml-typecheck waits for memory: needs 1000, 181 free
+headroom: lag-oml-typecheck waits for memory: needs 1000, 302 free
+headroom: lag-oml-typecheck waits for memory: needs 1000, 923 free
+headroom: lease 66bbfb69 for lag-oml-typecheck, granted.
+headroom: the client of job lag-oml-typecheck runs outside the jobs of the caller. Its relay (process 49056) has the shell (process 35948) as its parent.
+headroom: job lag-oml-typecheck runs detached, lease 66bbfb69. Log: D:\git\lag-wt\o-metrics-lag\.typecheck-oml.log. State: headroom job lag-oml-typecheck
+
+> @mark1russell7/lag@0.5.4 typecheck D:\git\lag-wt\o-metrics-lag\packages\lag
+> tsc -p tsconfig.test.json && tsc -p tsconfig.config.json && tsc -p tsconfig.node.test.json
+
+headroom: the job used at most 607 MB of its lease of 1000 MB. It started 9 processes, and used 1.6 cores on average. It stopped 1 process that the command left.
