@@ -29,6 +29,7 @@
     "bareErrors": "fail"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "@mark1russell7/api-report": "^0.5.11",
     "@mark1russell7/conventions": "^0.67.2",
     "@mark1russell7/ste-lint": "^0.12.0",
