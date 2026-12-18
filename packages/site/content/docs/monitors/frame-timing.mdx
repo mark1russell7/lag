@@ -13,8 +13,8 @@ import { frameTimingMetrics } from "./metrics.data";
 
 The monitor gives two signals:
 
-- **The frame delta** (`lag_frame_delta_histogram`): the time between two animation frame callbacks.
-- **The frames** (`lag_frames`): one delivered frame for each callback, and the approximate number of dropped frames of each gap.
+- **The frame delta** (`lag.frame.delta`): the time between two animation frame callbacks.
+- **The frames** (`lag.frames`): one delivered frame for each callback, and the approximate number of dropped frames of each gap.
 
 The monitor answers this question: are the frames of the page late? A frame delta of more than one frame interval shows a frame that the browser did not deliver in time.
 
@@ -39,7 +39,7 @@ The default frame interval is automatic. It is the fifth-shortest delta of the l
 
 The fifth-shortest delta, not the shortest delta, prevents false dropped frames. For example, at 60 Hz, a late frame and then an on-time frame give one delta of 10.67 ms. With an interval of 10.67 ms, each normal delta of 16.67 ms is 1 dropped frame, for the next 600 frames. With the fifth-shortest delta, 4 short deltas in the window do not change the interval.
 
-The factory records each delta in `lag_frame_delta_histogram`. It adds 1 to `lag_frames` with `outcome="delivered"`, and the dropped frames to `lag_frames` with `outcome="dropped"`. The class also gives `getDroppedFrameRate()`: the dropped frames divided by the expected frames (delivered plus dropped).
+The factory records each delta in `lag.frame.delta`. It adds 1 to `lag.frames` with `outcome="delivered"`, and the dropped frames to `lag.frames` with `outcome="dropped"`. The class also gives `getDroppedFrameRate()`: the dropped frames divided by the expected frames (delivered plus dropped).
 
 ## Browser support
 
@@ -68,7 +68,7 @@ Each frame goes to a `SampleValidator` with a window of the length of the delta.
 
 <MetricTable metrics={frameTimingMetrics} />
 
-The dropped-frame rate of a fleet is the rate of `lag_frames{outcome="dropped"}` divided by the rate of all `lag_frames`. The monitor sends no events of its own. The measurement conditions send a `lag.stall` event for each stall episode.
+The dropped-frame rate of a fleet is the rate of `lag_frames{outcome="dropped"}` divided by the rate of all `lag.frames`. The monitor sends no events of its own. The measurement conditions send a `lag.stall` event for each stall episode.
 
 ## Configuration
 

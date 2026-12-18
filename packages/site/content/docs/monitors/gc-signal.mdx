@@ -11,7 +11,7 @@ import { gcMetrics } from "./metrics.data";
 
 ## What it measures
 
-The signal is the number of garbage collections that collected the canary (`lag_gc_events`). The rate of the counter is the rate of these collections.
+The signal is the number of garbage collections that collected the canary (`lag.gc.collections`). The rate of the counter is the rate of these collections.
 
 The detector answers this question: does the page allocate so much memory that the engine collects frequently? A high rate shows allocation pressure. A lag at the time of a collection can come from the collection. `didGCRecently(withinMs)` and `getRecentGCEvents(windowMs)` let you connect a lag with a recent collection.
 

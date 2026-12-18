@@ -25,10 +25,10 @@ describe("createInstrumentedClockReliability", () => {
         const t = setup(0.125);
 
         vi.advanceTimersByTime(4_999);
-        expect(t.meter.values("lag_clock_resolution_histogram")).toEqual([]);
+        expect(t.meter.values("lag.clock.resolution")).toEqual([]);
         vi.advanceTimersByTime(1);
 
-        expect(t.meter.values("lag_clock_resolution_histogram")).toEqual([0.125]);
+        expect(t.meter.values("lag.clock.resolution")).toEqual([0.125 / 1000]);
         expect(vi.getTimerCount()).toBe(0);
     });
 
@@ -37,7 +37,7 @@ describe("createInstrumentedClockReliability", () => {
 
         vi.advanceTimersByTime(5_000);
 
-        expect(t.meter.values("lag_clock_resolution_histogram")).toEqual([]);
+        expect(t.meter.values("lag.clock.resolution")).toEqual([]);
     });
 
     it("stop() before the measurement cancels it", () => {
@@ -46,6 +46,6 @@ describe("createInstrumentedClockReliability", () => {
         t.handle.stop();
         vi.advanceTimersByTime(10_000);
 
-        expect(t.meter.values("lag_clock_resolution_histogram")).toEqual([]);
+        expect(t.meter.values("lag.clock.resolution")).toEqual([]);
     });
 });

@@ -10,9 +10,9 @@ import { createHandle } from "./shared.js";
 
 /**
  * This factory makes a `MemoryMonitor` that records into two histograms:
- * - `lag_memory_used_bytes_histogram`, with the attribute `source`
+ * - `lag.memory.used`, with the attribute `source`
  *   ("modern" or "legacy"). The two sources measure different things.
- * - `lag_memory_usage_ratio_histogram`: the used heap divided by the heap
+ * - `lag.memory.utilization`: the used heap divided by the heap
  *   limit (only for the legacy source).
  *
  * `MemoryMonitor` prefers `measureUserAgentSpecificMemory()`, for which

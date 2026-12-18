@@ -7,7 +7,7 @@ import { createHandle } from "./shared.js";
 
 /**
  * This factory makes an `IdleAvailabilityMonitor` that records into two
- * histograms and into the `lag_idle_callbacks` counter.
+ * histograms and into the `lag.idle.callbacks` counter.
  *
  * The timeout rate of the fleet is
  * `rate(lag_idle_callbacks{timed_out="true"})` divided by the rate of all
@@ -26,8 +26,8 @@ export function createInstrumentedIdleAvailability(
         const validator = conditions?.createValidator();
 
         const record = (m : IdleMeasurement) : void => {
-            remainingHist.record(m.timeRemainingMs);
-            if (m.timeSinceLastIdleMs > 0) gapHist.record(m.timeSinceLastIdleMs);
+            remainingHist.record(m.timeRemainingMs / 1000);
+            if (m.timeSinceLastIdleMs > 0) gapHist.record(m.timeSinceLastIdleMs / 1000);
             callbacks.add(1, { timed_out : m.didTimeout ? "true" : "false" });
         };
 

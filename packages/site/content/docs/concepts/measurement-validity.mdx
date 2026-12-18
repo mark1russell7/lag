@@ -97,7 +97,7 @@ A timer-driven monitor gives each sample to a `SampleValidator`, with `submit(va
 The validator does these steps:
 
 1. It reads the lifecycle state. This read changes the state immediately if `document.visibilityState` changed and the event did not come yet. Refer to [page lifecycle](/docs/concepts/page-lifecycle).
-2. It discards the sample if the window overlaps an interval. The measurement conditions add 1 to `lag_samples_discarded`, with the cause of the interval. If the cause is `suspend` and the sample is 5000 ms or more, the sample is also a stall sample of the type `suspend`.
+2. It discards the sample if the window overlaps an interval. The measurement conditions add 1 to `lag.discarded_samples`, with the cause of the interval. If the cause is `suspend` and the sample is 5000 ms or more, the sample is also a stall sample of the type `suspend`.
 3. It records a sample of less than 5000 ms immediately.
 4. It holds a sample of 5000 ms or more for 2000 ms, because the evidence of a suspend can come after the sample. Then it examines the same window again:
     - With an interval of the cause `suspend`, it discards the sample. The sample is a stall sample of the type `suspend`.
@@ -151,7 +151,7 @@ A block or a suspend of 5 s or more gives a stall sample in each validated monit
 - The value of an episode is its longest sample. The type is `suspend` if one of its samples had evidence of a suspend. Else the type is `hang`.
 - `dispose()` reports the episodes that wait, because no later report can come.
 
-`lag_stalls` counts the episodes, and `lag_stall_duration_histogram` records the longest sample of each episode. The `lag.stall` event comes one time for each episode. A unit test of `setupAllMonitors()` makes sure that a hang and a suspend of the system each give one episode. The worker also counts each hang one time, in the [hang metrics of the worker](/docs/monitors/worker-lag).
+`lag.stalls` counts the episodes, and `lag.stall.duration` records the longest sample of each episode. The `lag.stall` event comes one time for each episode. A unit test of `setupAllMonitors()` makes sure that a hang and a suspend of the system each give one episode. The worker also counts each hang one time, in the [hang metrics of the worker](/docs/monitors/worker-lag).
 
 ## Pause while hidden
 
@@ -193,9 +193,9 @@ For each stall episode, the measurement conditions also send the event `lag.stal
 These queries give the discarded samples and the stalls for all pages:
 
 ```promql
-sum by (reason) (rate(lag_samples_discarded[5m]))
+sum by (reason) (rate(lag_discarded_samples[5m]))
 sum by (kind) (increase(lag_stalls[1h]))
-histogram_quantile(0.95, sum by (kind) (rate(lag_stall_duration_histogram[1h])))
+histogram_quantile(0.95, sum by (kind) (rate(lag_stall_duration[1h])))
 ```
 
 The third query reads a native histogram. Refer to [metrics model](/docs/concepts/metrics-model).
@@ -218,7 +218,7 @@ The research on clocks gives five conditions that a monitor must separate ([cloc
 - **A suspend that stops the clock (condition B).** The monotonic clock stopped, thus the samples do not contain the sleep. The [clock-drift monitor](/docs/monitors/clock-drift) counts a jump of the type `suspend`. It also adds a `suspend` interval over the time since its previous sample, and the validators discard the samples that overlap it.
 - **A step of the wall clock (condition D).** The samples use the monotonic clock, thus they are correct. The clock-drift monitor counts a jump of the type `step`, and it adds no interval. A forward step of 1 s or more looks like condition B. The monitor counts it as a `suspend` and adds a `suspend` interval.
 - **The causes of a pause (condition C).** In Chromium, a `freeze` event gives a `frozen` interval. In all engines, `pagehide` with `persisted` set to `true` gives a `frozen` interval for the back/forward cache. The library does not separate a suspend on Windows, a debugger, a pause of the virtual machine and a lack of CPU time.
-- **A worker that does not operate (condition E).** The library cannot separate it from a pause of all threads (condition C). If the lateness is 5 s or more, the library discards the samples of the main thread in that interval. It does this also if the main thread operated correctly. A smaller lateness goes only into `lag_worker_self_lag_histogram`.
+- **A worker that does not operate (condition E).** The library cannot separate it from a pause of all threads (condition C). If the lateness is 5 s or more, the library discards the samples of the main thread in that interval. It does this also if the main thread operated correctly. A smaller lateness goes only into `lag.worker.self_lag`.
 
 ## Limits
 

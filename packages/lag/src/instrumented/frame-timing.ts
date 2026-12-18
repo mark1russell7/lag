@@ -7,7 +7,7 @@ import { createHandle } from "./shared.js";
 
 /**
  * This factory makes a `FrameTimingMonitor` that records into
- * `lag_frame_delta_histogram` and into the `lag_frames` counter (delivered
+ * `lag.frame.delta` and into the `lag.frames` counter (delivered
  * and dropped frames).
  *
  * The dropped-frame rate of the fleet is
@@ -28,7 +28,7 @@ export function createInstrumentedFrameTiming(
         const validator = conditions?.createValidator();
 
         const record = (m : FrameMeasurement) : void => {
-            deltaHist.record(m.frameDeltaMs);
+            deltaHist.record(m.frameDeltaMs / 1000);
             frames.add(1, { outcome : "delivered" });
             if (m.droppedFrames > 0) frames.add(m.droppedFrames, { outcome : "dropped" });
         };

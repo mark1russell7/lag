@@ -28,10 +28,10 @@ export function createInstrumentedEventTiming(
         const monitor = new EventTimingMonitor(
             (entry) => {
                 const attributes = { interaction : interactionType(entry.name) };
-                durationHist.record(entry.duration, attributes);
-                inputDelayHist.record(Math.max(0, entry.inputDelay), attributes);
-                processingHist.record(Math.max(0, entry.processingDuration), attributes);
-                presentationHist.record(entry.presentationDelay, attributes);
+                durationHist.record(entry.duration / 1000, attributes);
+                inputDelayHist.record(Math.max(0, entry.inputDelay) / 1000, attributes);
+                processingHist.record(Math.max(0, entry.processingDuration) / 1000, attributes);
+                presentationHist.record(entry.presentationDelay / 1000, attributes);
             },
             deps.logger,
             deps.PerformanceObserver,

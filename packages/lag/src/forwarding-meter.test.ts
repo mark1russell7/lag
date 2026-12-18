@@ -25,16 +25,16 @@ describe("forwarding meter", () => {
     it("creates the instruments on the other side with their first records, with their options", () => {
         const { forwarding, recording, sent } = createPair();
         const advice = { explicitBucketBoundaries : [0, 10, 100] };
-        forwarding.meter.createHistogram("lag_drift_histogram", { unit : "ms", description : "lag", advice }).record(3);
-        forwarding.meter.createCounter("lag_gc_events", { unit : "{gc}" }).add(1);
+        forwarding.meter.createHistogram("lag.drift.delay", { unit : "s", description : "lag", advice }).record(3);
+        forwarding.meter.createCounter("lag.gc.collections", { unit : "{collection}" }).add(1);
         forwarding.meter.createCounter("lag_unused", { unit : "{x}" });
         expect(sent).toEqual([]);
 
         forwarding.flush();
 
         expect(recording.instruments().map(i => [i.name, i.kind, i.unit, i.advice])).toEqual([
-            ["lag_drift_histogram", "histogram", "ms", advice],
-            ["lag_gc_events", "counter", "{gc}", undefined],
+            ["lag.drift.delay", "histogram", "s", advice],
+            ["lag.gc.collections", "counter", "{collection}", undefined],
         ]);
     });
 
@@ -85,7 +85,7 @@ describe("forwarding meter", () => {
 
     it("sends the kind of each instrument in the batch of its first record, with the ID of the sender", () => {
         const { forwarding, sent } = createPair({ senderId : "page-1" });
-        const counter = forwarding.meter.createCounter("lag_gc_events", { unit : "{gc}" });
+        const counter = forwarding.meter.createCounter("lag.gc.collections", { unit : "{collection}" });
         counter.add(1);
         forwarding.flush();
         counter.add(2);
@@ -95,7 +95,7 @@ describe("forwarding meter", () => {
             {
                 type : "records",
                 sender : "page-1",
-                instruments : [{ id : 1, kind : "counter", name : "lag_gc_events", options : { unit : "{gc}" } }],
+                instruments : [{ id : 1, kind : "counter", name : "lag.gc.collections", options : { unit : "{collection}" } }],
                 records : [[1, 1, undefined]],
             },
             { type : "records", sender : "page-1", instruments : [], records : [[1, 2, undefined]] },
@@ -124,9 +124,9 @@ describe("forwarding meter", () => {
         const frame = createForwardingMeter(target, timers);
 
         // Each sender gives the ID 1 to its first instrument
-        const drift = frame.meter.createHistogram("lag_drift_histogram", { unit : "ms" });
-        const gc = page.meter.createCounter("lag_gc_events", { unit : "{gc}" });
-        const frameDelta = page.meter.createHistogram("lag_frame_delta_histogram", { unit : "ms" });
+        const drift = frame.meter.createHistogram("lag.drift.delay", { unit : "s" });
+        const gc = page.meter.createCounter("lag.gc.collections", { unit : "{collection}" });
+        const frameDelta = page.meter.createHistogram("lag.frame.delta", { unit : "s" });
         gc.add(1);
         frameDelta.record(16);
         page.flush();
@@ -135,9 +135,9 @@ describe("forwarding meter", () => {
         gc.add(1);
         page.flush();
 
-        expect(recording.values("lag_gc_events")).toEqual([1, 1]);
-        expect(recording.values("lag_drift_histogram")).toEqual([42]);
-        expect(recording.values("lag_frame_delta_histogram")).toEqual([16]);
+        expect(recording.values("lag.gc.collections")).toEqual([1, 1]);
+        expect(recording.values("lag.drift.delay")).toEqual([42]);
+        expect(recording.values("lag.frame.delta")).toEqual([16]);
     });
 
     it("gives the records to a receiver that starts to listen after the creation of the instruments", () => {
@@ -147,13 +147,13 @@ describe("forwarding meter", () => {
         // A worker that sets its message listener late: the earlier messages are lost
         const target = { postMessage : (message : ForwardedMetricMessage) => { if (listening) receiver.handleMessage(structuredClone(message)); } };
         const forwarding = createForwardingMeter(target, { setIntervalFn : () => 0, clearIntervalFn : () => {} });
-        const histogram = forwarding.meter.createHistogram("lag_drift_histogram", { unit : "ms" });
+        const histogram = forwarding.meter.createHistogram("lag.drift.delay", { unit : "s" });
 
         listening = true;
         histogram.record(5);
         forwarding.flush();
 
-        expect(recording.values("lag_drift_histogram")).toEqual([5]);
+        expect(recording.values("lag.drift.delay")).toEqual([5]);
     });
 
     it("creates each instrument one time, also when a batch comes two times", () => {

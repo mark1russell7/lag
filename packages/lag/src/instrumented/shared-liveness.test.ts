@@ -56,7 +56,7 @@ describe("createInstrumentedSharedLiveness", () => {
         t.handle.stop();
 
         expect(t.handle.monitor).toBeDefined();
-        expect(t.meter.values("lag_liveness_block_histogram")).toEqual([230, 75]);
+        expect(t.meter.values("lag.liveness.block.duration")).toEqual([0.23, 0.075]);
         expect(t.sent()).toEqual(["liveness-start", "liveness-stop"]);
     });
 
@@ -74,7 +74,7 @@ describe("createInstrumentedSharedLiveness", () => {
         t.block(200);
 
         expect(t.sent()).toEqual(["liveness-start", "liveness-stop", "liveness-start"]);
-        expect(t.meter.values("lag_liveness_block_histogram")).toEqual([200]);
+        expect(t.meter.values("lag.liveness.block.duration")).toEqual([0.2]);
     });
 
     it("stop() stops the watcher, cancels the blocks that wait for evidence, and ends the pause", () => {
@@ -87,7 +87,7 @@ describe("createInstrumentedSharedLiveness", () => {
         t.fake.setVisibility("hidden");
         t.fake.setVisibility("visible");
 
-        expect(t.meter.values("lag_liveness_block_histogram")).toEqual([]);
+        expect(t.meter.values("lag.liveness.block.duration")).toEqual([]);
         expect(t.sent()).toEqual(["liveness-start", "liveness-stop"]);
         expect(vi.getTimerCount()).toBe(0);
     });

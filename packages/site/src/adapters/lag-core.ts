@@ -66,6 +66,13 @@ export const METRIC_DEFINITIONS = CATALOG;
 /** The bucket boundaries of the histograms of the catalog (the `advice` to the SDK). */
 export { HISTOGRAM_BOUNDARIES };
 
+/**
+ * The duration boundaries of the catalog in milliseconds. The catalog has them in
+ * seconds, the unit of its duration histograms. The explainers of the site show
+ * milliseconds. The rounding removes the error of the floating-point product.
+ */
+export const DURATION_BOUNDARIES_MS : readonly number[] = HISTOGRAM_BOUNDARIES.duration.map(seconds => Math.round(seconds * 1e9) / 1e6);
+
 type LagWorker = ReturnType<typeof createLagWorker>;
 
 /** The names of the instruments that the site reads from its meter. */

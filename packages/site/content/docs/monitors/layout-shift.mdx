@@ -29,7 +29,7 @@ The monitor makes a `PerformanceObserver` for the entry type `layout-shift`, wit
 2. It adds the shift to the session windows of `ClsCalculator`.
 3. It reports the score of the shift, the score of its session window, the current CLS and the sources of the shift.
 
-The factory records the score of each shift in `lag_layout_shift_histogram`.
+The factory records the score of each shift in `lag.layout_shift.score`.
 
 ### Session windows
 
@@ -96,7 +96,7 @@ if (deps.PerformanceObserver) {
 ## Limits
 
 - **Only Chromium.** In Firefox and Safari, the monitor logs a warning and gets no entries.
-- **Shifts, not CLS.** The histogram counts single shifts. For the CLS of each page view, use `lag_web_vital_cls_histogram`.
+- **Shifts, not CLS.** The histogram counts single shifts. For the CLS of each page view, use `lag.page_view.cls`.
 - **The page, not the page view.** `getCLS()` covers the shifts since the start of the monitor and the buffered shifts from before it, also across back/forward cache restores.
 
 ## Tests

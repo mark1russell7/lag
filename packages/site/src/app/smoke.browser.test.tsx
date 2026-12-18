@@ -111,7 +111,7 @@ describe("site routes", () => {
     it("draws the measurement charts of almost equal values", async () => {
         const { file, report } = SAMPLE_RUNS[1]!;
         // The differences of clock readings: 999.9999999999999 and 1000 have the same log(1 + x)
-        const run = { ...report, measurements : [{ suiteId : report.suites[0]!.id, name : "stress/idle/lag_drift_histogram", unit : "ms", values : [1000, 1500.1 - 500.1, 1000], labels : { browser : "chromium" } }] };
+        const run = { ...report, measurements : [{ suiteId : report.suites[0]!.id, name : "stress/idle/lag.drift.delay", unit : "ms", values : [1000, 1500.1 - 500.1, 1000], labels : { browser : "chromium" } }] };
         await renderPath(`/results/${run.id}/measurements`, MemoryReportSource.fromRuns([{ file, report : run }]));
         expect(problems).toEqual([]);
         expect(await failedParts()).toEqual([]);

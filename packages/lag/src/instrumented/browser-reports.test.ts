@@ -31,7 +31,7 @@ describe("createInstrumentedBrowserReports", () => {
 
         t.emit(t.report("intervention"), t.report("deprecation"));
 
-        expect(t.meter.records().get("lag_browser_reports")).toEqual([
+        expect(t.meter.records().get("lag.browser_reports")).toEqual([
             { value : 1, attributes : { type : "intervention" } },
             { value : 1, attributes : { type : "deprecation" } },
         ]);
@@ -58,7 +58,7 @@ describe("createInstrumentedBrowserReports", () => {
 
         t.emit(...Array.from({ length : 12 }, () => t.report("intervention")));
 
-        expect(t.meter.sum("lag_browser_reports")).toBe(12);
+        expect(t.meter.sum("lag.browser_reports")).toBe(12);
         expect(t.events.emit).toHaveBeenCalledTimes(10);
     });
 
@@ -67,7 +67,7 @@ describe("createInstrumentedBrowserReports", () => {
 
         t.emit(t.report("intervention"));
 
-        expect(t.meter.sum("lag_browser_reports")).toBe(1);
+        expect(t.meter.sum("lag.browser_reports")).toBe(1);
         expect(t.logger.log).not.toHaveBeenCalled();
     });
 });

@@ -6,7 +6,7 @@ import { createHandle } from "./shared.js";
 
 /**
  * This factory makes a `LayoutShiftMonitor` that records into
- * `lag_layout_shift_histogram` (the score of each shift that did not follow
+ * `lag.layout_shift.score` (the score of each shift that did not follow
  * user input).
  *
  * CLS for each page view comes from the page-view vitals

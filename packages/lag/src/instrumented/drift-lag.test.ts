@@ -42,8 +42,8 @@ describe("createInstrumentedDriftLag", () => {
 
         expect(t.handle.monitor).toBeDefined();
         expect(vi.getTimerCount()).toBe(0);
-        expect(t.meter.values("lag_drift_histogram").slice(0, 3)).toEqual([1_000, 1_000, 1_000]);
-        expect(t.meter.values("lag_drift_baseline_histogram").slice(0, 3)).toEqual([5, 5, 5]);
+        expect(t.meter.values("lag.drift.delay").slice(0, 3)).toEqual([1, 1, 1]);
+        expect(t.meter.values("lag.drift.baseline").slice(0, 3)).toEqual([0.005, 0.005, 0.005]);
         expect(t.logger.log).toHaveBeenCalledWith("warn", "Average event loop lag exceeded threshold",
             expect.objectContaining({ wasHidden : false, duration : 2_000, threshold : 100, lag : "1000.0" }));
         expect(t.logger.log).toHaveBeenCalledWith("warn", "Average event loop lag exceeded threshold",
@@ -63,7 +63,7 @@ describe("createInstrumentedDriftLag", () => {
         t.handle.stop();
         vi.advanceTimersByTime(5_000);
 
-        expect(t.meter.values("lag_drift_histogram")).toEqual([]);
+        expect(t.meter.values("lag.drift.delay")).toEqual([]);
         expect(vi.getTimerCount()).toBe(0);
     });
 
@@ -89,20 +89,20 @@ describe("createInstrumentedDriftLag", () => {
         });
         const t = setup(() => (shown ? 0 : 1_000), conditions);
         vi.advanceTimersByTime(2_000);
-        const before = t.meter.values("lag_drift_histogram").length;
+        const before = t.meter.values("lag.drift.delay").length;
 
         move(false);
         vi.advanceTimersByTime(10_000);
-        const offscreen = t.meter.values("lag_drift_histogram").length;
+        const offscreen = t.meter.values("lag.drift.delay").length;
         move(true);
         vi.advanceTimersByTime(2_000);
         t.handle.stop();
 
-        const values = t.meter.values("lag_drift_histogram");
+        const values = t.meter.values("lag.drift.delay");
         expect(before).toBeGreaterThan(0);
         expect(offscreen).toBe(before);
         expect(values.length).toBeGreaterThan(offscreen);
-        expect(Math.max(...values)).toBeLessThan(10);
+        expect(Math.max(...values)).toBeLessThan(0.01);
         expect(listeners.size).toBe(0);
     });
 });
@@ -141,7 +141,7 @@ describe("createInstrumentedDriftLag with MessageChannel", () => {
 
         // One check after the first window: two probes of one step of 6 ms, with messages of 1/64 ms
         expect(thread.postedMessages).toBeGreaterThan(600);
-        expect(meter.values("lag_drift_baseline_histogram").at(-1)).toBeCloseTo(6, 1);
+        expect(meter.values("lag.drift.baseline").at(-1)).toBeCloseTo(0.006, 4);
         handle.stop();
         expect(channel.closed).toHaveBeenCalledTimes(2);
     });
@@ -181,24 +181,24 @@ describe("createInstrumentedDriftLag with MessageChannel", () => {
         during?.(conditions, thread.now);
         thread.advance(5_000);
         handle.stop();
-        const recorded = meter.instruments().find(instrument => instrument.name === "lag_drift_histogram")?.values ?? [];
-        const unread = meter.instruments().find(instrument => instrument.name === "lag_drift_unread_steps")?.values ?? [];
-        const starts = meter.instruments().find(instrument => instrument.name === "lag_drift_throttle_starts")?.values ?? [];
+        const recorded = meter.instruments().find(instrument => instrument.name === "lag.drift.delay")?.values ?? [];
+        const unread = meter.instruments().find(instrument => instrument.name === "lag.drift.unread_steps")?.values ?? [];
+        const starts = meter.instruments().find(instrument => instrument.name === "lag.drift.throttle_starts")?.values ?? [];
         return { marked : recorded.filter(({ attributes }) => attributes?.["source"] === "throttled-step"), recorded, unread, starts, meter, logger };
     }
 
     it("marks the value of a long throttled step, with the option", () => {
         const { marked, recorded } = throttledBlock(true);
         expect(marked).toHaveLength(1);
-        expect(marked[0]?.value).toBeGreaterThan(1_400);
-        expect(marked[0]?.value).toBeLessThanOrEqual(2_500);
-        expect(recorded.filter(({ value, attributes }) => value > 500 && attributes === undefined)).toEqual([]);
+        expect(marked[0]?.value).toBeGreaterThan(1.4);
+        expect(marked[0]?.value).toBeLessThanOrEqual(2.5);
+        expect(recorded.filter(({ value, attributes }) => value > 0.5 && attributes === undefined)).toEqual([]);
     });
 
     it("gives no value of a long throttled step by default, and it counts the step as unread", () => {
         for (const option of [undefined, false]) {
             const { recorded, unread, meter } = throttledBlock(option);
-            expect(recorded.filter(({ value }) => value > 500)).toEqual([]);
+            expect(recorded.filter(({ value }) => value > 0.5)).toEqual([]);
             expect(unread).toEqual([{ value : 1, attributes : { mode : "option-off", page : "not-read" } }]);
             expectCatalogInstruments(meter);
         }

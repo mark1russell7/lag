@@ -5,7 +5,7 @@ const OFF_TEST = "src/offscreen-frame.test.ts > A frame off the screen > without
 
 /** Lines of real logs of the job. */
 const line = (viewport : boolean, drift : string, gap : number) : string =>
-    `2026-10-27T07:33:07.6848840Z ios${viewport ? "" : ", without the frame viewport"}: longest step of a 100 ms timeout chain in the frame off the screen 1004 ms; records off the screen {"lag_drift_histogram":[${drift}],"lag_macrotask_histogram":[0]}; longest frame gap after ${gap} ms`;
+    `2026-10-27T07:33:07.6848840Z ios${viewport ? "" : ", without the frame viewport"}: longest step of a 100 ms timeout chain in the frame off the screen 1004 ms; records off the screen {"lag.drift.delay":[${drift}],"lag.macrotask.delay":[0]}; longest frame gap after ${gap} ms`;
 const failLine = `2026-10-27T07:33:57.4153820Z  FAIL   browser (ios)  ${OFF_TEST}`;
 
 const attempt = (log : string, conclusion = "failure", url = "https://example.test/1") : IosAttempt => ({ ...readIosLog(log), conclusion, url });

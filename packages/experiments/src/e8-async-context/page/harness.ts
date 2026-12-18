@@ -66,6 +66,9 @@ function createRecordingMeter() : { meter : Meter; values(name : string, since :
     };
 }
 
+/** The values of a duration histogram in ms. The duration histograms of lag record seconds. */
+const millisecondsOf = (seconds : readonly number[]) : number[] => seconds.map(value => value * 1000);
+
 /** A logger that writes the errors to the console. The runner collects the console errors. */
 const logger : Logger = {
     log(level, message, args) {
@@ -145,7 +148,7 @@ export function createE8Page(setup : SetupId, contextManager : ContextManagerOpt
             handles = undefined;
             worker = undefined;
         },
-        idleReadings : (since) => ({ drift : recording.values(METRICS.drift.name, since) }),
+        idleReadings : (since) => ({ drift : millisecondsOf(recording.values(METRICS.drift.name, since)) }),
         startProbes(intervalMs) {
             if (!deps?.MessageChannel || !deps.queueMicrotask) throw new Error("The probes need MessageChannel and queueMicrotask.");
             const readings : ProbeReadings = { macrotask : [], microtask : [], schedulingMacrotask : [], messageChannel : [] };
@@ -203,7 +206,7 @@ export function createE8Page(setup : SetupId, contextManager : ContextManagerOpt
             return {
                 lagInpMs : handles?.vitals?.getValues().find(value => value.name === "INP")?.value,
                 interactionMs : [...durations.values()],
-                eventDurationMs : recording.values(METRICS.eventDuration.name, since),
+                eventDurationMs : millisecondsOf(recording.values(METRICS.eventDuration.name, since)),
             };
         },
         blockTask(ms) {
@@ -215,7 +218,7 @@ export function createE8Page(setup : SetupId, contextManager : ContextManagerOpt
             const blocking = frames.filter(({ startTime, entry }) => startTime >= since && entry.duration >= BLOCKING_TASK_MS - 10);
             return {
                 supported : supports("long-animation-frame"),
-                blockingMs : recording.values(METRICS.loafBlocking.name, since),
+                blockingMs : millisecondsOf(recording.values(METRICS.loafBlocking.name, since)),
                 topScripts : blocking.map(({ entry }) => longestScript(entry)).filter(script => script !== undefined),
             };
         },
