@@ -539,7 +539,7 @@ const HANG_JOURNAL_WRITE_INTERVAL_MS = 1000;
 
 const HANG_REPORT_MARK_PREFIX = "lag-hang-reported:";
 
-const HISTOGRAM_BOUNDARIES: Readonly<Record<"duration" | "score" | "ordinal" | "bytes", readonly number[]>>;
+const HISTOGRAM_BOUNDARIES: Readonly<Record<"duration" | "score" | "ordinal" | "bytes" | "seconds", readonly number[]>>;
 
 type HangEndedMessage = {
     type: "hang-ended";
@@ -967,7 +967,7 @@ type MetricDefinition = {
     };
 };
 
-type MetricKey = "drift" | "driftBaseline" | "driftUnreadSteps" | "driftThrottleStarts" | "macrotask" | "samplesDiscarded" | "stalls" | "stallDuration" | "workerMainBlock" | "workerSelfLag" | "workerClockOffset" | "hangs" | "hangDuration" | "loafBlocking" | "loafDuration" | "eventDuration" | "eventInputDelay" | "eventProcessing" | "eventPresentationDelay" | "layoutShift" | "vitalInp" | "vitalCls" | "vitalLcp" | "vitalFcp" | "vitalTtfb" | "frameDelta" | "frames" | "idleTimeRemaining" | "idleGap" | "idleCallbacks" | "schedulingMicrotask" | "schedulingMacrotask" | "schedulingMessageChannel" | "memoryUsed" | "memoryUsage" | "pressureState" | "gcEvents" | "lifecycleTransitions" | "timerCalibrations" | "clockResolution" | "clockSkew" | "clockJumps" | "browserReports" | "livenessBlock" | "longCallbackDuration";
+type MetricKey = "drift" | "driftBaseline" | "driftUnreadSteps" | "driftThrottleStarts" | "macrotask" | "samplesDiscarded" | "stalls" | "stallDuration" | "workerMainBlock" | "workerSelfLag" | "workerClockOffset" | "hangs" | "hangDuration" | "loafBlocking" | "loafDuration" | "eventDuration" | "eventInputDelay" | "eventProcessing" | "eventPresentationDelay" | "layoutShift" | "vitalInp" | "vitalCls" | "vitalLcp" | "vitalFcp" | "vitalTtfb" | "frameDelta" | "frames" | "idleTimeRemaining" | "idleGap" | "idleCallbacks" | "schedulingMicrotask" | "schedulingMacrotask" | "schedulingMessageChannel" | "memoryUsed" | "memoryUsage" | "pressureState" | "gcEvents" | "lifecycleTransitions" | "timerCalibrations" | "clockResolution" | "clockSkew" | "clockJumps" | "browserReports" | "livenessBlock" | "longCallbackDuration" | "eventLoopBlocks" | "eventLoopBlockDuration";
 
 type MetricKind = "histogram" | "counter";
 
@@ -1934,9 +1934,10 @@ function fanOutMeter(...meters: readonly Meter[]): Meter;
 ```ts
 import {
   type DelayHistogram, EVENT_LOOP_BLOCK_LIMIT_MS, EVENT_LOOP_MAX_BLOCKS, EVENT_LOOP_RESOLUTION_MS,
+  type EventLoopMetrics, type EventLoopMetricsDeps, type EventLoopMetricsOptions,
   type EventLoopWatch, type EventLoopWatchDeps, type EventLoopWatchOptions, type GcPause,
   type GcPauses, type LoopActivity, type LoopBlock, type LoopBusy, type LoopDelay, type LoopSpan,
-  type NodeTimer, watchEventLoop,
+  type NodeTimer, recordEventLoop, watchEventLoop,
 } from "@mark1russell7/lag/node";
 ```
 
@@ -1958,6 +1959,17 @@ const EVENT_LOOP_BLOCK_LIMIT_MS: 50;
 const EVENT_LOOP_MAX_BLOCKS: 1000;
 
 const EVENT_LOOP_RESOLUTION_MS: 10;
+
+type EventLoopMetrics = {
+    stop(): void;
+};
+
+type EventLoopMetricsDeps<Timer extends NodeTimer> = Pick<EventLoopWatchDeps<Timer>, "clock" | "setTimeout" | "clearTimeout">;
+
+type EventLoopMetricsOptions = {
+    readonly resolutionMs?: number;
+    readonly limitMs?: number;
+};
 
 type EventLoopWatch = {
     span(): LoopSpan;
@@ -2036,6 +2048,9 @@ type LoopSpan = {
 type NodeTimer = {
     unref(): unknown;
 };
+
+function recordEventLoop(meter: Meter, options?: EventLoopMetricsOptions): EventLoopMetrics;
+function recordEventLoop<Timer extends NodeTimer>(meter: Meter, options: EventLoopMetricsOptions, deps: EventLoopMetricsDeps<Timer>): EventLoopMetrics;
 
 function watchEventLoop(options?: EventLoopWatchOptions): EventLoopWatch;
 function watchEventLoop<Timer extends NodeTimer>(options: EventLoopWatchOptions, deps: EventLoopWatchDeps<Timer>): EventLoopWatch;
