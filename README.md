@@ -69,7 +69,9 @@ You can also use each monitor alone, as a class (`new DriftLag(...)`) or through
 
 ## Metrics
 
-The durations of the browser monitors are in milliseconds. The durations of the Node.js metrics are in seconds, by the naming rules of OpenTelemetry. All metrics are counters or histograms. The attributes have a small, fixed set of values. Details with many values (CSS selectors, URLs, IDs) go into the events. The table comes from the metric catalog (`packages/lag/src/metric-catalog.ts`): do not edit it here. Use `pnpm readme:metrics` to make it again.
+The durations of the browser monitors are in milliseconds. The durations of the Node.js metrics are in seconds, by the naming rules of OpenTelemetry.
+
+All metrics are counters or histograms. The attributes have a small, fixed set of values. Details with many values (CSS selectors, URLs, IDs) go into the events. The table comes from the metric catalog (`packages/lag/src/metric-catalog.ts`): do not edit it here. Use `pnpm readme:metrics` to make it again.
 
 <!-- metrics:start -->
 | Monitor | Metric | Type | Unit | Attributes | Description |

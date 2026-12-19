@@ -275,6 +275,9 @@ const NOT_IN_NORMAL_ACTIVITY = new Set([
     METRICS.livenessBlock.name,
     // The add-on @mark1russell7/lag/async-context: the app adds it (async-context/long-callbacks.test.ts)
     METRICS.longCallbackDuration.name,
+    // The entry /node: setupAllMonitors sets up only the monitors of a page (node/event-loop-metrics.test.ts)
+    METRICS.eventLoopBlocks.name,
+    METRICS.eventLoopBlockDuration.name,
 ]);
 
 describe("setupAllMonitors", () => {
