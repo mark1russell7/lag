@@ -29,9 +29,10 @@
     "bareErrors": "fail"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "@mark1russell7/api-report": "^0.5.11",
-    "@mark1russell7/conventions": "^0.65.2",
-    "@mark1russell7/ste-lint": "^0.11.0",
+    "@mark1russell7/conventions": "^0.68.5",
+    "@mark1russell7/ste-lint": "^0.12.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   },
@@ -52,6 +53,12 @@
   },
   "conventions": {
     "rules": {
+      "job-fails": {
+        "advisory": [
+          "ci.yml#ios until 2027-01-11: the iOS simulator cannot open its WebDriver session; this job reports and does not gate. The job failed in 15 of 30 runs from 2026-12-04 to 2026-12-12. release.yml calls ci.yml, so with no continue-on-error each such failure stops a release."
+        ],
+        "reason": "The iOS simulator job reports, but it does not block a merge or a release. Each entry has its reason and its last day."
+      },
       "git-pin-on-npm": {
         "allow": [
           "@mark1russell7/otel-ts"
