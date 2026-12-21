@@ -3,7 +3,7 @@ import { AsyncLocalStorage, addCallbackHook } from "async-browser-context";
 import { expect } from "vitest";
 import { createBrowserDeps, setupAllMonitors, type Attributes, type EventSink, type Logger, type Meter } from "@mark1russell7/lag";
 import { createInstrumentedLongCallbacks, setupLongCallbacks } from "@mark1russell7/lag/async-context";
-import { blockMainThread, waitUntil } from "./harness.js";
+import { blockMainThread, testValueOf, waitUntil } from "./harness.js";
 import { environment } from "./commands.js";
 
 /**
@@ -22,9 +22,9 @@ function createRecorder() {
     const durations : Array<{ value : number; attributes : Attributes | undefined }> = [];
     const logs : Array<{ level : string; message : string }> = [];
     const meter : Meter = {
-        createHistogram : (name) => ({
+        createHistogram : (name, options) => ({
             record : (value, attributes) => {
-                if (name === "lag_long_callback_duration_histogram") durations.push({ value, attributes });
+                if (name === "lag.long_callback.duration") durations.push({ value : testValueOf(options.unit, value), attributes });
             },
         }),
         createCounter : () => ({ add() {} }),

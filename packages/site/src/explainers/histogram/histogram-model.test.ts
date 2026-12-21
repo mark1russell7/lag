@@ -1,10 +1,9 @@
 import { normalQuantile } from "@mark1russell7/rigor-statistics";
 import { describe, expect, it } from "vitest";
-import { HISTOGRAM_BOUNDARIES } from "../../adapters/lag-core";
 import { formatMs } from "../../lib/format";
-import { aggregate, aggregateSamples, bucketCounts, histogramQuantile, samplesOf, type BrowserLoad } from "./histogram-model";
+import { DURATION_BOUNDARIES_MS, aggregate, aggregateSamples, bucketCounts, histogramQuantile, samplesOf, type BrowserLoad } from "./histogram-model";
 
-const DURATION = HISTOGRAM_BOUNDARIES.duration;
+const DURATION = DURATION_BOUNDARIES_MS;
 
 describe("normalQuantile", () => {
     it("gives the known values of the standard normal distribution", () => {

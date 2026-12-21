@@ -1,5 +1,9 @@
 import { normalQuantile } from "@mark1russell7/rigor-statistics";
+import { HISTOGRAM_BOUNDARIES } from "../../adapters/lag-core";
 import { percentile, sortedValues } from "../../lib/stats";
+
+/** The duration boundaries of the catalog in milliseconds. The catalog has them in seconds. */
+export const DURATION_BOUNDARIES_MS : readonly number[] = HISTOGRAM_BOUNDARIES.duration.map(seconds => Number((seconds * 1000).toPrecision(12)));
 
 /**
  * The model of the aggregation explainer: some browsers record latency
