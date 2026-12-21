@@ -112,6 +112,7 @@ watch.stop();
 - `longestMs` is the longest gap between two ticks of the timer of the watch.
 - `blocks` has each gap over `limitMs` (50 ms by default), with the time of the tick before it. A block of `d` ms gives a gap from `d` to `d` plus the resolution (10 ms by default).
 - The block records have the shape of the browser monitors: `startedAt` and `durationMs`.
+- By default the watch also reads the CPU time of the thread and the major page faults on each tick. It also observes each pause of the garbage collector. The option `reads` names the reads to take: `"busy"`, `"cpu"`, `"faults"` and `"gc"`. For example, `watchEventLoop({ reads: ["busy"] })` keeps the delay, the blocks and the busy part. It does no other read. A block has no `cpuMs`, `majorFaults` or `gcMs` for a read that the option leaves out.
 - The watch uses `unref()` on each timer. Thus the watch does not keep the process alive.
 - The watch gives records, not metrics. For OpenTelemetry metrics of the event loop, use the runtime instrumentation of Node.js (`@opentelemetry/instrumentation-runtime-node`).
 
