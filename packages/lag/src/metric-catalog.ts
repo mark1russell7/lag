@@ -7,9 +7,9 @@
  * The rules for each metric:
  * - The `kind` is a counter or a histogram. Thus, the values from many
  *   browsers aggregate correctly.
- * - The name follows the naming rules of OpenTelemetry: lower-case parts with
- *   dots and underscores, the prefix `lag.`, and no kind and no unit in the
- *   name. A duration has the unit `s`. The exporter to Prometheus adds the
+ * - The name follows the naming rules of OpenTelemetry. It has the prefix
+ *   `lag.`, lower-case parts, and dots between the parts. It has no kind and
+ *   no unit. A duration has the unit `s`. The exporter to Prometheus adds the
  *   suffix of the unit and the suffix `_total` of a counter.
  * - An attribute has a small, fixed set of values. A measured value, a
  *   timestamp or an ID is not an attribute at any time.
