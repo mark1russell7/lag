@@ -404,12 +404,12 @@ type DelayHistogram: dist/node/event-loop.d.ts#DelayHistogram
 EVENT_LOOP_BLOCK_LIMIT_MS: dist/node/event-loop.d.ts#EVENT_LOOP_BLOCK_LIMIT_MS
 EVENT_LOOP_MAX_BLOCKS: dist/node/event-loop.d.ts#EVENT_LOOP_MAX_BLOCKS
 EVENT_LOOP_RESOLUTION_MS: dist/node/event-loop.d.ts#EVENT_LOOP_RESOLUTION_MS
-LOOP_READS: dist/node/event-loop.d.ts#LOOP_READS
 type EventLoopWatch: dist/node/event-loop.d.ts#EventLoopWatch
 type EventLoopWatchDeps: dist/node/event-loop.d.ts#EventLoopWatchDeps
 type EventLoopWatchOptions: dist/node/event-loop.d.ts#EventLoopWatchOptions
 type GcPause: dist/node/event-loop.d.ts#GcPause
 type GcPauses: dist/node/event-loop.d.ts#GcPauses
+LOOP_READS: dist/node/event-loop.d.ts#LOOP_READS
 type LoopActivity: dist/node/event-loop.d.ts#LoopActivity
 type LoopBlock: dist/node/event-loop.d.ts#LoopBlock
 type LoopBusy: dist/node/event-loop.d.ts#LoopBusy
@@ -1912,9 +1912,6 @@ export declare const EVENT_LOOP_MAX_BLOCKS: 1000;
 ### dist/node/event-loop.d.ts#EVENT_LOOP_RESOLUTION_MS
 export declare const EVENT_LOOP_RESOLUTION_MS: 10;
 
-### dist/node/event-loop.d.ts#LOOP_READS
-export declare const LOOP_READS: readonly LoopRead[];
-
 ### dist/node/event-loop.d.ts#EventLoopWatch
 export type EventLoopWatch = {
     span(): LoopSpan;
@@ -1952,6 +1949,9 @@ export type GcPauses = {
     take(): readonly GcPause[];
     stop(): void;
 };
+
+### dist/node/event-loop.d.ts#LOOP_READS
+export declare const LOOP_READS: readonly LoopRead[];
 
 ### dist/node/event-loop.d.ts#LoopActivity
 export type LoopActivity = {
