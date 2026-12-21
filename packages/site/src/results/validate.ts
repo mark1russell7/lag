@@ -1,12 +1,9 @@
+import { isRecord } from "@mark1russell7/optional/read";
 import { SCHEMA_VERSION, type RunIndex, type RunReport } from "../adapters/lag-report";
 
 /** A problem with the result files: a missing file, a bad format or an old schema. */
 export class ReportDataError extends Error {
     override readonly name = "ReportDataError";
-}
-
-function isRecord(value : unknown) : value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function checkSchemaVersion(value : unknown, what : string) : void {
