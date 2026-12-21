@@ -3,7 +3,7 @@ import { AsyncLocalStorage, addCallbackHook } from "async-browser-context";
 import { expect } from "vitest";
 import { createBrowserDeps, setupAllMonitors, type Attributes, type EventSink, type Logger, type Meter } from "@mark1russell7/lag";
 import { createInstrumentedLongCallbacks, setupLongCallbacks } from "@mark1russell7/lag/async-context";
-import { blockMainThread, testValueOf, waitUntil } from "./harness.js";
+import { blockMainThread, waitUntil } from "./harness.js";
 import { environment } from "./commands.js";
 
 /**
@@ -22,9 +22,9 @@ function createRecorder() {
     const durations : Array<{ value : number; attributes : Attributes | undefined }> = [];
     const logs : Array<{ level : string; message : string }> = [];
     const meter : Meter = {
-        createHistogram : (name, options) => ({
+        createHistogram : (name) => ({
             record : (value, attributes) => {
-                if (name === "lag.long_callback.duration") durations.push({ value : testValueOf(options.unit, value), attributes });
+                if (name === "lag.long_callback.duration") durations.push({ value, attributes });
             },
         }),
         createCounter : () => ({ add() {} }),
@@ -76,7 +76,9 @@ describe("Long callbacks (async-browser-context)", () => {
         // The hook reads the clock before and after the callback, thus the duration includes the full block
         expect(durationMs).toBeGreaterThanOrEqual(150);
         expect(durationMs).toBeLessThan(1_000);
-        expect(recorder.durations).toContainEqual({ value : durationMs, attributes : { source_kind : "timer" } });
+        // The histogram has the unit s: its value is the raw seconds of the event, with no rounding of a conversion to ms
+        const timerDurations = recorder.durations.filter(duration => duration.attributes?.["source_kind"] === "timer");
+        expect(timerDurations.map(duration => duration.value).some(seconds => Math.abs(seconds - durationMs / 1_000) < 1e-6)).toBe(true);
         // The time of the event is the start of the callback, after the timeout
         expect(event!.time! - performance.timeOrigin).toBeGreaterThan(scheduledAt);
         expect(recorder.logs).toEqual([]);

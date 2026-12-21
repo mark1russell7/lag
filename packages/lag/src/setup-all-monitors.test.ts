@@ -438,7 +438,7 @@ describe("setupAllMonitors", () => {
         vi.setSystemTime(Date.now() + 60_000);
         await advance(5_000);
 
-        expect(browser.meter.values("lag.drift.delay").filter(v => v > 1_000)).toEqual([]);
+        expect(browser.meter.values("lag.drift.delay").filter(v => v > 1)).toEqual([]);
         expect(browser.meter.values("lag.drift.delay").length).toBeGreaterThan(before);
         // The stall samples of all monitors are one episode
         expect(browser.meter.records().get("lag.stalls")).toEqual([{ value : 1, attributes : { kind : "suspend" } }]);

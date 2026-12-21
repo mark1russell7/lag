@@ -28,7 +28,7 @@ The Lag Monitor dashboard has four variables:
 
 | Variable | Label | Type | Query or value |
 |---|---|---|---|
-| `service_name` | Service | Query, Mimir | `label_values(lag.drift.delay, service_name)` |
+| `service_name` | Service | Query, Mimir | `label_values(lag_drift_delay, service_name)` |
 | `instance` | Page load | Query, Mimir | `label_values(lag_drift_delay{service_name=~"$service_name"}, instance)` |
 | `session_id` | Session | Text box | The start of a `session.id`. The default is empty. |
 | `navigation_type` | Navigation type | Query, Mimir | `label_values(lag_web_vital_lcp{service_name=~"$service_name"}, navigation_type)` |
