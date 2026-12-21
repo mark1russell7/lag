@@ -2,7 +2,7 @@ import type { CoreDeps, EventDeps, PeerDeps, SpanDeps, TimerDeps, WallClockDeps,
 import type { MonitorHandle } from "../monitor-handle.js";
 import { isVisibleState, type LifecycleStateMachine } from "../LifecycleStateMachine.js";
 import { PeerHangWatch } from "../PeerHangWatch.js";
-import { EVENTS, METRICS, createCounter, createHistogram } from "../metric-catalog.js";
+import { EVENTS, METRICS, createCounter, createHistogram, secondsOf } from "../metric-catalog.js";
 import { createHandle, recordHangSpan } from "./shared.js";
 import { createRandomId } from "../random-id.js";
 
@@ -10,7 +10,7 @@ import { createRandomId } from "../random-id.js";
  * This factory makes a `PeerHangWatch`: the open pages of the origin watch
  * each other for hangs. When another page closes during a hang, this page
  * records it into the metrics of the worker monitor:
- * `lag_main_thread_hangs` and `lag_main_thread_hang_duration_histogram`,
+ * `lag.main_thread.hangs` and `lag.main_thread.hang.duration`,
  * with the outcome `abandoned`. It also emits a `lag.main_thread.hang` event
  * with the phase `abandoned`, the context of the hung page, and
  * `lag.hang.source: "peer"`. When this page itself closes at the end of a
@@ -46,7 +46,7 @@ export function createInstrumentedPeerHangWatch(
             onAbandonedHang : (record, source) => {
                 const durationMs = Math.max(0, record.lastSeenAt - record.startedAt);
                 hangs.add(1, { outcome : "abandoned" });
-                hangDurationHist.record(durationMs, { outcome : "abandoned" });
+                hangDurationHist.record(secondsOf(durationMs), { outcome : "abandoned" });
                 deps.events?.emit(EVENTS.hang.name, {
                     ...record.attributes,
                     phase : "abandoned",

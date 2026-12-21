@@ -56,10 +56,10 @@ describe("createInstrumentedIdleAvailability", () => {
         t.handle.stop();
 
         expect(t.handle.monitor).toBeDefined();
-        expect(t.meter.values("lag_idle_time_remaining_histogram")).toEqual([12, 0]);
+        expect(t.meter.values("lag.idle.time_remaining")).toEqual([0.012, 0]);
         // The first callback has no gap
-        expect(t.meter.values("lag_idle_gap_histogram")).toEqual([50]);
-        expect(t.meter.records().get("lag_idle_callbacks")).toEqual([
+        expect(t.meter.values("lag.idle.gap")).toEqual([0.05]);
+        expect(t.meter.records().get("lag.idle.callbacks")).toEqual([
             { value : 1, attributes : { timed_out : "false" } },
             { value : 1, attributes : { timed_out : "true" } },
         ]);
@@ -71,10 +71,10 @@ describe("createInstrumentedIdleAvailability", () => {
 
         t.idle(1_000);
         t.idle(7_000);
-        expect(t.meter.values("lag_idle_gap_histogram")).toEqual([]);
+        expect(t.meter.values("lag.idle.gap")).toEqual([]);
         vi.advanceTimersByTime(2_000);
 
-        expect(t.meter.values("lag_idle_gap_histogram")).toEqual([6_000]);
+        expect(t.meter.values("lag.idle.gap")).toEqual([6]);
     });
 
     it("with measurement conditions, stops while the page is hidden and starts again when it is visible", () => {
@@ -98,7 +98,7 @@ describe("createInstrumentedIdleAvailability", () => {
         t.fake.setVisibility("hidden");
         t.fake.setVisibility("visible");
 
-        expect(t.meter.values("lag_idle_gap_histogram")).toEqual([]);
+        expect(t.meter.values("lag.idle.gap")).toEqual([]);
         expect(vi.getTimerCount()).toBe(0);
         expect(t.waitingCallbacks()).toBe(0);
     });

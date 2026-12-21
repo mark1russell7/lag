@@ -6,7 +6,7 @@ import { createHandle } from "./shared.js";
 
 /**
  * This factory makes a `GCSignalDetector` that records into the
- * `lag_gc_events` counter. The counter increases by 1 for each garbage
+ * `lag.gc.events` counter. The counter increases by 1 for each garbage
  * collection that the detector saw, when the engine starts the finalization
  * callback. The GC rate is `rate(lag_gc_events[1m])`.
  */

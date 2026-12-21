@@ -1,7 +1,7 @@
 import type { CoreDeps, PerformanceDeps, TimerDeps } from "../dep-groups.js";
 import type { MonitorHandle } from "../monitor-handle.js";
 import { ClockReliabilityChecker } from "../ClockReliabilityChecker.js";
-import { METRICS, createHistogram } from "../metric-catalog.js";
+import { METRICS, createHistogram, secondsOf } from "../metric-catalog.js";
 import { createHandle } from "./shared.js";
 
 /**
@@ -13,7 +13,7 @@ const MEASURE_DELAY_MS = 5_000;
 
 /**
  * This factory makes a `ClockReliabilityChecker` that records into
- * `lag_clock_resolution_histogram`: one sample for each page, 5 seconds
+ * `lag.clock.resolution`: one sample for each page, 5 seconds
  * after the setup. Cross-origin-isolated contexts report 20 μs or less.
  * Other contexts report 100 μs to 1 ms, because of the mitigation of
  * Spectre.
@@ -27,7 +27,7 @@ export function createInstrumentedClockReliability(
 
         const handle = deps.setTimeoutFn(() => {
             const resolution = checker.getResolutionMs();
-            if (resolution > 0) resolutionHist.record(resolution);
+            if (resolution > 0) resolutionHist.record(secondsOf(resolution));
         }, MEASURE_DELAY_MS);
 
         return { monitor : checker, stop : () => deps.clearTimeoutFn(handle) };

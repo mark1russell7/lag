@@ -1,7 +1,7 @@
 import type { AbsoluteClockDeps, CoreDeps, EventDeps, ObserverDeps, PerformanceDeps, SpanDeps } from "../dep-groups.js";
 import type { MonitorHandle } from "../monitor-handle.js";
 import { LongAnimationFrameMonitor } from "../LongAnimationFrameMonitor.js";
-import { EVENTS, METRICS, SPANS, createHistogram } from "../metric-catalog.js";
+import { EVENTS, METRICS, SPANS, createHistogram, secondsOf } from "../metric-catalog.js";
 import { RateLimiter, stripUrlParameters } from "../rate-limiter.js";
 import { createHandle, eventClock, occurredAt, recordSpan } from "./shared.js";
 
@@ -22,8 +22,8 @@ function stripInvokerUrl(invoker : string, invokerType : string) : string {
 
 /**
  * This factory makes a `LongAnimationFrameMonitor` that records into two
- * histograms (`lag_loaf_blocking_histogram` and
- * `lag_loaf_duration_histogram`).
+ * histograms (`lag.loaf.blocking` and
+ * `lag.loaf.duration`).
  *
  * With `deps.events`, a frame that blocks for 150 ms or more also emits a
  * `lag.long_animation_frame` event that names the longest script. The time
@@ -42,8 +42,8 @@ export function createInstrumentedLoaf(
 
         const monitor = new LongAnimationFrameMonitor(
             (entry) => {
-                blockingHist.record(entry.blockingDuration);
-                durationHist.record(entry.duration);
+                blockingHist.record(secondsOf(entry.blockingDuration));
+                durationHist.record(secondsOf(entry.duration));
                 if ((deps.events || deps.spans) && entry.blockingDuration >= ATTRIBUTION_THRESHOLD_MS && limiter.tryAcquire()) {
                     const script = entry.topScript;
                     const attributes = {
