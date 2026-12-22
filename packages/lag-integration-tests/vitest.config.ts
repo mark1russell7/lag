@@ -2,7 +2,6 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { defineConfig, type TestProjectInlineConfiguration } from "vitest/config";
-import type { Plugin } from "vite";
 import { playwright } from "@vitest/browser-playwright";
 import { webdriverio } from "@vitest/browser-webdriverio";
 import { cdpCommands } from "./commands/cdp.js";
@@ -54,25 +53,15 @@ const persistentWebKit = () : Provider =>
     playwright({ persistentContext : mkdtempSync(path.join(tmpdir(), "lag-webkit-")) });
 
 /**
- * This plugin sends COOP and COEP with every response, so the page is
- * cross-origin isolated. A plugin is necessary because the browser server of
- * a project replaces the project's `server` options (Vitest 4.1). Thus,
- * `server.headers` works only in the root config. `enforce: "pre"` puts the
- * middleware before the middleware of Vitest that sends the test pages.
+ * With these headers on every response, the page is cross-origin isolated. In
+ * Vitest 5, the browser server of a project uses the `server.headers` of the
+ * project. A plugin with a middleware comes after the middleware that sends
+ * the test pages, so it does not work.
  */
-function crossOriginIsolation() : Plugin {
-    return {
-        name : "lag:cross-origin-isolation",
-            enforce : "pre",
-            configureServer(server) {
-                server.middlewares.use((_request, response, next) => {
-                    response.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-                    response.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
-                    next();
-                });
-            },
-        };
-    }
+const CROSS_ORIGIN_ISOLATION = {
+    "Cross-Origin-Opener-Policy" : "same-origin",
+    "Cross-Origin-Embedder-Policy" : "require-corp",
+};
 
     function instance(project : string, environment : Environment, provider? : Provider, e2e = false) : Instance {
         const chrome = environment === "chrome" ? playwright({ launchOptions : { channel : "chrome" } }) : undefined;
@@ -208,7 +197,7 @@ function crossOriginIsolation() : Plugin {
                     instance("coi", "chromium", newHeadlessChromium(["--enable-blink-features=ForceEagerMeasureMemory"])),
                     instance("coi", "firefox"),
                     instance("coi", "webkit"),
-                ], {}, { plugins : [crossOriginIsolation()] }),
+                ], {}, { server : { headers : CROSS_ORIGIN_ISOLATION } }),
                 // The overhead benchmark: alone, so that no other test uses the CPU
                 project(await api(), "overhead", ["src/overhead/**/*.test.ts"], [
                     instance("overhead", "chromium", newHeadlessChromium()),
