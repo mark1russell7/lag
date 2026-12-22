@@ -113,7 +113,24 @@ watch.stop();
 - `blocks` has each gap over `limitMs` (50 ms by default), with the time of the tick before it. A block of `d` ms gives a gap from `d` to `d` plus the resolution (10 ms by default).
 - The block records have the shape of the browser monitors: `startedAt` and `durationMs`.
 - The watch uses `unref()` on each timer. Thus the watch does not keep the process alive.
-- The watch gives records, not metrics. For OpenTelemetry metrics of the event loop, use the runtime instrumentation of Node.js (`@opentelemetry/instrumentation-runtime-node`).
+- The watch gives records, not metrics.
+
+`recordEventLoop()` records the blocks as OpenTelemetry metrics, from a meter of your meter provider.
+
+```ts
+import { metrics } from "@opentelemetry/api";
+import { recordEventLoop } from "@mark1russell7/lag/node";
+
+const blocks = recordEventLoop(metrics.getMeter("lag"), { limitMs: 50 });
+// At the stop of the service, before the shutdown of the meter provider:
+blocks.stop();
+```
+
+- `lag.event_loop.blocks` counts the blocks: the long tasks of the service.
+- `lag.event_loop.block.duration` gets the duration of each block, in seconds.
+- The names follow the naming rules of OpenTelemetry. An exporter to Prometheus gives them as `lag_event_loop_blocks_total` and `lag_event_loop_block_duration_seconds`.
+- The metrics have no attributes. The timer finds a block after its end, outside the context of the code that blocked. Thus a block has no exemplar.
+- The semantic conventions have no name for a block. For their metrics of the event loop (`nodejs.eventloop.delay.*`, `nodejs.eventloop.utilization` and `nodejs.eventloop.time`), use the runtime instrumentation of Node.js (`@opentelemetry/instrumentation-runtime-node`).
 
 ## Exports
 

@@ -7,6 +7,7 @@
  *   longest gap of the timer of the watch. It also has each block over a limit with its start, and the busy part of the loop.
  * - The block records have the shape of the browser monitors (`startedAt`, `durationMs`). On Node.js, each block also has the
  *   CPU time of the thread and the pause time of the garbage collector inside it.
+ * - `recordEventLoop()` records the blocks as OpenTelemetry metrics: a count and a histogram of their durations.
  */
 export {
     EVENT_LOOP_BLOCK_LIMIT_MS,
@@ -26,3 +27,9 @@ export {
     type LoopSpan,
     type NodeTimer,
 } from "./event-loop.js";
+export {
+    recordEventLoop,
+    type EventLoopMetrics,
+    type EventLoopMetricsDeps,
+    type EventLoopMetricsOptions,
+} from "./event-loop-metrics.js";
