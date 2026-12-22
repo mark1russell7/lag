@@ -73,10 +73,13 @@
         "reason": "packages/site/build holds the source of the Vite plugins of the site and their tests. It is not build output."
       },
       "roadmap-parses": {
+        "roadmaps": [
+          "docs/ROADMAP.md"
+        ],
         "ignore": [
           ".github/workflows/site-check.yml"
         ],
-        "reason": "lag keeps no roadmap file yet, so the Status page has no roadmap to show."
+        "reason": "The option roadmaps checks docs/ROADMAP.md on each pull request. site-check.yml does not name the roadmap yet. The move to the shared Pages workflow gives it in .github/site.json."
       },
       "pages-site": {
         "ignore": [
