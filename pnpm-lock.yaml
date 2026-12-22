@@ -70,7 +70,7 @@ importers:
         version: 4.1.12(@vitest/browser@4.1.12)(vitest@4.1.12)
       playwright:
         specifier: ^1.58.2
-        version: 1.66.1
+        version: 1.65.2
       tsx:
         specifier: ^4.23.15
         version: 4.23.16
@@ -156,7 +156,7 @@ importers:
         version: 5.1.2(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/browser-playwright':
         specifier: ^5.0.0
-        version: 5.1.2(playwright@1.66.1)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
+        version: 5.1.2(playwright@1.65.2)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/browser-webdriverio':
         specifier: ^5.0.0
         version: 5.0.0(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)(webdriverio@10.2.0(bare-buffer@3.7.4))
@@ -168,7 +168,7 @@ importers:
         version: 0.3.3(@opentelemetry/api@1.10.0)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       playwright:
         specifier: ^1.56.0
-        version: 1.66.1
+        version: 1.65.2
       vite:
         specifier: ^7.3.7
         version: 7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
@@ -318,13 +318,13 @@ importers:
         version: 4.1.12(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
       '@vitest/browser-playwright':
         specifier: ^4.1.12
-        version: 4.1.12(playwright@1.66.1)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
+        version: 4.1.12(playwright@1.65.2)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
       '@vitest/coverage-v8':
         specifier: 4.1.12
         version: 4.1.12(@vitest/browser@4.1.12)(vitest@4.1.12)
       playwright:
         specifier: ^1.58.2
-        version: 1.66.1
+        version: 1.65.2
       rehype-autolink-headings:
         specifier: ^7.1.0
         version: 7.1.0
@@ -3646,13 +3646,13 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
-  playwright-core@1.66.1:
-    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.66.1:
-    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
+  playwright@1.65.2:
+    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -6240,11 +6240,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/browser-playwright@4.1.12(playwright@1.66.1)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)':
+  '@vitest/browser-playwright@4.1.12(playwright@1.65.2)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)':
     dependencies:
       '@vitest/browser': 4.1.12(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
       '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
-      playwright: 1.66.1
+      playwright: 1.65.2
       tinyrainbow: 3.2.1
       vitest: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
     transitivePeerDependencies:
@@ -6253,11 +6253,11 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@vitest/browser-playwright@5.1.2(playwright@1.66.1)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)':
+  '@vitest/browser-playwright@5.1.2(playwright@1.65.2)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@vitest/browser': 5.1.2(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/mocker': 5.1.2(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
-      playwright: 1.66.1
+      playwright: 1.65.2
       tinyrainbow: 3.2.1
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser-webdriverio@5.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
     transitivePeerDependencies:
@@ -8133,11 +8133,11 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  playwright-core@1.66.1: {}
+  playwright-core@1.65.2: {}
 
-  playwright@1.66.1:
+  playwright@1.65.2:
     dependencies:
-      playwright-core: 1.66.1
+      playwright-core: 1.65.2
 
   pngjs@7.0.0: {}
 
@@ -8774,7 +8774,7 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
       '@types/node': 26.6.12
-      '@vitest/browser-playwright': 4.1.12(playwright@1.66.1)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
+      '@vitest/browser-playwright': 4.1.12(playwright@1.65.2)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
       '@vitest/coverage-v8': 4.1.12(@vitest/browser@4.1.12)(vitest@4.1.12)
     transitivePeerDependencies:
       - msw
@@ -8798,7 +8798,7 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
       '@types/node': 26.6.12
-      '@vitest/browser-playwright': 5.1.2(playwright@1.66.1)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser-playwright': 5.1.2(playwright@1.65.2)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/browser-webdriverio': 5.0.0(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)(webdriverio@10.2.0(bare-buffer@3.7.4))
       '@vitest/coverage-v8': 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
