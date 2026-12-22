@@ -1,3 +1,4 @@
+import { isRecord } from "@mark1russell7/optional/read";
 import { parse } from "yaml";
 
 /** The query that asks for only the frontmatter of an MDX file: `page.mdx?frontmatter`. */
@@ -17,10 +18,6 @@ export function isFrontmatterRequest(id : string) : boolean {
 }
 
 const FRONTMATTER_RE = /^﻿?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
-
-function isRecord(value : unknown) : value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /**
  * This function reads the YAML frontmatter at the start of an MDX source. It
