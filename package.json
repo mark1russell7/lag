@@ -72,14 +72,6 @@
         ],
         "reason": "packages/site/build holds the source of the Vite plugins of the site and their tests. It is not build output."
       },
-      "source-main": {
-        "ignore": [
-          "packages/lag/package.json",
-          "packages/load/package.json",
-          "packages/report/package.json"
-        ],
-        "reason": "These packages build to dist/ with the project references of tsc -b. The move to source packages changes each build, so it has its own pull request."
-      },
       "roadmap-parses": {
         "ignore": [
           ".github/workflows/site-check.yml"

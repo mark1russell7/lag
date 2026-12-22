@@ -69,16 +69,15 @@ describe("pnpm new", () => {
                 version : "0.0.0",
                 private : true,
                 type : "module",
-                main : "dist/index.js",
-                types : "dist/index.d.ts",
-                exports : { "." : { types : "./dist/index.d.ts", import : "./dist/index.js" } },
+                main : "./src/index.ts",
+                exports : { "." : "./src/index.ts" },
                 scripts : { build : "tsc -b" },
             },
             tsconfig : { $schema : "https://json.schemastore.org/tsconfig", extends : "@mark1russell7/cue/ts/config/ts.json" },
         });
         const cjs = packageFiles("thing", "node-cjs", new Map([["@types/node", "^25.3.0"]])).packageJson;
         expect(cjs["type"]).toBeUndefined();
-        expect(cjs["exports"]).toEqual({ "." : { types : "./dist/index.d.ts", require : "./dist/index.js" } });
+        expect(cjs["exports"]).toEqual({ "." : "./src/index.ts" });
     });
 
     it("fails when no workspace package uses a necessary devDependency", () => {

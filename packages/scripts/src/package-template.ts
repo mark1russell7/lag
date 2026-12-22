@@ -95,7 +95,7 @@ export type PackageFiles = {
   tsconfig: Record<string, unknown>;
 };
 
-/** The package.json and the tsconfig.json of a new package. */
+/** The package.json and the tsconfig.json of a new package. The package is a source package: the other packages import its TypeScript. */
 export function packageFiles(name: string, config: Config, versions: ReadonlyMap<string, string>): PackageFiles {
   const isEsm = config !== "node-cjs";
   const devDependencies = Object.fromEntries(
@@ -111,14 +111,8 @@ export function packageFiles(name: string, config: Config, versions: ReadonlyMap
       version: "0.0.0",
       private: true,
       ...(isEsm ? { type: "module" } : {}),
-      main: "dist/index.js",
-      types: "dist/index.d.ts",
-      exports: {
-        ".": {
-          types: "./dist/index.d.ts",
-          ...(isEsm ? { import: "./dist/index.js" } : { require: "./dist/index.js" }),
-        },
-      },
+      main: "./src/index.ts",
+      exports: { ".": "./src/index.ts" },
       scripts: {
         build: "tsc -b",
       },
