@@ -12,7 +12,7 @@ const DEFAULT_SAMPLE_INTERVAL_MS = 1_000;
 
 /**
  * This factory makes a `ComputePressureMonitor` that records into
- * `lag_pressure_state_histogram`, with the attribute `source`. The value is
+ * `lag.pressure.state`, with the attribute `source`. The value is
  * the state ordinal of each record: 0 nominal, 1 fair, 2 serious, 3
  * critical. With an event sink, each change of the state of a source also
  * emits a `lag.pressure.change` event at the time of the record. A record

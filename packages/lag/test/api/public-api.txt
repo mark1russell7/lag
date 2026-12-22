@@ -391,12 +391,14 @@ type ForwardingMeterOptions: dist/forwarding-meter.d.ts#ForwardingMeterOptions
 type Histogram: dist/meter.d.ts#Histogram
 type InstrumentAdvice: dist/meter.d.ts#InstrumentAdvice
 type InstrumentOptions: dist/meter.d.ts#InstrumentOptions
+LEGACY_METRIC_NAMES: dist/legacy-metric-names.d.ts#LEGACY_METRIC_NAMES
 type MessageTarget: dist/forwarding-meter.d.ts#MessageTarget
 type Meter: dist/meter.d.ts#Meter
 createForwardingMeter: dist/forwarding-meter.d.ts#createForwardingMeter
 createMeterReceiver: dist/forwarding-meter.d.ts#createMeterReceiver
 createNoopMeter: dist/noop-meter.d.ts#createNoopMeter
 fanOutMeter: dist/meters.d.ts#fanOutMeter
+withLegacyMetricNames: dist/legacy-metric-names.d.ts#withLegacyMetricNames
 
 ## ./node (dist/node/index.d.ts): names
 
@@ -404,6 +406,9 @@ type DelayHistogram: dist/node/event-loop.d.ts#DelayHistogram
 EVENT_LOOP_BLOCK_LIMIT_MS: dist/node/event-loop.d.ts#EVENT_LOOP_BLOCK_LIMIT_MS
 EVENT_LOOP_MAX_BLOCKS: dist/node/event-loop.d.ts#EVENT_LOOP_MAX_BLOCKS
 EVENT_LOOP_RESOLUTION_MS: dist/node/event-loop.d.ts#EVENT_LOOP_RESOLUTION_MS
+type EventLoopMetrics: dist/node/event-loop-metrics.d.ts#EventLoopMetrics
+type EventLoopMetricsDeps: dist/node/event-loop-metrics.d.ts#EventLoopMetricsDeps
+type EventLoopMetricsOptions: dist/node/event-loop-metrics.d.ts#EventLoopMetricsOptions
 type EventLoopWatch: dist/node/event-loop.d.ts#EventLoopWatch
 type EventLoopWatchDeps: dist/node/event-loop.d.ts#EventLoopWatchDeps
 type EventLoopWatchOptions: dist/node/event-loop.d.ts#EventLoopWatchOptions
@@ -415,6 +420,7 @@ type LoopBusy: dist/node/event-loop.d.ts#LoopBusy
 type LoopDelay: dist/node/event-loop.d.ts#LoopDelay
 type LoopSpan: dist/node/event-loop.d.ts#LoopSpan
 type NodeTimer: dist/node/event-loop.d.ts#NodeTimer
+recordEventLoop: dist/node/event-loop-metrics.d.ts#recordEventLoop
 watchEventLoop: dist/node/event-loop.d.ts#watchEventLoop
 
 ## ./event-line.js (dist/event-line.d.ts): names
@@ -1711,6 +1717,12 @@ export type WorkerHandler = {
 ### dist/lag-worker.d.ts#createWorkerHandler
 export declare function createWorkerHandler(deps: WorkerDeps): WorkerHandler;
 
+### dist/legacy-metric-names.d.ts#LEGACY_METRIC_NAMES
+export declare const LEGACY_METRIC_NAMES: Readonly<Record<string, string>>;
+
+### dist/legacy-metric-names.d.ts#withLegacyMetricNames
+export declare function withLegacyMetricNames(meter: Meter): Meter;
+
 ### dist/measurement-conditions.d.ts#DiscardReason
 export type DiscardReason = UnreliableReason;
 
@@ -1842,7 +1854,7 @@ export type MetricDefinition = {
 };
 
 ### dist/metric-catalog.d.ts#MetricKey
-export type MetricKey = "drift" | "driftBaseline" | "driftUnreadSteps" | "driftThrottleStarts" | "macrotask" | "samplesDiscarded" | "stalls" | "stallDuration" | "workerMainBlock" | "workerSelfLag" | "workerClockOffset" | "hangs" | "hangDuration" | "loafBlocking" | "loafDuration" | "eventDuration" | "eventInputDelay" | "eventProcessing" | "eventPresentationDelay" | "layoutShift" | "vitalInp" | "vitalCls" | "vitalLcp" | "vitalFcp" | "vitalTtfb" | "frameDelta" | "frames" | "idleTimeRemaining" | "idleGap" | "idleCallbacks" | "schedulingMicrotask" | "schedulingMacrotask" | "schedulingMessageChannel" | "memoryUsed" | "memoryUsage" | "pressureState" | "gcEvents" | "lifecycleTransitions" | "timerCalibrations" | "clockResolution" | "clockSkew" | "clockJumps" | "browserReports" | "livenessBlock" | "longCallbackDuration";
+export type MetricKey = "drift" | "driftBaseline" | "driftUnreadSteps" | "driftThrottleStarts" | "macrotask" | "samplesDiscarded" | "stalls" | "stallDuration" | "workerMainBlock" | "workerSelfLag" | "workerClockOffset" | "hangs" | "hangDuration" | "loafBlocking" | "loafDuration" | "eventDuration" | "eventInputDelay" | "eventProcessing" | "eventPresentationDelay" | "layoutShift" | "vitalInp" | "vitalCls" | "vitalLcp" | "vitalFcp" | "vitalTtfb" | "frameDelta" | "frames" | "idleTimeRemaining" | "idleGap" | "idleCallbacks" | "schedulingMicrotask" | "schedulingMacrotask" | "schedulingMessageChannel" | "memoryUsed" | "memoryUsage" | "pressureState" | "gcEvents" | "lifecycleTransitions" | "timerCalibrations" | "clockResolution" | "clockSkew" | "clockJumps" | "browserReports" | "livenessBlock" | "longCallbackDuration" | "eventLoopBlocks" | "eventLoopBlockDuration";
 
 ### dist/metric-catalog.d.ts#MetricKind
 export type MetricKind = "histogram" | "counter";
@@ -1885,6 +1897,24 @@ export declare class MonitorRegistry {
     getAll(): readonly MonitorHandle[];
     get size(): number;
 }
+
+### dist/node/event-loop-metrics.d.ts#EventLoopMetrics
+export type EventLoopMetrics = {
+    stop(): void;
+};
+
+### dist/node/event-loop-metrics.d.ts#EventLoopMetricsDeps
+export type EventLoopMetricsDeps<Timer extends NodeTimer> = Pick<EventLoopWatchDeps<Timer>, "clock" | "setTimeout" | "clearTimeout">;
+
+### dist/node/event-loop-metrics.d.ts#EventLoopMetricsOptions
+export type EventLoopMetricsOptions = {
+    readonly resolutionMs?: number;
+    readonly limitMs?: number;
+};
+
+### dist/node/event-loop-metrics.d.ts#recordEventLoop
+export declare function recordEventLoop(meter: Meter, options?: EventLoopMetricsOptions): EventLoopMetrics;
+export declare function recordEventLoop<Timer extends NodeTimer>(meter: Meter, options: EventLoopMetricsOptions, deps: EventLoopMetricsDeps<Timer>): EventLoopMetrics;
 
 ### dist/node/event-loop.d.ts#DelayHistogram
 export type DelayHistogram = {

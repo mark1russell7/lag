@@ -257,7 +257,7 @@ The research recommends three decisions:
 A fleet quantile aggregates all instances first, and then takes the quantile. The recording rules of the Grafana stack of this project (`config/mimir/rules/anonymous/lag.yaml` in grafana-infra) do this with native histograms:
 
 ```promql
-histogram_quantile(0.95, sum by (service_name) (rate(lag_drift_histogram[5m])))
+histogram_quantile(0.95, sum by (service_name) (rate(lag_drift_delay[5m])))
 ```
 
 The research gives these rules for queries:

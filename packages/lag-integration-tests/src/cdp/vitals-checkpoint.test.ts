@@ -21,14 +21,14 @@ describe("The page-view vitals at the hidden checkpoint", () => {
         const page = startMonitors();
         try {
             await wait(1_000);
-            expect(page.tee.records("lag_web_vital_fcp_histogram")).toEqual([]);
+            expect(page.tee.records("lag.web_vital.fcp")).toEqual([]);
 
             await cdp.hidePage();
             await waitUntil(() => document.visibilityState === "hidden", 2_000);
             await wait(200);
             const hiddenAt = page.transitions.find(t => t.to === "hidden")!.timestamp;
 
-            for (const metric of ["lag_web_vital_ttfb_histogram", "lag_web_vital_fcp_histogram", "lag_web_vital_lcp_histogram", "lag_web_vital_cls_histogram"]) {
+            for (const metric of ["lag.web_vital.ttfb", "lag.web_vital.fcp", "lag.web_vital.lcp", "lag.web_vital.cls"]) {
                 const records = page.tee.records(metric);
                 expect(records, metric).toHaveLength(1);
                 expect(records[0]!.time, metric).toBeGreaterThanOrEqual(hiddenAt);
@@ -47,7 +47,7 @@ describe("The page-view vitals at the hidden checkpoint", () => {
             // Without a second hidden checkpoint, the checks below would pass for no reason
             expect(await waitUntil(() => document.visibilityState === "hidden", 2_000)).toBe(true);
             await wait(200);
-            expect(page.tee.records("lag_web_vital_fcp_histogram")).toHaveLength(1);
+            expect(page.tee.records("lag.web_vital.fcp")).toHaveLength(1);
             expect(page.events.filter(e => e.name === "browser.web_vital")).toHaveLength(events.length);
         } finally {
             page.stop();

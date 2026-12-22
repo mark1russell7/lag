@@ -60,9 +60,19 @@ export type RecordedValue = {
     time : number;
 };
 
+/**
+ * This function gives the value of a record in the unit of the tests. A
+ * duration of the package is in seconds (the unit `s`), and the tests and
+ * the archive of the measurements use milliseconds. The exporter gets the
+ * value in seconds.
+ */
+export function testValueOf(unit : string, value : number) : number {
+    return unit === "s" ? Number((value * 1000).toPrecision(12)) : value;
+}
+
 export type TeeMeter = {
     meter : Meter;
-    /** Every value recorded so far by the named histogram or counter. */
+    /** Every value recorded so far by the named histogram or counter. A duration is in milliseconds. */
     values(name : string) : number[];
     /** Every value with its attributes and time. */
     records(name : string) : RecordedValue[];
@@ -92,9 +102,9 @@ export function createTeeMeter(inner : Meter) : TeeMeter {
 
     // A meter that keeps the values. The tee is a fan-out of the real meter and this meter.
     const recorder : Meter = {
-        createHistogram(name) {
+        createHistogram(name, options) {
             const records = sink(name);
-            return { record : (value, attributes) => void records.push({ value, attributes, time : performance.now() }) };
+            return { record : (value, attributes) => void records.push({ value : testValueOf(options.unit, value), attributes, time : performance.now() }) };
         },
         createCounter(name) {
             const records = sink(name);
@@ -140,7 +150,7 @@ export function createSummaryMeter() : SummaryMeter {
     };
     return {
         meter : {
-            createHistogram : (name) => ({ record : (value) => add(name, value) }),
+            createHistogram : (name, options) => ({ record : (value) => add(name, testValueOf(options.unit, value)) }),
             createCounter : (name) => ({ add : (value) => add(name, value) }),
         },
         count : (name) => summaries.get(name)?.count ?? 0,
@@ -155,14 +165,16 @@ export function createSummaryMeter() : SummaryMeter {
  * accepts a native histogram and a classic histogram (a `_count` series).
  * Mimir translates the `service.name` attribute of the OTLP resource into the
  * `job` label. A `service_name` label exists only if Mimir promotes the
- * attribute. The query accepts both, and the `_milliseconds` unit suffix that
- * Mimir adds when it is configured to.
+ * attribute. The query accepts both, and the `_seconds` unit suffix that
+ * Mimir adds when it is configured to. `metric` is the name of the instrument, with dots.
  */
 export async function queryMimirCount(metric : string, service : string) : Promise<number> {
+    // The name of the series: Mimir changes the dots of the name of the instrument to underscores
+    const series = metric.replaceAll(".", "_");
     // A native histogram (an exponential histogram of OTLP) is one series: histogram_count() gives its count.
     // A classic histogram has a _count series.
-    const native = `__name__=~"${metric}(_milliseconds)?"`;
-    const classic = `__name__=~"${metric}(_milliseconds)?_count"`;
+    const native = `__name__=~"${series}(_seconds)?"`;
+    const classic = `__name__=~"${series}(_seconds)?_count"`;
     const query = [
         `sum(histogram_count({${native}, service_name="${service}"}))`,
         `sum(histogram_count({${native}, job=~"(.+/)?${service}"}))`,

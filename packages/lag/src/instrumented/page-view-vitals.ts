@@ -5,7 +5,7 @@ import type { Histogram } from "../meter.js";
 import { PageViewVitals } from "../vitals/PageViewVitals.js";
 import { rateVital, type NavigationType, type VitalName, type VitalValue } from "../vitals/types.js";
 import type { PageView } from "../vitals/ViewCollector.js";
-import { EVENTS, METRICS, createHistogram, type MetricDefinition } from "../metric-catalog.js";
+import { EVENTS, METRICS, createHistogram, secondsOf, type MetricDefinition } from "../metric-catalog.js";
 import type { EventAttributes, EventSink } from "../events.js";
 import type { AbsoluteClock } from "../absolute-clock.js";
 import { createHandle, eventClock, occurredAt, PAGE_VIEW_SPAN_ID, PAGE_VIEW_TRACE_ID } from "./shared.js";
@@ -62,7 +62,7 @@ export function createInstrumentedPageViewVitals(
                 const key = `${view.id}:${vital.name}`;
                 const last = reported.get(key);
                 if (last === undefined) {
-                    histograms[vital.name].record(vital.value, { navigation_type : view.navigationType });
+                    histograms[vital.name].record(DEFINITIONS[vital.name].unit === "s" ? secondsOf(vital.value) : vital.value, { navigation_type : view.navigationType });
                 }
                 if (last !== vital.value && deps.events) emitVital(deps.events, view, vital, last, clock);
                 reported.set(key, vital.value);

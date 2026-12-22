@@ -58,7 +58,7 @@ A callback can start other callbacks synchronously, for example with `dispatchEv
 
 The monitor reads the operation only after a long callback, in the context of that callback. Thus the `operation` function has no cost for a short callback.
 
-The factory records the duration of each long callback into `lag_long_callback_duration_histogram`, with the attribute `source_kind`. With an event sink, it sends a `lag.long_callback` event. With a span sink, it records a `lag.long_callback` span in the current page view. As for the long animation frames, it sends at most 10 events and spans in each period of 60 s. The time of the event and the start of the span are the start of the callback.
+The factory records the duration of each long callback into `lag.long_callback.duration`, with the attribute `source_kind`. With an event sink, it sends a `lag.long_callback` event. With a span sink, it records a `lag.long_callback` span in the current page view. As for the long animation frames, it sends at most 10 events and spans in each period of 60 s. The time of the event and the start of the span are the start of the callback.
 
 `stop()` removes the hook. The library can start `after` for a callback that started before the removal, and the monitor ignores these calls.
 

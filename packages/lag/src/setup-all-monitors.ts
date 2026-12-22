@@ -43,7 +43,7 @@ import { LIVENESS_BUFFER_BYTES, beatingSetTimeout, createLivenessBeacon } from "
 import { MonitorRegistry } from "./monitor-registry.js";
 import type { MonitorHandle } from "./monitor-handle.js";
 import { createMeasurementConditions, type MeasurementConditions, type StallKind } from "./measurement-conditions.js";
-import { EVENTS, METRICS, SPANS, createCounter, createHistogram } from "./metric-catalog.js";
+import { EVENTS, METRICS, SPANS, createCounter, createHistogram, secondsOf } from "./metric-catalog.js";
 import { occurredAtClockTime, recordSpan } from "./instrumented/shared.js";
 import { createPageViewSpans } from "./instrumented/page-view-spans.js";
 
@@ -247,7 +247,7 @@ function createConditions(deps : AllMonitorDeps, lifecycle : LifecycleStateMachi
         onDiscard : (reason) => discarded.add(1, { reason }),
         onStall : (kind, valueMs, startTime) => {
             stalls.add(1, { kind });
-            stallDuration.record(valueMs, { kind });
+            stallDuration.record(secondsOf(valueMs), { kind });
             const options = occurredAtClockTime(deps.absoluteClock, deps.clock, startTime);
             deps.events?.emit(EVENTS.stall.name, { kind, duration_ms : valueMs }, options);
             if (options.time !== undefined) recordSpan(deps, SPANS.stall.name, options.time, options.time + valueMs, { kind, duration_ms : valueMs });
