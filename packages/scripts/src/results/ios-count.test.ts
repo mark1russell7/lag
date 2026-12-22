@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { OPEN_FAILURE_OUTPUT } from "./session-loss-fixtures.js";
 import { countIosAttempts, isWrongRecord, needsIssue, readIosLog, renderIosCount, type IosAttempt } from "./ios-count.js";
 
 const OFF_TEST = "src/offscreen-frame.test.ts > A frame off the screen > without the frame viewport, DriftLag finds the throttled timers of WebKit and records no window of them";
@@ -30,6 +31,29 @@ describe("readIosLog", () => {
 
     it("reads nothing from other lines", () => {
         expect(readIosLog("Run pnpm build\nno FAIL word at the start of this line\n")).toEqual({ failed : [], offScreen : [] });
+    });
+});
+
+describe("the session of a try", () => {
+    it("reads the line that test-ios.sh prints", () => {
+        expect(readIosLog("iOS session: runs=2 opened=yes\n").session).toEqual({ runs : 2, opened : true });
+        expect(readIosLog("2026-12-22T07:00:00.0000000Z iOS session: runs=3 opened=no\n").session).toEqual({ runs : 3, opened : false });
+        expect(readIosLog("nothing here\n").session).toBeUndefined();
+    });
+
+    it("reads an open failure in a log from before that line as one run with no session", () => {
+        expect(readIosLog(OPEN_FAILURE_OUTPUT).session).toEqual({ runs : 1, opened : false });
+    });
+
+    it("counts the tries that needed a second run and the tries with no session, and opens an issue for the second only", () => {
+        const recovered = countIosAttempts([attempt("iOS session: runs=2 opened=yes", "success"), attempt("iOS session: runs=1 opened=yes", "success")]);
+        expect(recovered).toMatchObject({ attempts : 2, retriedAttempts : 1, notOpenedAttempts : 0 });
+        expect(needsIssue(recovered)).toBe(false);
+        expect(renderIosCount(recovered, 7)).toContain("1 of 2 attempts operated at the first run");
+
+        const lost = countIosAttempts([attempt("iOS session: runs=3 opened=no", "success"), attempt(OPEN_FAILURE_OUTPUT, "success")]);
+        expect(lost).toMatchObject({ retriedAttempts : 1, notOpenedAttempts : 2 });
+        expect(needsIssue(lost)).toBe(true);
     });
 });
 

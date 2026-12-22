@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { sessionLossRetry } from "./session-loss.js";
+import { OPEN_FAILURE_OUTPUT } from "./session-loss-fixtures.js";
+import { LOSS_RUNS, OPEN_RUNS, sessionFault, sessionLossRetry } from "./session-loss.js";
 
 describe("sessionLossRetry", () => {
     it("operates the tests a second time after a lost session without a failed test, also with the colors of Vitest", () => {
@@ -7,6 +8,8 @@ describe("sessionLossRetry", () => {
 
         expect(sessionLossRetry(output)).toEqual({
             retry : true,
+            fault : "lost",
+            maxRuns : LOSS_RUNS,
             reason : "Safari in the iOS Simulator closed its WebDriver session (Browser connection was closed while running tests;invalid session id), and no test failed. Thus the tests operate a second time.",
         });
     });
@@ -18,5 +21,26 @@ describe("sessionLossRetry", () => {
 
     it("does not operate the tests again for another failure", () => {
         expect(sessionLossRetry("Error: Cannot find module 'vitest'\n").retry).toBe(false);
+    });
+});
+
+describe("an open failure", () => {
+    it("operates the tests again after the real log of a session that did not open, with more runs than a lost session", () => {
+        const decision = sessionLossRetry(OPEN_FAILURE_OUTPUT);
+        expect(decision.retry).toBe(true);
+        expect(decision.fault).toBe("open");
+        expect(decision.maxRuns).toBe(OPEN_RUNS);
+        expect(decision.maxRuns).toBeGreaterThan(LOSS_RUNS);
+        expect(decision.reason).toContain("did not open a WebDriver session (Could not create a session;session timed out while connecting to a Safari instance;waiting for its RWIApplication to appear)");
+    });
+
+    it("does not operate the tests again when a test also failed", () => {
+        expect(sessionLossRetry(`${OPEN_FAILURE_OUTPUT}\n FAIL  src/drift.test.ts > drift\n`).retry).toBe(false);
+    });
+
+    it("names the open failure before a lost session, and none for another failure", () => {
+        expect(sessionFault(`invalid session id\n${OPEN_FAILURE_OUTPUT}`)).toBe("open");
+        expect(sessionFault("invalid session id")).toBe("lost");
+        expect(sessionFault("Error: Cannot find module 'vitest'")).toBe("none");
     });
 });
