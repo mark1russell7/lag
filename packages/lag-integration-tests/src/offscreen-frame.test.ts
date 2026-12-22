@@ -21,7 +21,7 @@ const WEBKIT = new Set(["webkit", "safari", "ios"]);
  * pauses. MacrotaskLag starts its timeout in a message task, where the
  * timeout is not nested, thus it measures correctly and it does not pause.
  */
-const TIMER_METRICS = ["lag_drift_histogram", "lag_macrotask_histogram"] as const;
+const TIMER_METRICS = ["lag.drift.delay", "lag.macrotask.delay"] as const;
 
 /** A frame of the same origin, above a spacer. A scroll of the test page moves the frame off the screen. */
 async function createFrame() : Promise<{ frame : HTMLIFrameElement; child : Window & typeof globalThis; spacer : HTMLDivElement }> {
@@ -115,7 +115,7 @@ describe("A frame off the screen", () => {
         handles = setupAllMonitors(withViewport ? { ...deps, frameViewport : frameViewport! } : deps);
 
         // On the screen, the monitors operate. The chain of timeouts reaches its maximum nesting level after 10 steps.
-        expect(await waitUntil(() => tee.values("lag_drift_histogram").length >= 5, 5_000)).toBe(true);
+        expect(await waitUntil(() => tee.values("lag.drift.delay").length >= 5, 5_000)).toBe(true);
         await wait(1_500);
 
         timers.reset();
@@ -125,7 +125,7 @@ describe("A frame off the screen", () => {
         const longestOffscreen = timers.longest();
         window.scrollTo(0, 0);
         const onAt = performance.now();
-        const resumed = await waitUntil(() => tee.records("lag_drift_histogram").some(record => record.time > onAt), 5_000);
+        const resumed = await waitUntil(() => tee.records("lag.drift.delay").some(record => record.time > onAt), 5_000);
 
         const during = Object.fromEntries(TIMER_METRICS.map(name => [
             name,
@@ -133,7 +133,7 @@ describe("A frame off the screen", () => {
         ]));
         // A frame gap of 5 s or more waits 2 s for late evidence before the monitor records it
         await wait(3_000);
-        const longestFrameGap = Math.max(0, ...tee.records("lag_frame_delta_histogram").filter(record => record.time > offAt).map(record => record.value));
+        const longestFrameGap = Math.max(0, ...tee.records("lag.frame.delta").filter(record => record.time > offAt).map(record => record.value));
         console.log(`${environment()}${withViewport ? "" : ", without the frame viewport"}: longest step of a 100 ms timeout chain ` +
             `in the frame off the screen ${Math.round(longestOffscreen)} ms; records off the screen ${JSON.stringify(during)}; ` +
             `longest frame gap after ${Math.round(longestFrameGap)} ms; busy checks ${JSON.stringify(busyChecks)}`);
@@ -145,7 +145,7 @@ describe("A frame off the screen", () => {
 
         // The case is real: WebKit makes the timers of the frame wait approximately 1 s
         if (WEBKIT.has(environment())) expect(run.longestOffscreen).toBeGreaterThan(800);
-        expect(run.during["lag_drift_histogram"]).toEqual([]);
+        expect(run.during["lag.drift.delay"]).toEqual([]);
         expect(run.resumed).toBe(true);
         // Frame timing also paused: the time off the screen is not a frame gap
         expect(run.longestFrameGap).toBeLessThan(1_000);
@@ -163,14 +163,14 @@ describe("A frame off the screen", () => {
             expect(run.longestOffscreen).toBeGreaterThan(800);
             expect(run.logs).toContain("DriftLag: the browser throttles the timers. The windows pause.");
             expect(run.logs).toContain("DriftLag: the timers are not throttled. The windows continue.");
-            expect(run.during["lag_drift_histogram"]).toEqual([]);
+            expect(run.during["lag.drift.delay"]).toEqual([]);
             // Frame timing paused with the signal of DriftLag: WebKit renders no frame off the screen
             expect(run.longestFrameGap).toBeLessThan(1_000);
         } else {
             // Chromium and Firefox do not throttle these timers: DriftLag measures, and finds no lag
             expect(run.logs).not.toContain("DriftLag: the browser throttles the timers. The windows pause.");
-            expect(run.during["lag_drift_histogram"]!.length).toBeGreaterThan(10);
-            expect(Math.max(...run.during["lag_drift_histogram"]!)).toBeLessThan(100);
+            expect(run.during["lag.drift.delay"]!.length).toBeGreaterThan(10);
+            expect(Math.max(...run.during["lag.drift.delay"]!)).toBeLessThan(100);
         }
         expect(run.resumed).toBe(true);
     }, 30_000);

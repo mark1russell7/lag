@@ -6,6 +6,8 @@
  * - `fanOutMeter(a, b, ...)` records into each meter of a list. A tee is a
  *   fan-out of two meters. An example is the real meter and a meter that
  *   keeps the values for a test or a heads-up display.
+ * - `withLegacyMetricNames` (deprecated) records each metric under its old name
+ *   too, for the move from version 0.5 to version 0.6.
  * - `createForwardingMeter` sends the records to a different context,
  *   usually a worker that hosts the OpenTelemetry SDK. `createMeterReceiver`
  *   applies them there to a real meter.
@@ -14,6 +16,7 @@ import type { Meter } from "./meter.js";
 
 export type { Attributes, AttributeValue, Counter, Histogram, InstrumentAdvice, InstrumentOptions, Meter } from "./meter.js";
 export { createNoopMeter } from "./noop-meter.js";
+export { LEGACY_METRIC_NAMES, withLegacyMetricNames } from "./legacy-metric-names.js";
 export {
     createForwardingMeter,
     createMeterReceiver,

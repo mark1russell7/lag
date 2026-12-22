@@ -1,10 +1,9 @@
 import { seriesColor, useThemeColors } from "@mark1russell7/site-pages/react";
 import { useId, useMemo, useState } from "react";
-import { HISTOGRAM_BOUNDARIES } from "../../adapters/lag-core";
 import { PlotFigure, type Markish } from "../../components/PlotFigure/PlotFigure";
 import { formatMs, formatNumber } from "../../lib/format";
 import { Explainer, explainerStyles } from "../Explainer";
-import { aggregate, type BrowserLoad } from "./histogram-model";
+import { DURATION_BOUNDARIES_MS, aggregate, type BrowserLoad } from "./histogram-model";
 import styles from "./HistogramMerge.module.css";
 
 const SPREAD = 0.55;
@@ -15,7 +14,7 @@ const INITIAL : readonly BrowserLoad[] = [
     { name : "Phones", samples : 300, medianMs : 160, spread : SPREAD },
 ];
 
-const BOUNDARIES = HISTOGRAM_BOUNDARIES.duration;
+const BOUNDARIES = DURATION_BOUNDARIES_MS;
 
 function signedMs(ms : number) : string {
     return ms < 0 ? `−${formatMs(-ms)}` : `+${formatMs(ms)}`;
@@ -160,7 +159,7 @@ export default function HistogramMerge() {
                     percentile of the samples. The buckets of all browsers add together, thus the merged histogram keeps the
                     distribution. Its error is less than the width of the bucket of the rank.
                 </p>
-                <p className={explainerStyles.formula}>histogram_quantile(0.95, sum by (le) (rate(lag_drift_histogram_bucket[5m])))</p>
+                <p className={explainerStyles.formula}>histogram_quantile(0.95, sum by (le) (rate(lag_drift_delay_bucket[5m])))</p>
             </div>
         </Explainer>
     );

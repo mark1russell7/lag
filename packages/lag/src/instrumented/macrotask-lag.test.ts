@@ -34,7 +34,7 @@ describe("createInstrumentedMacrotaskLag", () => {
 
         expect(t.handle.monitor).toBeDefined();
         expect(vi.getTimerCount()).toBe(0);
-        expect(t.meter.values("lag_macrotask_histogram")).toEqual([30]);
+        expect(t.meter.values("lag.macrotask.delay")).toEqual([0.03]);
     });
 
     it("stop() cancels the samples that wait for evidence", async () => {
@@ -49,7 +49,7 @@ describe("createInstrumentedMacrotaskLag", () => {
         t.handle.stop();
         await vi.advanceTimersByTimeAsync(5_000);
 
-        expect(t.meter.values("lag_macrotask_histogram")).toEqual([]);
+        expect(t.meter.values("lag.macrotask.delay")).toEqual([]);
         expect(vi.getTimerCount()).toBe(0);
     });
 });

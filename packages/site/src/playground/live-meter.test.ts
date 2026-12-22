@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LiveMeter } from "./live-meter";
+import { LiveMeter, displayUnit } from "./live-meter";
 
 function meterAt(times : number[]) : LiveMeter {
     let index = 0;
@@ -15,6 +15,15 @@ describe("LiveMeter", () => {
         const reading = meter.read("h");
         expect(reading).toMatchObject({ kind : "histogram", unit : "ms", count : 2, total : 12 });
         expect(reading?.samples).toEqual([{ t : 10, value : 5 }, { t : 20, value : 7, attributes : { source : "legacy" } }]);
+    });
+
+    it("shows a duration of the unit s in milliseconds", () => {
+        const meter = meterAt([10]);
+        meter.createHistogram("d", { unit : "s" }).record(0.149);
+        meter.createHistogram("ratio", { unit : "1" }).record(0.5);
+        expect(meter.read("d")).toMatchObject({ unit : "ms", total : 149 });
+        expect(meter.read("ratio")).toMatchObject({ unit : "1", total : 0.5 });
+        expect([displayUnit("s"), displayUnit("ms"), displayUnit("By")]).toEqual(["ms", "ms", "By"]);
     });
 
     it("sums counter values", () => {

@@ -41,10 +41,11 @@ export function formatBytes(bytes : number) : string {
     return formatOnScale(quantity(bytes, "B"), BYTES_1024);
 }
 
-/** This function formats a value in an OpenTelemetry unit ("ms", "%", "By", "ratio", "{gc}"). */
+/** This function formats a value in an OpenTelemetry unit ("s", "ms", "%", "By", "ratio", "{gc}"). */
 export function formatValue(value : number, unit : string) : string {
     switch (unit) {
         case "ms": return formatMs(value);
+        case "s": return formatMs(value * 1000);
         case "%": return formatPercent(value);
         case "By": return formatBytes(value);
         case "ratio": return formatPercent(value * 100);

@@ -63,7 +63,7 @@ describe("suite names", () => {
 describe("results.jsonl", () => {
     it("reads the valid records and leaves out the other lines", () => {
         const lines = [
-            JSON.stringify(measurement("browser (chromium)", "stress/heavy/lag_drift_histogram", [1, 2])),
+            JSON.stringify(measurement("browser (chromium)", "stress/heavy/lag.drift.delay", [1, 2])),
             "",
             "{not json",
             JSON.stringify({ kind : "other" }),
@@ -74,13 +74,13 @@ describe("results.jsonl", () => {
 
     it("gives each measurement the suite of its project and joins the same name", () => {
         const measurements = toMeasurements([
-            measurement("browser (chromium)", "stress/heavy/lag_drift_histogram", [1, 2]),
-            measurement("browser (chromium)", "stress/heavy/lag_drift_histogram", [3]),
-            measurement("browser (firefox)", "stress/heavy/lag_drift_histogram", [4]),
+            measurement("browser (chromium)", "stress/heavy/lag.drift.delay", [1, 2]),
+            measurement("browser (chromium)", "stress/heavy/lag.drift.delay", [3]),
+            measurement("browser (firefox)", "stress/heavy/lag.drift.delay", [4]),
         ], "@lag/integration-tests");
         expect(measurements).toEqual([
-            { suiteId : "integration-browser-chromium", name : "stress/heavy/lag_drift_histogram", unit : "ms", values : [1, 2, 3], labels : { browser : "chromium" } },
-            { suiteId : "integration-browser-firefox", name : "stress/heavy/lag_drift_histogram", unit : "ms", values : [4], labels : { browser : "chromium" } },
+            { suiteId : "integration-browser-chromium", name : "stress/heavy/lag.drift.delay", unit : "ms", values : [1, 2, 3], labels : { browser : "chromium" } },
+            { suiteId : "integration-browser-firefox", name : "stress/heavy/lag.drift.delay", unit : "ms", values : [4], labels : { browser : "chromium" } },
         ]);
     });
 

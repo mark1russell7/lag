@@ -1,7 +1,7 @@
 import type { CoreDeps, ObserverDeps, PerformanceDeps } from "../dep-groups.js";
 import type { MonitorHandle } from "../monitor-handle.js";
 import { EventTimingMonitor, interactionType } from "../EventTimingMonitor.js";
-import { METRICS, createHistogram } from "../metric-catalog.js";
+import { METRICS, createHistogram, secondsOf } from "../metric-catalog.js";
 import { createHandle } from "./shared.js";
 
 type InteractionAttributes = { interaction : ReturnType<typeof interactionType> };
@@ -28,10 +28,10 @@ export function createInstrumentedEventTiming(
         const monitor = new EventTimingMonitor(
             (entry) => {
                 const attributes = { interaction : interactionType(entry.name) };
-                durationHist.record(entry.duration, attributes);
-                inputDelayHist.record(Math.max(0, entry.inputDelay), attributes);
-                processingHist.record(Math.max(0, entry.processingDuration), attributes);
-                presentationHist.record(entry.presentationDelay, attributes);
+                durationHist.record(secondsOf(entry.duration), attributes);
+                inputDelayHist.record(secondsOf(Math.max(0, entry.inputDelay)), attributes);
+                processingHist.record(secondsOf(Math.max(0, entry.processingDuration)), attributes);
+                presentationHist.record(secondsOf(entry.presentationDelay), attributes);
             },
             deps.logger,
             deps.PerformanceObserver,

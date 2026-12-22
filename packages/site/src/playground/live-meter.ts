@@ -24,6 +24,20 @@ export type InstrumentReading = {
     totalsByAttribute : Readonly<Record<string, number>>;
 };
 
+/**
+ * The unit that the playground shows for an instrument. The package gives a
+ * duration in seconds (the unit `s`). The playground shows milliseconds,
+ * and `LiveMeter` converts the values.
+ */
+export function displayUnit(unit : string) : string {
+    return unit === "s" ? "ms" : unit;
+}
+
+/** The value of a record in the unit of `displayUnit`. */
+function displayValue(unit : string, value : number) : number {
+    return unit === "s" ? Number((value * 1000).toPrecision(12)) : value;
+}
+
 class Instrument {
     readonly buffer : RingBuffer<MeterSample>;
     count = 0;
@@ -65,8 +79,8 @@ export class LiveMeter implements Meter {
     }
 
     createHistogram<A extends Attributes = Attributes>(name : string, options : { unit : string }) : Histogram<A> {
-        const instrument = this.instrument(name, "histogram", options.unit);
-        return { record : (value, attributes) => instrument.add(this.sample(value, attributes)) };
+        const instrument = this.instrument(name, "histogram", displayUnit(options.unit));
+        return { record : (value, attributes) => instrument.add(this.sample(displayValue(options.unit, value), attributes)) };
     }
 
     createCounter<A extends Attributes = Attributes>(name : string, options : { unit : string }) : Counter<A> {
