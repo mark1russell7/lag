@@ -17,33 +17,33 @@ export function SiteHeader() {
     useEffect(() => { setOpen(false); }, [pathname]);
 
     return (
-        <header className={styles.header}>
-            <div className={styles.inner}>
-                <Link to="/" className={styles.brand}>
+        <header className={styles["header"]}>
+            <div className={styles["inner"]}>
+                <Link to="/" className={styles["brand"]}>
                     <BrandMark />
                     <span>{SITE_NAME}</span>
                 </Link>
-                <nav className={styles.nav} aria-label="Main">
+                <nav className={styles["nav"]} aria-label="Main">
                     <button
                         type="button"
-                        className={styles.menuButton}
+                        className={styles["menuButton"]}
                         aria-expanded={open}
                         aria-controls={listId}
                         onClick={() => setOpen(value => !value)}
                     >
                         {open ? "Close the menu" : "Menu"}
                     </button>
-                    <ul id={listId} className={styles.list} data-open={open ? "true" : undefined}>
+                    <ul id={listId} className={styles["list"]} data-open={open ? "true" : undefined}>
                         {sections.map(section => (
                             <li key={section.id}>
-                                <NavLink to={section.path} end={section.path === "/"} className={classNames(styles.link)}>
+                                <NavLink to={section.path} end={section.path === "/"} className={classNames(styles["link"])}>
                                     {section.label}
                                 </NavLink>
                             </li>
                         ))}
                     </ul>
                 </nav>
-                <div className={styles.tools}>
+                <div className={styles["tools"]}>
                     <ThemeToggle />
                 </div>
             </div>

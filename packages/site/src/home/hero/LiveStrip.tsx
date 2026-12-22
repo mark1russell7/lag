@@ -13,11 +13,11 @@ const AXIS_HEIGHT = 14;
 const FALLBACK_WIDTH = 420;
 
 const MARK_CLASS : Readonly<Record<StripLaneId, string | undefined>> = {
-    load : styles.markLoad,
+    load : styles["markLoad"],
     drift : undefined,
     worker : undefined,
     frames : undefined,
-    input : styles.markInput,
+    input : styles["markInput"],
 };
 
 /**
@@ -41,28 +41,28 @@ export function LiveStrip({ snapshot } : { snapshot : PlaygroundSnapshot }) {
     const seconds = Array.from({ length : STRIP_SECONDS + 2 }, (_, index) => Math.floor(now) - index).filter(second => second >= 0);
 
     return (
-        <div ref={boxRef} className={styles.strip}>
+        <div ref={boxRef} className={styles["strip"]}>
             <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`The last ${STRIP_SECONDS} seconds of this tab. ${lanes.map(lane => `${lane.label}: ${lane.description}`).join(" ")}`}>
                 <defs>
                     <clipPath id={clipId}>
                         <rect x={LABEL_WIDTH} y={0} width={plotWidth} height={height} />
                     </clipPath>
                 </defs>
-                <text x={LABEL_WIDTH} y={10} className={styles.stripAxis}>−{STRIP_SECONDS} s</text>
-                <text x={width - 2} y={10} className={styles.stripAxis} textAnchor="end">0 s</text>
+                <text x={LABEL_WIDTH} y={10} className={styles["stripAxis"]}>−{STRIP_SECONDS} s</text>
+                <text x={width - 2} y={10} className={styles["stripAxis"]} textAnchor="end">0 s</text>
                 {lanes.map((lane, index) => {
                     const top = AXIS_HEIGHT + index * (LANE_HEIGHT + LANE_GAP);
                     return (
                         <g key={lane.id}>
-                            <text x={0} y={top + LANE_HEIGHT - 4} className={styles.stripLabel}>{lane.label}</text>
-                            <rect x={LABEL_WIDTH} y={top} width={plotWidth} height={LANE_HEIGHT} className={styles.stripTrack} />
+                            <text x={0} y={top + LANE_HEIGHT - 4} className={styles["stripLabel"]}>{lane.label}</text>
+                            <rect x={LABEL_WIDTH} y={top} width={plotWidth} height={LANE_HEIGHT} className={styles["stripTrack"]} />
                         </g>
                     );
                 })}
                 <g clipPath={`url(#${clipId})`}>
-                    <g className={styles.stripContent} style={{ transform : `translateX(${shift.toFixed(1)}px)` }}>
+                    <g className={styles["stripContent"]} style={{ transform : `translateX(${shift.toFixed(1)}px)` }}>
                         {seconds.map(second => (
-                            <line key={second} x1={second * scale} x2={second * scale} y1={AXIS_HEIGHT - 2} y2={height} className={styles.stripGrid} />
+                            <line key={second} x1={second * scale} x2={second * scale} y1={AXIS_HEIGHT - 2} y2={height} className={styles["stripGrid"]} />
                         ))}
                         {lanes.map((lane, index) => {
                             const top = AXIS_HEIGHT + index * (LANE_HEIGHT + LANE_GAP);
@@ -70,7 +70,7 @@ export function LiveStrip({ snapshot } : { snapshot : PlaygroundSnapshot }) {
                             return (
                                 <g key={lane.id}>
                                     {lane.ticks.map((t, tick) => (
-                                        <line key={tick} x1={t * scale} x2={t * scale} y1={top + LANE_HEIGHT - 5} y2={top + LANE_HEIGHT} className={styles.stripTick} />
+                                        <line key={tick} x1={t * scale} x2={t * scale} y1={top + LANE_HEIGHT - 5} y2={top + LANE_HEIGHT} className={styles["stripTick"]} />
                                     ))}
                                     {lane.marks.map(mark => (
                                         <rect
@@ -80,7 +80,7 @@ export function LiveStrip({ snapshot } : { snapshot : PlaygroundSnapshot }) {
                                             width={Math.max(2, (mark.end - mark.start) * scale)}
                                             height={LANE_HEIGHT - 4}
                                             rx={2}
-                                            className={markClass ?? (mark.strong ? styles.markLong : styles.markShort)}
+                                            className={markClass ?? (mark.strong ? styles["markLong"] : styles["markShort"])}
                                         />
                                     ))}
                                 </g>

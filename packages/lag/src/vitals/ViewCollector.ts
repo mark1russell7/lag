@@ -93,6 +93,8 @@ const MAX_ENTRIES_PER_INTERACTION = 16;
  * - LCP, FCP, TTFB: the orchestrator sets them, because it knows the time base.
  */
 export class ViewCollector {
+    readonly view : PageView;
+    private readonly describeNode : (node : unknown) => string;
     private readonly inp : InpCalculator;
     private readonly cls = new ClsCalculator();
     /** The entries of each INP candidate, keyed by interaction ID. */
@@ -105,10 +107,12 @@ export class ViewCollector {
     private lcpFinalTime = Infinity;
 
     constructor(
-        readonly view : PageView,
-        private readonly describeNode : (node : unknown) => string,
+        view : PageView,
+        describeNode : (node : unknown) => string,
         readInteractionCount? : () => number | undefined,
     ) {
+        this.view = view;
+        this.describeNode = describeNode;
         // As web-vitals: the load (the view that starts at 0) counts the interactions from the
         // start of the page, also when the monitors start later. A later view counts from its start.
         this.inp = new InpCalculator(readInteractionCount, view.startTime === 0 ? 0 : undefined);

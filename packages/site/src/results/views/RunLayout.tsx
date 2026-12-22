@@ -51,14 +51,14 @@ export function RunLayout() {
     }, [source, runId]);
 
     if (state.status === "loading") {
-        return <div className={styles.page}><Loading text="Loading the run." /></div>;
+        return <div className={styles["page"]}><Loading text="Loading the run." /></div>;
     }
     if (state.status === "error") {
-        return <div className={styles.page}><ErrorState title="The run did not load" error={state.error} /></div>;
+        return <div className={styles["page"]}><ErrorState title="The run did not load" error={state.error} /></div>;
     }
     if (state.value.kind === "missing") {
         return (
-            <div className={styles.page}>
+            <div className={styles["page"]}>
                 <title>{`Run not found – ${SITE_NAME}`}</title>
                 <h1>There is no run with this ID</h1>
                 <p>The list of runs has no run <code>{runId}</code>.</p>
@@ -70,26 +70,26 @@ export function RunLayout() {
     const { index, summary, run } = state.value;
     const context : RunContext = { index, summary, run };
     return (
-        <div className={styles.page}>
+        <div className={styles["page"]}>
             <title>{runPageTitle(run.id, runPageOf(pathname))}</title>
-            <p className={styles.back}><Link to="/results">All runs</Link></p>
-            <header className={styles.header}>
-                <h1 className={styles.runTitle}>Test run <code>{run.id}</code></h1>
-                <dl className={styles.runMeta}>
+            <p className={styles["back"]}><Link to="/results">All runs</Link></p>
+            <header className={styles["header"]}>
+                <h1 className={styles["runTitle"]}>Test run <code>{run.id}</code></h1>
+                <dl className={styles["runMeta"]}>
                     <div><dt>Date</dt><dd>{formatDateTime(run.createdAt)}</dd></div>
                     {run.git ? <div><dt>Commit</dt><dd><code>{shortCommit(run.git.commit)}</code></dd></div> : null}
                     {run.git ? <div><dt>Branch</dt><dd><code>{run.git.branch}</code></dd></div> : null}
                 </dl>
             </header>
-            <nav className={styles.views} aria-label="Views of this run">
+            <nav className={styles["views"]} aria-label="Views of this run">
                 <ul>
                     {RUN_VIEWS.map(view => {
                         const badge = view.badge?.(run);
                         return (
                             <li key={view.path}>
-                                <NavLink to={view.path} end className={classNames(styles.viewLink)}>
+                                <NavLink to={view.path} end className={classNames(styles["viewLink"])}>
                                     {view.label}
-                                    {badge ? <span className={styles.badge}>{badge}</span> : null}
+                                    {badge ? <span className={styles["badge"]}>{badge}</span> : null}
                                 </NavLink>
                             </li>
                         );

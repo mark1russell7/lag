@@ -87,6 +87,7 @@ function hexId(value : number, length : number) : string {
  * browser code.
  */
 export class SessionRecorder implements MonitorRecorder {
+    private readonly options : SessionRecorderOptions;
     readonly events : EventSink;
     readonly spans : SpanSink;
     private readonly eventBuffer : RingBuffer<RecordedEvent>;
@@ -96,7 +97,8 @@ export class SessionRecorder implements MonitorRecorder {
     private readonly shiftBuffer : RingBuffer<RecordedLayoutShift>;
     private nextId = 1;
 
-    constructor(private readonly options : SessionRecorderOptions) {
+    constructor(options : SessionRecorderOptions) {
+        this.options = options;
         const capacity = { ...DEFAULT_CAPACITY, ...options.capacity };
         this.eventBuffer = new RingBuffer(capacity.events);
         this.spanBuffer = new RingBuffer(capacity.spans);

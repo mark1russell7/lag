@@ -23,6 +23,11 @@ const DEFAULT_POLL_INTERVAL_MS = 5;
  * Cross-origin isolation is necessary for it.
  */
 export class SharedLivenessMonitor {
+    private readonly worker : WorkerLike;
+    private readonly buffer : SharedArrayBuffer;
+    private readonly report : (blockDurationMs : number) => void;
+    private readonly logger : Logger;
+    private readonly options : SharedLivenessOptions;
     private running = false;
     private readonly onMessage = (event : { data : WorkerToMainMessage }) : void => {
         const message = event.data;
@@ -35,12 +40,17 @@ export class SharedLivenessMonitor {
     };
 
     constructor(
-        private readonly worker : WorkerLike,
-        private readonly buffer : SharedArrayBuffer,
-        private readonly report : (blockDurationMs : number) => void,
-        private readonly logger : Logger,
-        private readonly options : SharedLivenessOptions = {},
+        worker : WorkerLike,
+        buffer : SharedArrayBuffer,
+        report : (blockDurationMs : number) => void,
+        logger : Logger,
+        options : SharedLivenessOptions = {},
     ) {
+        this.worker = worker;
+        this.buffer = buffer;
+        this.report = report;
+        this.logger = logger;
+        this.options = options;
         this.start();
     }
 

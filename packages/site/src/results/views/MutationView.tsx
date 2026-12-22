@@ -57,7 +57,7 @@ function OriginNote({ origin } : { origin : MutationOriginRow }) {
         ? null
         : <> That is {formatCount(origin.daysBeforeRun, "day")} before this run.</>;
     return (
-        <p className={styles.lead}>
+        <p className={styles["lead"]}>
             Stryker tested <code>{origin.packageName}</code>
             {origin.commit ? <> at the commit <code>{shortCommit(origin.commit)}</code></> : <> at an unknown commit</>}
             {origin.createdAt ? <> on {formatDateTime(origin.createdAt)}.</> : <>. The report has no time.</>}
@@ -75,10 +75,10 @@ export function MutationView() {
     const files = mutationFileRows(run);
     return (
         <>
-            <section className={styles.block} aria-labelledby="mutation-packages">
+            <section className={styles["block"]} aria-labelledby="mutation-packages">
                 <h2 id="mutation-packages">Mutation score by package</h2>
                 {mutationOrigins(run).map(origin => <OriginNote key={origin.packageName} origin={origin} />)}
-                <p className={styles.lead}>
+                <p className={styles["lead"]}>
                     The score is the number of mutants with the status <code>Killed</code> or <code>Timeout</code>, divided by the
                     number of valid mutants. A mutant with the status <code>Survived</code> is a change to the code that no
                     test found. A file without valid mutants, for example with only compile errors, has no score.
@@ -91,7 +91,7 @@ export function MutationView() {
                     initialSort={{ key : "packageName", direction : "ascending" }}
                 />
             </section>
-            <section className={styles.block} aria-labelledby="mutation-files">
+            <section className={styles["block"]} aria-labelledby="mutation-files">
                 <h2 id="mutation-files">Mutation score by file</h2>
                 <PlotFigure
                     title="Mutation score by file, the lowest score first"

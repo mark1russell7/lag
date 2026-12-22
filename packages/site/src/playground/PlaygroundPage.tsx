@@ -14,9 +14,9 @@ import styles from "./Playground.module.css";
 function SessionBar({ session, snapshot } : { session : PlaygroundSession; snapshot : PlaygroundSnapshot }) {
     const running = snapshot.status === "running";
     return (
-        <div className={styles.sessionBar}>
-            <p className={styles.sessionStatus}>
-                <span className={styles.dot} data-running={running ? "true" : undefined} aria-hidden="true" />
+        <div className={styles["sessionBar"]}>
+            <p className={styles["sessionStatus"]}>
+                <span className={styles["dot"]} data-running={running ? "true" : undefined} aria-hidden="true" />
                 {running ? `The monitors operate (${Math.floor(snapshot.elapsedSeconds)} s).` : "The monitors are stopped."}
             </p>
             {running ? (
@@ -33,10 +33,10 @@ function SessionBar({ session, snapshot } : { session : PlaygroundSession; snaps
 function Charts({ snapshot } : { snapshot : PlaygroundSnapshot }) {
     const common = { windowSeconds : snapshot.windowSeconds, elapsedSeconds : snapshot.elapsedSeconds };
     return (
-        <section className={styles.section} aria-labelledby="charts-heading">
+        <section className={styles["section"]} aria-labelledby="charts-heading">
             <h2 id="charts-heading">What the monitors record</h2>
-            <p className={styles.lead}>The charts show the last {snapshot.windowSeconds} s. They update two times each second.</p>
-            <div className={styles.charts}>
+            <p className={styles["lead"]}>The charts show the last {snapshot.windowSeconds} s. They update two times each second.</p>
+            <div className={styles["charts"]}>
                 <LiveChart
                     {...common}
                     title="Timer drift (DriftLag)"
@@ -77,9 +77,9 @@ function Charts({ snapshot } : { snapshot : PlaygroundSnapshot }) {
 
 function Timeline({ snapshot } : { snapshot : PlaygroundSnapshot }) {
     return (
-        <section className={styles.section} aria-labelledby="timeline-heading">
+        <section className={styles["section"]} aria-labelledby="timeline-heading">
             <h2 id="timeline-heading">Session timeline</h2>
-            <p className={styles.lead}>
+            <p className={styles["lead"]}>
                 The timeline shows what the monitors recorded in this session: their metrics, their events and their spans, on
                 one time axis. Make load above, and look for the long frames, the lag and the hangs that it causes.
             </p>
@@ -90,14 +90,14 @@ function Timeline({ snapshot } : { snapshot : PlaygroundSnapshot }) {
 
 function Analysis({ snapshot } : { snapshot : PlaygroundSnapshot }) {
     return (
-        <section className={styles.section} aria-labelledby="analysis-heading">
+        <section className={styles["section"]} aria-labelledby="analysis-heading">
             <h2 id="analysis-heading">Blocks and interactions</h2>
-            <p className={styles.lead}>
+            <p className={styles["lead"]}>
                 These two charts use the data of the timeline. They fill as you make load. The test results have no data of this
                 type, because the collector keeps only the values of each metric, without their times. Thus the charts are only
                 here.
             </p>
-            <div className={styles.analysis}>
+            <div className={styles["analysis"]}>
                 <EpochPanel model={snapshot.timeline} />
                 <InpScatterPanel model={snapshot.timeline} />
             </div>
@@ -114,11 +114,11 @@ export function PlaygroundPage() {
     }, [session]);
 
     return (
-        <div className={styles.page}>
+        <div className={styles["page"]}>
             <title>{`Playground – ${SITE_NAME}`}</title>
-            <header className={styles.header}>
+            <header className={styles["header"]}>
                 <h1>Playground</h1>
-                <p className={styles.intro}>
+                <p className={styles["intro"]}>
                     This page starts the monitors of <code>@mark1russell7/lag</code> in your browser, with a Web Worker from{" "}
                     <code>@mark1russell7/lag/worker</code>. Use the buttons to make main-thread load. Then look at what the monitors record.
                 </p>

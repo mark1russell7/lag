@@ -6,14 +6,21 @@ import type { Clock } from "./types.js";
  * attribution event for each long frame.
  */
 export class RateLimiter {
+    private readonly clock : Clock;
+    private readonly limit : number;
+    private readonly windowMs : number;
     private windowStart = -Infinity;
     private used = 0;
 
     constructor(
-        private readonly clock : Clock,
-        private readonly limit : number,
-        private readonly windowMs : number,
-    ) {}
+        clock : Clock,
+        limit : number,
+        windowMs : number,
+    ) {
+        this.clock = clock;
+        this.limit = limit;
+        this.windowMs = windowMs;
+    }
 
     /** True if the action is permitted at this time. A permitted action uses one unit of the limit. */
     tryAcquire() : boolean {

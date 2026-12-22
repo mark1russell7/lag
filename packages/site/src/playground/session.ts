@@ -168,6 +168,7 @@ function toText(value : unknown) : string {
  * snapshots and render them.
  */
 export class PlaygroundSession {
+    private readonly options : PlaygroundSessionOptions;
     private readonly listeners = new Set<() => void>();
     private readonly snapshotIntervalMs : number;
     private readonly windowMs : number;
@@ -191,7 +192,8 @@ export class PlaygroundSession {
     private log : LogRecord[] = [];
     private snapshot : PlaygroundSnapshot;
 
-    constructor(private readonly options : PlaygroundSessionOptions) {
+    constructor(options : PlaygroundSessionOptions) {
+        this.options = options;
         this.snapshotIntervalMs = options.snapshotIntervalMs ?? 500;
         this.windowMs = options.windowMs ?? 30_000;
         this.maxPoints = options.maxPoints ?? 300;

@@ -28,7 +28,7 @@ function cellText(value : unknown, column : DataTableColumn) : string {
 export function DataTable({ spec, label } : { spec : DataTableSpec; label : string }) {
     return (
         <ScrollTable label={label}>
-            <table className={styles.table}>
+            <table className={styles["table"]}>
                 {spec.caption ? <caption>{spec.caption}</caption> : null}
                 <thead>
                     <tr>
@@ -64,7 +64,7 @@ export function DataTableDisclosure({ spec, title, lazy = false } : DataTableDis
     const [open, setOpen] = useState(false);
     const show = !lazy || open;
     return (
-        <details className={styles.disclosure} onToggle={(event) => setOpen(event.currentTarget.open)}>
+        <details className={styles["disclosure"]} onToggle={(event) => setOpen(event.currentTarget.open)}>
             <summary>Show the data as a table</summary>
             {show ? <DataTable spec={typeof spec === "function" ? spec() : spec} label={`Data: ${title}`} /> : null}
         </details>

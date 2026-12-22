@@ -12,21 +12,21 @@ export function LatestRunCardDetail() {
     const source = useReportSource();
     const state = useAsync(() => source.listRuns(), [source]);
 
-    if (state.status === "loading") return <p className={styles.cardMeta} aria-busy="true">The newest run loads.</p>;
-    if (state.status === "error") return <p className={styles.cardMeta}>The list of runs did not load.</p>;
+    if (state.status === "loading") return <p className={styles["cardMeta"]} aria-busy="true">The newest run loads.</p>;
+    if (state.status === "error") return <p className={styles["cardMeta"]}>The list of runs did not load.</p>;
 
     const latest = sortRunsNewestFirst(state.value.runs)[0];
     if (!latest) {
-        return <p className={styles.cardMeta}>There are no results at this time. Use <code>pnpm results</code> to make them.</p>;
+        return <p className={styles["cardMeta"]}>There are no results at this time. Use <code>pnpm results</code> to make them.</p>;
     }
     return (
-        <div className={styles.cardDetail}>
-            <p className={styles.cardMeta}>Newest run: {formatDateTime(latest.createdAt)}</p>
-            <p className={styles.cardStatus}>
+        <div className={styles["cardDetail"]}>
+            <p className={styles["cardMeta"]}>Newest run: {formatDateTime(latest.createdAt)}</p>
+            <p className={styles["cardStatus"]}>
                 {/* A failed budget makes the run fail, also when all tests passed */}
                 <StatusIcon kind={runSummaryStatus(latest)} detail={runSummaryDetail(latest)} />
             </p>
-            <p className={styles.cardMeta}><Link to={`/results/${encodeURIComponent(latest.id)}`}>Open the newest run</Link></p>
+            <p className={styles["cardMeta"]}><Link to={`/results/${encodeURIComponent(latest.id)}`}>Open the newest run</Link></p>
         </div>
     );
 }

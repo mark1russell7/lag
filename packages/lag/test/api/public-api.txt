@@ -692,7 +692,7 @@ export type RequestIdleCallbackFn = (callback: (deadline: IdleDeadline) => void,
 
 ### dist/InpCalculator.d.ts#InpCalculator
 export declare class InpCalculator {
-    constructor(readInteractionCount?: (() => number | undefined) | undefined,
+    constructor(readInteractionCount?: () => number | undefined,
     baseline?: number);
     add(interactionId: number, duration: number): void;
     getInteractionCount(): number;
@@ -705,8 +705,7 @@ export declare class InpCalculator {
 
 ### dist/LagLogger.d.ts#LagLogger
 export declare class LagLogger {
-    constructor(
-    measurementIntervalMs: number, logger: Logger);
+    constructor(measurementIntervalMs: number, logger: Logger);
     addMeasurement({ value, attributes, intervalMs }: LagMeasurement): void;
 }
 
@@ -1058,8 +1057,7 @@ export type WorkerLagMeasurement = {
 
 ### dist/WorkerLagMonitor.d.ts#WorkerLagMonitor
 export declare class WorkerLagMonitor {
-    constructor(worker: WorkerLike, report: (measurement: WorkerLagMeasurement) => void, logger: Logger,
-    clock: AbsoluteClock, options: WorkerLagMonitorOptions);
+    constructor(worker: WorkerLike, report: (measurement: WorkerLagMeasurement) => void, logger: Logger, clock: AbsoluteClock, options: WorkerLagMonitorOptions);
     start(): void;
     setContext(attributes: Record<string, string>): void;
     stop(): void;

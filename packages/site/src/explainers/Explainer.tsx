@@ -14,13 +14,13 @@ export type ExplainerProps = {
 export function Explainer({ title, caption, badge = "Interactive", children } : ExplainerProps) {
     const titleId = useId();
     return (
-        <figure className={styles.explainer} aria-labelledby={titleId}>
-            <div className={`${styles.header} graph-paper`}>
-                <span className={styles.badge}>{badge}</span>
-                <p id={titleId} className={styles.title}>{title}</p>
+        <figure className={styles["explainer"]} aria-labelledby={titleId}>
+            <div className={`${styles["header"]} graph-paper`}>
+                <span className={styles["badge"]}>{badge}</span>
+                <p id={titleId} className={styles["title"]}>{title}</p>
             </div>
-            <div className={styles.body}>{children}</div>
-            <figcaption className={styles.caption}>{caption}</figcaption>
+            <div className={styles["body"]}>{children}</div>
+            <figcaption className={styles["caption"]}>{caption}</figcaption>
         </figure>
     );
 }

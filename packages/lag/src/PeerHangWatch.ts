@@ -188,6 +188,8 @@ export function isPeerMessage(value : unknown) : value is PeerMessage {
  * freezes it (`suspend()`), and opens it again after that (`resume()`).
  */
 export class PeerHangWatch {
+    private readonly deps : PeerHangWatchDeps;
+    private readonly options : PeerHangWatchOptions;
     /** The channel to the other pages. It is closed while the page is in the back/forward cache or frozen. */
     private channel : BroadcastChannelLike | undefined;
     private readonly peers = new Map<string, Peer>();
@@ -213,7 +215,9 @@ export class PeerHangWatch {
     /** The controller of the signal of the waiting lock requests. */
     private waits : AbortControllerLike | undefined;
 
-    constructor(private readonly deps : PeerHangWatchDeps, private readonly options : PeerHangWatchOptions) {
+    constructor(deps : PeerHangWatchDeps, options : PeerHangWatchOptions) {
+        this.deps = deps;
+        this.options = options;
         this.beatIntervalMs = options.beatIntervalMs ?? PEER_BEAT_INTERVAL_MS;
         this.thresholdMs = options.thresholdMs ?? PEER_HANG_THRESHOLD_MS;
         this.graceMs = options.graceMs ?? PEER_GRACE_MS;

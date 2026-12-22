@@ -27,13 +27,13 @@ export function LoadPanel({ session, snapshot } : LoadPanelProps) {
     const selectedProfile = PROFILES.find(candidate => candidate.id === profile);
 
     return (
-        <section className={styles.section} aria-labelledby="load-heading">
+        <section className={styles["section"]} aria-labelledby="load-heading">
             <h2 id="load-heading">Make load</h2>
-            <p className={styles.lead}>
+            <p className={styles["lead"]}>
                 Each button loads the main thread of this page. A button that blocks the main thread also makes a long
                 interaction and a long animation frame. The timeline below shows them.
             </p>
-            <ul className={styles.actions}>
+            <ul className={styles["actions"]}>
                 {LOAD_ACTIONS.map(action => (
                     <li key={action.id}>
                         <button
@@ -44,12 +44,12 @@ export function LoadPanel({ session, snapshot } : LoadPanelProps) {
                         >
                             {action.label}
                         </button>
-                        <span className={styles.actionText}>{action.description}</span>
+                        <span className={styles["actionText"]}>{action.description}</span>
                     </li>
                 ))}
             </ul>
 
-            <div className={styles.profile}>
+            <div className={styles["profile"]}>
                 <label htmlFor={selectId}>Workload profile</label>
                 <select
                     id={selectId}
@@ -74,14 +74,14 @@ export function LoadPanel({ session, snapshot } : LoadPanelProps) {
                         Start the profile for {PROFILE_SECONDS} s
                     </button>
                 )}
-                {selectedProfile ? <p className={styles.profileText}>{selectedProfile.description}</p> : null}
+                {selectedProfile ? <p className={styles["profileText"]}>{selectedProfile.description}</p> : null}
             </div>
 
-            <p className={styles.status} role="status">{activeText(snapshot)}</p>
+            <p className={styles["status"]} role="status">{activeText(snapshot)}</p>
 
             {snapshot.history.length > 0 ? (
-                <div className={styles.history}>
-                    <p className={styles.historyTitle}>Recent loads</p>
+                <div className={styles["history"]}>
+                    <p className={styles["historyTitle"]}>Recent loads</p>
                     <ol>
                         {snapshot.history.map(record => (
                             <li key={`${record.kind}-${record.id}-${record.startedAt}`}>

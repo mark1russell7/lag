@@ -19,7 +19,7 @@ function describe(error : unknown) : { title : string; text : string } {
 export function RouteError() {
     const { title, text } = describe(useRouteError());
     return (
-        <div className={styles.page} role="alert">
+        <div className={styles["page"]} role="alert">
             <title>{`Error – ${SITE_NAME}`}</title>
             <h1>{title}</h1>
             <p>{text}</p>

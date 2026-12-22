@@ -22,21 +22,21 @@ function SuiteSection({ group, expandAll } : { group : SuiteGroup; expandAll : b
     const headingId = useId();
     const { suite } = group;
     return (
-        <section className={styles.suite} aria-labelledby={headingId}>
-            <h2 id={headingId} className={styles.suiteTitle}>
+        <section className={styles["suite"]} aria-labelledby={headingId}>
+            <h2 id={headingId} className={styles["suiteTitle"]}>
                 <code>{suite.packageName}</code>: {suite.kind} tests in {suite.environment}
             </h2>
-            <p className={styles.suiteMeta}>
+            <p className={styles["suiteMeta"]}>
                 Suite <code>{suite.id}</code>. {countsText(group.counts)}. Duration {formatMs(suite.durationMs)}.
             </p>
             {group.files.map(file => (
-                <details key={file.file} className={styles.file} open={expandAll || file.counts.failed > 0}>
+                <details key={file.file} className={styles["file"]} open={expandAll || file.counts.failed > 0}>
                     <summary>
                         <code>{file.file}</code>
-                        <span className={styles.fileCounts}>{countsText(file.counts)}</span>
+                        <span className={styles["fileCounts"]}>{countsText(file.counts)}</span>
                     </summary>
                     <ScrollTable label={`Tests in ${file.file}`}>
-                        <table className={styles.table}>
+                        <table className={styles["table"]}>
                             <thead>
                                 <tr>
                                     <th scope="col">Status</th>
@@ -51,7 +51,7 @@ function SuiteSection({ group, expandAll } : { group : SuiteGroup; expandAll : b
                                         <th scope="row">
                                             {row.fullName}
                                             {row.failureMessages.length > 0 ? (
-                                                <pre className={styles.message}>{row.failureMessages.join("\n\n")}</pre>
+                                                <pre className={styles["message"]}>{row.failureMessages.join("\n\n")}</pre>
                                             ) : null}
                                         </th>
                                         <td data-align="right">{row.status === "passed" || row.status === "failed" ? formatMs(row.durationMs) : "–"}</td>
@@ -99,8 +99,8 @@ export function TestsView() {
 
     return (
         <>
-            <form className={styles.filters} role="search" aria-label="Filter the tests" onSubmit={(event) => event.preventDefault()}>
-                <div className={styles.field}>
+            <form className={styles["filters"]} role="search" aria-label="Filter the tests" onSubmit={(event) => event.preventDefault()}>
+                <div className={styles["field"]}>
                     <label htmlFor={queryId}>Name contains</label>
                     <input
                         id={queryId}
@@ -111,21 +111,21 @@ export function TestsView() {
                         onChange={(event) => update("q", event.target.value)}
                     />
                 </div>
-                <div className={styles.field}>
+                <div className={styles["field"]}>
                     <label htmlFor={statusId}>Status</label>
                     <select id={statusId} className="control" value={filter.status} onChange={(event) => update("status", event.target.value === "all" ? "" : event.target.value)}>
                         <option value="all">All</option>
                         {STATUS_ORDER.map(status => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}
                     </select>
                 </div>
-                <div className={styles.field}>
+                <div className={styles["field"]}>
                     <label htmlFor={envId}>Environment</label>
                     <select id={envId} className="control" value={environment} onChange={(event) => update("env", event.target.value)}>
                         <option value="">All</option>
                         {environments.map(name => <option key={name} value={name}>{name}</option>)}
                     </select>
                 </div>
-                <div className={styles.field}>
+                <div className={styles["field"]}>
                     <label htmlFor={suiteId}>Suite</label>
                     <select id={suiteId} className="control" value={suite} onChange={(event) => update("suite", event.target.value)}>
                         <option value="">All</option>
@@ -133,10 +133,10 @@ export function TestsView() {
                     </select>
                 </div>
             </form>
-            <p className={styles.resultCount} role="status">
+            <p className={styles["resultCount"]} role="status">
                 {filtered ? `${formatCount(shown, "test")} of ${total} match the filter.` : `${formatCount(total, "test")} in ${formatCount(run.suites.length, "suite")}.`}
             </p>
-            {groups.length === 0 ? <p className={styles.muted}>No test matches the filter.</p> : null}
+            {groups.length === 0 ? <p className={styles["muted"]}>No test matches the filter.</p> : null}
             {groups.map(group => <SuiteSection key={group.suite.id} group={group} expandAll={filtered} />)}
         </>
     );

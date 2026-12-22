@@ -25,6 +25,7 @@ const MAX_NESTING_LEVEL_FOR_REPEATING_TIMERS = 5;
  * moves also during a chain of messages.
  */
 export class SimulatedThread {
+    private readonly taskCostMs : number;
     /** The time of the virtual clock, in milliseconds. */
     now = 0;
     /** The extra delay of each timer, for example from the timer granularity of the system. */
@@ -66,7 +67,9 @@ export class SimulatedThread {
     /** The nesting level of the context: for a timer task, the level of its timer plus 1. Otherwise 0. */
     private nesting = 0;
 
-    constructor(private readonly taskCostMs = 0.01) {}
+    constructor(taskCostMs = 0.01) {
+        this.taskCostMs = taskCostMs;
+    }
 
     readonly setTimeout = (run : () => void, ms : number) : number => {
         const id = this.nextId++;

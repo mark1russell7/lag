@@ -11,6 +11,8 @@ import type { SpanIdentity, SpanOptions, SpanSink } from "./spans.js";
  * functions through dependency injection.
  */
 export class MacrotaskLagTestDriver {
+    public readonly intervalMs : number;
+    public readonly mockReport : Mock;
     public mockSetInterval = vi.fn().mockReturnValue(123);
     public mockSetTimeout = vi.fn().mockReturnValue(456);
     public mockClearInterval = vi.fn();
@@ -21,9 +23,12 @@ export class MacrotaskLagTestDriver {
 
 
     constructor(
-        public readonly intervalMs : number,
-        public readonly mockReport : Mock
-    ) {}
+        intervalMs : number,
+        mockReport : Mock
+    ) {
+        this.intervalMs = intervalMs;
+        this.mockReport = mockReport;
+    }
 
     /**
      * This method makes a monitor of `MonitorClass` with the mocks of the driver.

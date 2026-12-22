@@ -1,10 +1,12 @@
 /** A fixed-size buffer that keeps the newest items. A push to a full buffer drops the oldest item. */
 export class RingBuffer<T> {
+    readonly capacity : number;
     private readonly items : Array<T | undefined>;
     private start = 0;
     private count = 0;
 
-    constructor(readonly capacity : number) {
+    constructor(capacity : number) {
+        this.capacity = capacity;
         if (!Number.isInteger(capacity) || capacity < 1) {
             throw new RangeError("The capacity must be a positive integer.");
         }

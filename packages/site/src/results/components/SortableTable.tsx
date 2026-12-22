@@ -27,9 +27,9 @@ export type SortableTableProps<T, K extends string> = {
 
 function SortMark({ direction } : { direction : SortDirection | undefined }) {
     return (
-        <svg className={styles.mark} viewBox="0 0 12 12" aria-hidden="true" focusable="false" data-direction={direction}>
-            <path d="M3 5 6 2 9 5" fill="none" stroke="currentColor" strokeWidth="1.4" className={styles.up} />
-            <path d="M3 7 6 10 9 7" fill="none" stroke="currentColor" strokeWidth="1.4" className={styles.down} />
+        <svg className={styles["mark"]} viewBox="0 0 12 12" aria-hidden="true" focusable="false" data-direction={direction}>
+            <path d="M3 5 6 2 9 5" fill="none" stroke="currentColor" strokeWidth="1.4" className={styles["up"]} />
+            <path d="M3 7 6 10 9 7" fill="none" stroke="currentColor" strokeWidth="1.4" className={styles["down"]} />
         </svg>
     );
 }
@@ -44,7 +44,7 @@ export function SortableTable<T, K extends string>({ label, caption, columns, ro
 
     return (
         <ScrollTable label={label}>
-            <table className={styles.table}>
+            <table className={styles["table"]}>
                 {caption ? <caption>{caption}</caption> : null}
                 <thead>
                     <tr>
@@ -60,7 +60,7 @@ export function SortableTable<T, K extends string>({ label, caption, columns, ro
                                     {column.sortValue ? (
                                         <button
                                             type="button"
-                                            className={styles.sortButton}
+                                            className={styles["sortButton"]}
                                             onClick={() => setSort(current => nextSort(current, column.key, column.align === "right" ? "descending" : "ascending"))}
                                         >
                                             {column.label}

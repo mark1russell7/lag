@@ -116,25 +116,25 @@ export default function ProbeLoops() {
                 </>
             }
         >
-            <fieldset className={styles.controls}>
+            <fieldset className={styles["controls"]}>
                 <legend className="visually-hidden">The block and the heartbeat</legend>
-                <label className={styles.field} htmlFor={ids.start}>
-                    <span className={styles.fieldLabel}>Start of the block <span className={styles.fieldValue}>{formatMs(blockStart)}</span></span>
+                <label className={styles["field"]} htmlFor={ids.start}>
+                    <span className={styles["fieldLabel"]}>Start of the block <span className={styles["fieldValue"]}>{formatMs(blockStart)}</span></span>
                     <input id={ids.start} type="range" min={0} max={55_000} step={1_000} value={blockStart} onChange={event => setBlockStart(Number(event.target.value))} />
                 </label>
-                <label className={styles.field} htmlFor={ids.duration}>
-                    <span className={styles.fieldLabel}>Duration of the block <span className={styles.fieldValue}>{formatMs(duration)}</span></span>
+                <label className={styles["field"]} htmlFor={ids.duration}>
+                    <span className={styles["fieldLabel"]}>Duration of the block <span className={styles["fieldValue"]}>{formatMs(duration)}</span></span>
                     <input id={ids.duration} type="range" min={0} max={40_000} step={500} value={blockDuration} onChange={event => setBlockDuration(Number(event.target.value))} />
                 </label>
-                <label className={styles.field} htmlFor={ids.heartbeat}>
-                    <span className={styles.fieldLabel}>Heartbeat interval of the worker</span>
+                <label className={styles["field"]} htmlFor={ids.heartbeat}>
+                    <span className={styles["fieldLabel"]}>Heartbeat interval of the worker</span>
                     <select id={ids.heartbeat} className="control" value={heartbeatMs} onChange={event => setHeartbeatMs(Number(event.target.value))}>
                         {HEARTBEATS.map(interval => <option key={interval} value={interval}>{formatMs(interval)}</option>)}
                     </select>
                 </label>
             </fieldset>
 
-            <div ref={drawingRef} className={styles.drawing} role="img" aria-label={
+            <div ref={drawingRef} className={styles["drawing"]} role="img" aria-label={
                 `DriftLag gives ${closedStatistics.count} windows, and ${closedStatistics.longCount} of them shows the block. `
                 + `The worker sends ${openStatistics.count} heartbeats, and ${openStatistics.longCount} of them wait 1 s or more.`
             }>
@@ -149,7 +149,7 @@ export default function ProbeLoops() {
                 />
             </div>
 
-            <div className={styles.tableBlock}>
+            <div className={styles["tableBlock"]}>
                 <DataTable
                     label="The statistics of the two probes"
                     spec={{
@@ -164,7 +164,7 @@ export default function ProbeLoops() {
                 />
             </div>
 
-            <div className={styles.readout}>
+            <div className={styles["readout"]}>
                 <p>
                     An event at a random time of the minute waits {formatMs(randomEventDelay(scenario))} on average. The mean of the
                     heartbeats is {openStatistics.mean === undefined ? "–" : formatMs(openStatistics.mean)}. The 95th percentile of

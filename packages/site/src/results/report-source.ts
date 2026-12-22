@@ -85,10 +85,16 @@ export class HttpReportSource implements ReportSource {
 
 /** Results in memory, for tests and for the sample data. */
 export class MemoryReportSource implements ReportSource {
+    private readonly index : RunIndex;
+    private readonly runs : Readonly<Record<string, RunReport>>;
+
     constructor(
-        private readonly index : RunIndex,
-        private readonly runs : Readonly<Record<string, RunReport>>,
-    ) {}
+        index : RunIndex,
+        runs : Readonly<Record<string, RunReport>>,
+    ) {
+        this.index = index;
+        this.runs = runs;
+    }
 
     /** This function makes the index from the runs, as the collector does. */
     static fromRuns(runs : ReadonlyArray<{ file : string; report : RunReport }>) : MemoryReportSource {

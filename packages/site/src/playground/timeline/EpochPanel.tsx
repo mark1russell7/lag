@@ -90,7 +90,7 @@ const SignalChart = memo(function SignalChart({ spec, rows, before, after, align
     const peak = withValues.reduce<Row | undefined>((best, row) => (!best || row.mean > best.mean ? row : best), undefined);
     const description = `${spec.description} The time 0 is the ${alignLabel} of each block.${peak ? ` The highest mean is ${formatMs(peak.mean)}, at ${formatNumber(peak.center, 2)} s.` : ""}`;
     return (
-        <div className={styles.multiple}>
+        <div className={styles["multiple"]}>
             <PlotFigure
                 title={spec.title}
                 description={description}
@@ -137,7 +137,7 @@ const SignalChart = memo(function SignalChart({ spec, rows, before, after, align
                 }}
             />
             {/* The note keeps its line also without text, so that the panel does not change its height */}
-            <p className={styles.chartNote}>{hasBlocks && withValues.length === 0 ? spec.emptyText : "\u00A0"}</p>
+            <p className={styles["chartNote"]}>{hasBlocks && withValues.length === 0 ? spec.emptyText : "\u00A0"}</p>
         </div>
     );
 }, (previous, next) => previous.dataKey === next.dataKey && previous.spec === next.spec && previous.hasBlocks === next.hasBlocks);
@@ -163,15 +163,15 @@ export function EpochPanel({ model } : { model : TimelineModel }) {
     const withHang = episodes.filter(episode => episode.sources.includes("hang")).length;
 
     return (
-        <section className={styles.panel} aria-labelledby={`${baseId}-heading`}>
-            <h3 id={`${baseId}-heading`} className={styles.heading}>Hang-aligned averages</h3>
-            <p className={styles.lead}>
+        <section className={styles["panel"]} aria-labelledby={`${baseId}-heading`}>
+            <h3 id={`${baseId}-heading`} className={styles["heading"]}>Hang-aligned averages</h3>
+            <p className={styles["lead"]}>
                 Each long block of the main thread is one epoch: a frame that blocks for {MIN_BLOCKING_MS} ms or more, a hang
                 or a stall. The charts put the {alignLabel} of each block at 0 s, and they show the mean of all blocks. The band is
                 the 95% confidence interval of the mean.
             </p>
-            <div className={styles.controls}>
-                <fieldset className={styles.segmented}>
+            <div className={styles["controls"]}>
+                <fieldset className={styles["segmented"]}>
                     <legend>Time 0</legend>
                     {(["start", "end"] as const).map(option => (
                         <label key={option}>
@@ -180,19 +180,19 @@ export function EpochPanel({ model } : { model : TimelineModel }) {
                         </label>
                     ))}
                 </fieldset>
-                <p className={styles.count} role="status">
+                <p className={styles["count"]} role="status">
                     {episodes.length === 0
                         ? "No long blocks yet."
                         : `${episodes.length} ${episodes.length === 1 ? "block" : "blocks"}: ${withFrame} with a long frame, ${withHang} with a hang.`}
                 </p>
             </div>
-            <p className={styles.empty}>
+            <p className={styles["empty"]}>
                 {episodes.length === 0
                     ? "Select \u201CBlock for 200 ms\u201D, \u201CBlock for 800 ms\u201D or a workload profile. Each block adds one epoch."
                     : "Each new block adds one epoch, and the averages become more certain."}
             </p>
             {/* The charts show also without blocks, thus the panel keeps its height when the first block comes */}
-            <div className={styles.multiples}>
+            <div className={styles["multiples"]}>
                 {SIGNALS.map((spec, index) => (
                     <SignalChart
                         key={spec.signal}

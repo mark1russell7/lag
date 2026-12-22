@@ -69,8 +69,11 @@ function createFakeBrowser() {
     type ObserverCallback = (list : PerformanceEntryList, observer : PerformanceObserverInstance) => void;
     const observers = new Map<FakePerformanceObserver, { type : string; callback : ObserverCallback }>();
     class FakePerformanceObserver implements PerformanceObserverInstance {
+        private readonly callback : ObserverCallback;
         static readonly supportedEntryTypes = ["long-animation-frame", "event", "first-input", "layout-shift", "paint", "largest-contentful-paint"];
-        constructor(private readonly callback : ObserverCallback) {}
+        constructor(callback : ObserverCallback) {
+            this.callback = callback;
+        }
         observe({ type } : { type : string }) {
             observers.set(this, { type, callback : this.callback });
         }
@@ -100,7 +103,11 @@ function createFakeBrowser() {
     // FinalizationRegistry: gc() collects everything registered so far
     let registered : Array<() => void> = [];
     class FakeFinalizationRegistry<T> {
-        constructor(private readonly cleanup : (held : T) => void) {}
+        private readonly cleanup : (held : T) => void;
+
+        constructor(cleanup : (held : T) => void) {
+            this.cleanup = cleanup;
+        }
         register(_target : object, held : T) { registered.push(() => this.cleanup(held)); }
         unregister() {}
     }

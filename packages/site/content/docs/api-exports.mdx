@@ -624,7 +624,7 @@ type IdleMeasurement = {
 };
 
 class InpCalculator {
-    constructor(readInteractionCount?: (() => number | undefined) | undefined,
+    constructor(readInteractionCount?: () => number | undefined,
     baseline?: number);
     add(interactionId: number, duration: number): void;
     getInteractionCount(): number;
@@ -653,8 +653,7 @@ type IntersectionObserverInit = new (callback: (entries: readonly IntersectionEn
 const LIVENESS_BUFFER_BYTES = 4;
 
 class LagLogger {
-    constructor(
-    measurementIntervalMs: number, logger: Logger);
+    constructor(measurementIntervalMs: number, logger: Logger);
     addMeasurement({ value, attributes, intervalMs }: LagMeasurement): void;
 }
 
@@ -1620,8 +1619,7 @@ type WorkerLagMeasurement = {
 };
 
 class WorkerLagMonitor {
-    constructor(worker: WorkerLike, report: (measurement: WorkerLagMeasurement) => void, logger: Logger,
-    clock: AbsoluteClock, options: WorkerLagMonitorOptions);
+    constructor(worker: WorkerLike, report: (measurement: WorkerLagMeasurement) => void, logger: Logger, clock: AbsoluteClock, options: WorkerLagMonitorOptions);
     start(): void;
     setContext(attributes: Record<string, string>): void;
     stop(): void;

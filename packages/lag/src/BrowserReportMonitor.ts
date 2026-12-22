@@ -55,16 +55,24 @@ function readBody(body : unknown) : Omit<BrowserReport, "type"> {
  * The monitor does not get the reports during a stop.
  */
 export class BrowserReportMonitor {
+    private readonly report : (report : BrowserReport) => void;
+    private readonly logger : Logger;
+    private readonly ReportingObserverCtor : ReportingObserverInit;
+    private readonly types : readonly BrowserReportType[];
     private observer : ReportingObserverInstance | undefined;
     /** True after the first observer started: the buffer has no new reports for the monitor. */
     private observedBuffer = false;
 
     constructor(
-        private readonly report : (report : BrowserReport) => void,
-        private readonly logger : Logger,
-        private readonly ReportingObserverCtor : ReportingObserverInit,
-        private readonly types : readonly BrowserReportType[] = DEFAULT_TYPES,
+        report : (report : BrowserReport) => void,
+        logger : Logger,
+        ReportingObserverCtor : ReportingObserverInit,
+        types : readonly BrowserReportType[] = DEFAULT_TYPES,
     ) {
+        this.report = report;
+        this.logger = logger;
+        this.ReportingObserverCtor = ReportingObserverCtor;
+        this.types = types;
         this.start();
     }
 

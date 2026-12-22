@@ -73,27 +73,27 @@ export function MotionLanes({ playing } : { playing : boolean }) {
     }, [running]);
 
     return (
-        <div ref={rootRef} className={styles.motion} data-playing={running ? "" : undefined}>
-            <div className={styles.motionLane}>
-                <span className={styles.motionLabel}>Main thread <span className={styles.motionApi}>requestAnimationFrame</span></span>
-                <span className={styles.motionTrack}>
-                    <span className={styles.motionRail}>
-                        <span ref={mainRef} className={styles.motionRunner} aria-hidden="true"><span className={styles.dot} /></span>
+        <div ref={rootRef} className={styles["motion"]} data-playing={running ? "" : undefined}>
+            <div className={styles["motionLane"]}>
+                <span className={styles["motionLabel"]}>Main thread <span className={styles["motionApi"]}>requestAnimationFrame</span></span>
+                <span className={styles["motionTrack"]}>
+                    <span className={styles["motionRail"]}>
+                        <span ref={mainRef} className={styles["motionRunner"]} aria-hidden="true"><span className={styles["dot"]} /></span>
                     </span>
-                    <span ref={lostRef} className={styles.lost} role="status" />
+                    <span ref={lostRef} className={styles["lost"]} role="status" />
                 </span>
             </div>
-            <div className={styles.motionLane}>
-                <span className={styles.motionLabel}>Compositor <span className={styles.motionApi}>CSS animation</span></span>
-                <span className={styles.motionTrack}>
-                    <span className={styles.motionRail}>
+            <div className={styles["motionLane"]}>
+                <span className={styles["motionLabel"]}>Compositor <span className={styles["motionApi"]}>CSS animation</span></span>
+                <span className={styles["motionTrack"]}>
+                    <span className={styles["motionRail"]}>
                         <span
                             key={delayMs}
-                            className={`${styles.motionRunner} ${styles.compositor}`}
+                            className={`${styles["motionRunner"]} ${styles["compositor"]}`}
                             style={{ animationDelay : `${delayMs.toFixed(0)}ms`, animationDuration : `${SWEEP_MS}ms` }}
                             aria-hidden="true"
                         >
-                            <span className={styles.dot} />
+                            <span className={styles["dot"]} />
                         </span>
                     </span>
                 </span>

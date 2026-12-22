@@ -64,6 +64,10 @@ const DEFAULT_POLL_INTERVAL_MS = 5;
  * the beat of `DriftLag`. Stop it while the page is hidden.
  */
 export class LivenessWatcher {
+    private readonly onBlock : (block : LivenessBlock) => void;
+    private readonly clock : Clock;
+    private readonly setIntervalFn : SetIntervalFn;
+    private readonly clearIntervalFn : ClearIntervalFn;
     private handle : number | undefined;
     private lastValue = 0;
     private lastChangeAt = 0;
@@ -74,12 +78,16 @@ export class LivenessWatcher {
 
     constructor(
         buffer : SharedArrayBuffer,
-        private readonly onBlock : (block : LivenessBlock) => void,
-        private readonly clock : Clock,
-        private readonly setIntervalFn : SetIntervalFn,
-        private readonly clearIntervalFn : ClearIntervalFn,
+        onBlock : (block : LivenessBlock) => void,
+        clock : Clock,
+        setIntervalFn : SetIntervalFn,
+        clearIntervalFn : ClearIntervalFn,
         options : LivenessWatcherOptions = {},
     ) {
+        this.onBlock = onBlock;
+        this.clock = clock;
+        this.setIntervalFn = setIntervalFn;
+        this.clearIntervalFn = clearIntervalFn;
         this.counter = new Int32Array(buffer);
         this.thresholdMs = options.thresholdMs ?? DEFAULT_THRESHOLD_MS;
         this.pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;

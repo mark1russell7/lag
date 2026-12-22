@@ -8,6 +8,10 @@ import type {
 } from "./perf-types.js";
 
 export abstract class ObserverMonitor {
+    protected readonly entryType : string;
+    protected readonly logger : Logger;
+    private readonly PerformanceObserverCtor : PerformanceObserverInit;
+    private readonly observeOptions : PerformanceObserverOptions;
     private observer : PerformanceObserverInstance | undefined;
     /**
      * True after the first entries reached the subclass. The browser keeps
@@ -31,11 +35,15 @@ export abstract class ObserverMonitor {
      * before the construction of the subclass is complete.
      */
     constructor(
-        protected readonly entryType : string,
-        protected readonly logger : Logger,
-        private readonly PerformanceObserverCtor : PerformanceObserverInit,
-        private readonly observeOptions : PerformanceObserverOptions = {},
+        entryType : string,
+        logger : Logger,
+        PerformanceObserverCtor : PerformanceObserverInit,
+        observeOptions : PerformanceObserverOptions = {},
     ) {
+        this.entryType = entryType;
+        this.logger = logger;
+        this.PerformanceObserverCtor = PerformanceObserverCtor;
+        this.observeOptions = observeOptions;
         this.start();
     }
 

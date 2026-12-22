@@ -6,11 +6,14 @@ import type { EventLoopLagAttributes } from "./types.js";
 const MEASUREMENT_INTERVAL = highFrequencyLagIntervalMs;
 
 class TestDriver {
+    public monitor : LagLogger;
     public reportSamples = lagLoggingIntervalMs / MEASUREMENT_INTERVAL;
     public shortSamples = shortLagDuration / MEASUREMENT_INTERVAL;
     public longSamples = longLagDuration / MEASUREMENT_INTERVAL;
 
-    constructor(public monitor : LagLogger) {}
+    constructor(monitor : LagLogger) {
+        this.monitor = monitor;
+    }
 
     /** This method adds `count` measurements. The lag of each one is `utilizationPercent` of its interval. */
     add(utilizationPercent : number, count : number, attributes? : EventLoopLagAttributes) : void {

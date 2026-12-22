@@ -28,6 +28,10 @@ const ALIGNED_MARGIN_MS = 1;
  * synchronization is a new chance to measure while the main thread is idle.
  */
 export class WorkerClockSync {
+    private readonly sendRequest : (id : number) => void;
+    private readonly nowAbsolute : () => number;
+    private readonly onResult : (result : ClockSyncResult) => void;
+    private readonly sampleCount : number;
     private nextId = 1;
     private sentAt = new Map<number, number>();
     private samples : ClockSyncResult[] = [];
@@ -35,11 +39,16 @@ export class WorkerClockSync {
     private result : ClockSyncResult | undefined;
 
     constructor(
-        private readonly sendRequest : (id : number) => void,
-        private readonly nowAbsolute : () => number,
-        private readonly onResult : (result : ClockSyncResult) => void,
-        private readonly sampleCount : number = DEFAULT_SAMPLES,
-    ) {}
+        sendRequest : (id : number) => void,
+        nowAbsolute : () => number,
+        onResult : (result : ClockSyncResult) => void,
+        sampleCount : number = DEFAULT_SAMPLES,
+    ) {
+        this.sendRequest = sendRequest;
+        this.nowAbsolute = nowAbsolute;
+        this.onResult = onResult;
+        this.sampleCount = sampleCount;
+    }
 
     /**
      * This method starts a new synchronization. It discards an unfinished

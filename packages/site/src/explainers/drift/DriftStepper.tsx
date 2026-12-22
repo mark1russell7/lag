@@ -156,37 +156,37 @@ export default function DriftStepper() {
                 </>
             }
         >
-            <fieldset className={styles.controls}>
+            <fieldset className={styles["controls"]}>
                 <legend className="visually-hidden">The scenario</legend>
-                <label className={styles.field} htmlFor={ids.system}>
-                    <span className={styles.fieldLabel}>Browser and system: the length of one idle step</span>
+                <label className={styles["field"]} htmlFor={ids.system}>
+                    <span className={styles["fieldLabel"]}>Browser and system: the length of one idle step</span>
                     <select id={ids.system} className="control" value={systemId} onChange={event => setSystemId(event.target.value as SystemId)}>
                         {SYSTEMS.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.label}</option>)}
                     </select>
                 </label>
-                <label className={styles.field} htmlFor={ids.start}>
-                    <span className={styles.fieldLabel}>Start of the long task <span className={styles.fieldValue}>{blockStart} ms</span></span>
+                <label className={styles["field"]} htmlFor={ids.start}>
+                    <span className={styles["fieldLabel"]}>Start of the long task <span className={styles["fieldValue"]}>{blockStart} ms</span></span>
                     <input id={ids.start} type="range" min={0} max={250} step={1} value={blockStart} onChange={event => setBlockStart(Number(event.target.value))} />
                 </label>
-                <label className={styles.field} htmlFor={ids.duration}>
-                    <span className={styles.fieldLabel}>Duration of the long task <span className={styles.fieldValue}>{blockDuration} ms</span></span>
+                <label className={styles["field"]} htmlFor={ids.duration}>
+                    <span className={styles["fieldLabel"]}>Duration of the long task <span className={styles["fieldValue"]}>{blockDuration} ms</span></span>
                     <input id={ids.duration} type="range" min={0} max={250} step={5} value={blockDuration} onChange={event => setBlockDuration(Number(event.target.value))} />
                 </label>
-                <label className={styles.check}>
+                <label className={styles["check"]}>
                     <input type="checkbox" checked={calibrated} onChange={event => setCalibrated(event.target.checked)} />
                     Subtract the calibrated baseline
                 </label>
             </fieldset>
 
-            <div ref={drawingRef} className={styles.drawing} role="img" aria-label={
+            <div ref={drawingRef} className={styles["drawing"]} role="img" aria-label={
                 `${result.steps.length} timer steps in ${WINDOWS} windows. The long task from ${blockStart} ms to ${blockStart + blockDuration} ms delays `
                 + `${result.steps.filter(step => step.delayed).length} step. The windows report ${result.windows.map(window => signedMs(window.lagMs)).join(", ")} of lag.`
             }>
                 <Drawing result={result} block={block} width={width} />
             </div>
 
-            <div className={styles.readout} data-tone={calibrated ? undefined : "mark"}>
-                <p className={styles.formula}>
+            <div className={styles["readout"]} data-tone={calibrated ? undefined : "mark"}>
+                <p className={styles["formula"]}>
                     Window {worst.index + 1}: {ms1(formula.duration)} − {ms1(formula.idle)} ({worst.steps} steps × {formatNumber(result.baselineMs, 2)} ms) = {ms1(formula.duration - formula.idle)}
                 </p>
                 {calibrated ? (
@@ -202,14 +202,14 @@ export default function DriftStepper() {
                 )}
             </div>
 
-            <dl className={styles.stats}>
+            <dl className={styles["stats"]}>
                 <div><dt>Steps in each window</dt><dd>{result.stepsPerWindow}</dd></div>
                 <div><dt>Baseline step</dt><dd>{formatNumber(result.baselineMs, 2)} ms</dd></div>
                 <div data-tone="mark"><dt>Lag of all windows</dt><dd>{signedMs(totalLag)}</dd></div>
                 <div><dt>Blocked time</dt><dd>{formatMs(blocked)}</dd></div>
             </dl>
 
-            <div className={styles.tableBlock}>
+            <div className={styles["tableBlock"]}>
                 <DataTableDisclosure
                     title="DriftLag windows"
                     spec={{

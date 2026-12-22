@@ -32,8 +32,10 @@ function createSpecReporting() {
     const buffer : ReportLike[] = [];
     const connected = new Set<{ deliver : (reports : ReportLike[]) => void }>();
     class SpecReportingObserver {
+        private readonly options : { buffered? : boolean } | undefined;
         private readonly entry : { deliver : (reports : ReportLike[]) => void };
-        constructor(callback : (reports : ReportLike[]) => void, private readonly options? : { buffered? : boolean }) {
+        constructor(callback : (reports : ReportLike[]) => void, options? : { buffered? : boolean }) {
+            this.options = options;
             this.entry = { deliver : callback };
         }
         observe() {

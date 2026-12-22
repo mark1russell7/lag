@@ -57,10 +57,10 @@ export function CoverageView() {
 
     return (
         <>
-            <section className={styles.block} aria-labelledby="coverage-packages">
+            <section className={styles["block"]} aria-labelledby="coverage-packages">
                 <h2 id="coverage-packages">Coverage by package</h2>
-                <div className={styles.filters}>
-                    <div className={styles.field}>
+                <div className={styles["filters"]}>
+                    <div className={styles["field"]}>
                         <label htmlFor={metricId}>Metric in the chart</label>
                         <select id={metricId} className="control" value={metric} onChange={(event) => setMetric(event.target.value as CoverageMetric)}>
                             {COVERAGE_METRICS.map(key => <option key={key} value={key}>{COVERAGE_LABELS[key]}</option>)}
@@ -88,11 +88,11 @@ export function CoverageView() {
                 />
             </section>
 
-            <section className={styles.block} aria-labelledby="coverage-files">
+            <section className={styles["block"]} aria-labelledby="coverage-files">
                 <h2 id="coverage-files">Coverage by file</h2>
-                <p className={styles.lead}>Select a column header to sort the table. The lowest line coverage is first.</p>
-                <div className={styles.filters}>
-                    <div className={styles.field}>
+                <p className={styles["lead"]}>Select a column header to sort the table. The lowest line coverage is first.</p>
+                <div className={styles["filters"]}>
+                    <div className={styles["field"]}>
                         <label htmlFor={packageId}>Package</label>
                         <select id={packageId} className="control" value={packageName} onChange={(event) => setPackageName(event.target.value)}>
                             <option value="">All</option>

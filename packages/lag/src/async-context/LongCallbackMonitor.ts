@@ -78,6 +78,8 @@ function nameOf(callback : Function) : string {
  * The constructor adds the hook. `stop()` removes it.
  */
 export class LongCallbackMonitor {
+    private readonly report : (callback : LongCallback) => void;
+    private readonly logger : Logger;
     /** The starts of the open callbacks: the innermost callback is the last. */
     // Stryker disable next-line ArrayDeclaration: an equivalent mutant. Only an `after` without a `before` can read a first element, and its duration is not a number.
     private readonly starts : number[] = [];
@@ -88,11 +90,13 @@ export class LongCallbackMonitor {
 
     constructor(
         addCallbackHook : AddCallbackHookFn,
-        private readonly report : (callback : LongCallback) => void,
+        report : (callback : LongCallback) => void,
         clock : Clock,
-        private readonly logger : Logger,
+        logger : Logger,
         options : LongCallbackOptions = {},
     ) {
+        this.report = report;
+        this.logger = logger;
         this.thresholdMs = options.thresholdMs ?? LONG_CALLBACK_THRESHOLD_MS;
         this.operation = options.operation;
         // The hook operates around each callback of the page. For a short callback, it only reads

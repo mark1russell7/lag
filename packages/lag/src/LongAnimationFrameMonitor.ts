@@ -29,12 +29,15 @@ export type LoafReport = {
 };
 
 export class LongAnimationFrameMonitor extends ObserverMonitor {
+    private readonly report : (entry : LoafReport) => void;
+
     constructor(
-        private readonly report : (entry : LoafReport) => void,
+        report : (entry : LoafReport) => void,
         logger : Logger,
         PerformanceObserverCtor : PerformanceObserverInit,
     ) {
         super("long-animation-frame", logger, PerformanceObserverCtor);
+        this.report = report;
     }
 
     protected processEntry(entry : PerformanceEntryLike) : void {

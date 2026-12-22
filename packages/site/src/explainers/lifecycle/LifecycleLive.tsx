@@ -114,7 +114,7 @@ function Legend() {
     const colors = useThemeColors();
     const hatch = useId();
     return (
-        <ul className={styles.legend} aria-label="The colors of the states">
+        <ul className={styles["legend"]} aria-label="The colors of the states">
             {LIFECYCLE_STATES.map(({ state }) => {
                 const { fill, stroke } = fillOf(state, colors, hatch);
                 return (
@@ -166,43 +166,43 @@ export default function LifecycleLive() {
                 </>
             }
         >
-            <div className={styles.root}>
-                <p className={styles.instructions}>
+            <div className={styles["root"]}>
+                <p className={styles["instructions"]}>
                     Select another window, or another tab, and then come back. Each change of the focus or the visibility is a transition.
                 </p>
-                <ol className={styles.states} aria-label="The states of the tracker">
+                <ol className={styles["states"]} aria-label="The states of the tracker">
                     {LIFECYCLE_STATES.map(({ state, meaning }) => (
-                        <li key={state} className={styles.state} data-current={state === current ? "true" : undefined} aria-current={state === current ? "step" : undefined}>
-                            <span className={styles.stateName}>{state}</span>
-                            <span className={styles.stateMeaning}>{meaning}</span>
-                            {state === current ? <span className={styles.here}>This tab</span> : null}
-                            {totals && totals[state] > 0 ? <span className={styles.stateTime}>{formatMs(totals[state])} in the last minute</span> : null}
+                        <li key={state} className={styles["state"]} data-current={state === current ? "true" : undefined} aria-current={state === current ? "step" : undefined}>
+                            <span className={styles["stateName"]}>{state}</span>
+                            <span className={styles["stateMeaning"]}>{meaning}</span>
+                            {state === current ? <span className={styles["here"]}>This tab</span> : null}
+                            {totals && totals[state] > 0 ? <span className={styles["stateTime"]}>{formatMs(totals[state])} in the last minute</span> : null}
                         </li>
                     ))}
                 </ol>
 
                 {observation ? (
                     <>
-                        <p className={styles.last}>
+                        <p className={styles["last"]}>
                             {last ? (
                                 <>Last transition: <code>{last.from}</code> → <code>{last.to}</code> by <code>{last.trigger}</code>, at {seconds(last.timestamp)}.</>
                             ) : (
                                 <>No transitions yet. The state at the start was <code>{observation.initial}</code>.</>
                             )}
                         </p>
-                        <div ref={stripRef} className={explainerStyles.drawing} role="img" aria-label={
+                        <div ref={stripRef} className={explainerStyles["drawing"]} role="img" aria-label={
                             `The states of this tab in the last ${Math.round(Math.min(WINDOW_MS, now - observation.from) / 1000)} s: `
                             + LIFECYCLE_STATES.filter(({ state }) => (totals?.[state] ?? 0) > 0).map(({ state }) => `${state} ${formatMs(totals?.[state] ?? 0)}`).join(", ")
                         }>
                             <Strip observation={observation} now={now} width={width} />
                         </div>
                         <Legend />
-                        <dl className={explainerStyles.stats}>
+                        <dl className={explainerStyles["stats"]}>
                             <div><dt><code>document.visibilityState</code></dt><dd>{reads?.visibilityState ?? "–"}</dd></div>
                             <div><dt><code>document.hasFocus()</code></dt><dd>{reads ? String(reads.hasFocus) : "–"}</dd></div>
                             <div data-tone="accent"><dt><code>getState()</code></dt><dd>{current}</dd></div>
                         </dl>
-                        <div className={explainerStyles.tableBlock}>
+                        <div className={explainerStyles["tableBlock"]}>
                             <DataTable
                                 label="The newest transitions"
                                 spec={{
@@ -226,7 +226,7 @@ export default function LifecycleLive() {
                         </div>
                     </>
                 ) : (
-                    <p className={styles.last}>The live state shows when the page operates in your browser.</p>
+                    <p className={styles["last"]}>The live state shows when the page operates in your browser.</p>
                 )}
             </div>
         </Explainer>

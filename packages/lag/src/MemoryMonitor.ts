@@ -51,6 +51,13 @@ const DEFAULT_INTERVAL_MS = 30_000;
  * slow increase of `usedBytes` can show a leak.
  */
 export class MemoryMonitor {
+    private readonly intervalMs : number;
+    private readonly source : MemorySource;
+    private readonly report : (measurement : MemoryMeasurement) => void;
+    private readonly logger : Logger;
+    private readonly setIntervalFn : SetIntervalFn;
+    private readonly clearIntervalFn : ClearIntervalFn;
+    private readonly clock : Clock;
     private handle : number | undefined;
     private started = false;
     /** The modern API can take many seconds, because it waits for a GC. Thus, the samples must not overlap. */
@@ -64,14 +71,21 @@ export class MemoryMonitor {
     private run = 0;
 
     constructor(
-        private readonly intervalMs : number,
-        private readonly source : MemorySource,
-        private readonly report : (measurement : MemoryMeasurement) => void,
-        private readonly logger : Logger,
-        private readonly setIntervalFn : SetIntervalFn,
-        private readonly clearIntervalFn : ClearIntervalFn,
-        private readonly clock : Clock,
+        intervalMs : number,
+        source : MemorySource,
+        report : (measurement : MemoryMeasurement) => void,
+        logger : Logger,
+        setIntervalFn : SetIntervalFn,
+        clearIntervalFn : ClearIntervalFn,
+        clock : Clock,
     ) {
+        this.intervalMs = intervalMs;
+        this.source = source;
+        this.report = report;
+        this.logger = logger;
+        this.setIntervalFn = setIntervalFn;
+        this.clearIntervalFn = clearIntervalFn;
+        this.clock = clock;
         this.start();
     }
 

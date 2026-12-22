@@ -80,6 +80,13 @@ type Reading = { skew : number; monotonic : number };
  * change of the wall clock does not affect them.
  */
 export class ClockDriftMonitor {
+    private readonly report : (sample : ClockDriftSample) => void;
+    private readonly onJump : (jump : ClockJump) => void;
+    private readonly logger : Logger;
+    private readonly clock : AbsoluteClock;
+    private readonly wallClock : WallClock;
+    private readonly setIntervalFn : SetIntervalFn;
+    private readonly clearIntervalFn : ClearIntervalFn;
     private handle : number | undefined;
     private last : Reading | undefined;
     private readonly intervalMs : number;
@@ -88,15 +95,22 @@ export class ClockDriftMonitor {
     private readonly suspendMinMs : number;
 
     constructor(
-        private readonly report : (sample : ClockDriftSample) => void,
-        private readonly onJump : (jump : ClockJump) => void,
-        private readonly logger : Logger,
-        private readonly clock : AbsoluteClock,
-        private readonly wallClock : WallClock,
-        private readonly setIntervalFn : SetIntervalFn,
-        private readonly clearIntervalFn : ClearIntervalFn,
+        report : (sample : ClockDriftSample) => void,
+        onJump : (jump : ClockJump) => void,
+        logger : Logger,
+        clock : AbsoluteClock,
+        wallClock : WallClock,
+        setIntervalFn : SetIntervalFn,
+        clearIntervalFn : ClearIntervalFn,
         options : ClockDriftOptions = {},
     ) {
+        this.report = report;
+        this.onJump = onJump;
+        this.logger = logger;
+        this.clock = clock;
+        this.wallClock = wallClock;
+        this.setIntervalFn = setIntervalFn;
+        this.clearIntervalFn = clearIntervalFn;
         this.intervalMs = options.intervalMs ?? 1_000;
         this.minJumpMs = options.minJumpMs ?? 50;
         this.jumpRate = options.jumpRate ?? 0.03;

@@ -24,20 +24,20 @@ export function ProofStrip() {
     }, [source]);
 
     if (state.status === "loading") {
-        return <div className={styles.proof} aria-busy="true"><p className={styles.proofLoading}>The test results load.</p></div>;
+        return <div className={styles["proof"]} aria-busy="true"><p className={styles["proofLoading"]}>The test results load.</p></div>;
     }
     const numbers = state.status === "ready" ? state.value : undefined;
     const runPath = numbers ? `/results/${encodeURIComponent(numbers.runId)}` : "/results";
 
     return (
-        <section className={styles.proof} aria-labelledby="proof-title">
+        <section className={styles["proof"]} aria-labelledby="proof-title">
             <h2 id="proof-title" className="visually-hidden">The evidence</h2>
-            <dl className={styles.proofList}>
+            <dl className={styles["proofList"]}>
                 {numbers ? (
-                    <div className={styles.proofItem}>
+                    <div className={styles["proofItem"]}>
                         <dt>Tests in the newest run</dt>
-                        <dd className={styles.proofValue}>{formatNumber(numbers.passed, 0)}</dd>
-                        <dd className={styles.proofText}>
+                        <dd className={styles["proofValue"]}>{formatNumber(numbers.passed, 0)}</dd>
+                        <dd className={styles["proofText"]}>
                             {numbers.failed > 0
                                 ? <StatusIcon kind="failed" detail={`: ${formatCount(numbers.failed, "test")}`} />
                                 : <StatusIcon kind="passed" />}
@@ -46,32 +46,32 @@ export function ProofStrip() {
                     </div>
                 ) : null}
                 {numbers && numbers.browsers.length > 0 ? (
-                    <div className={styles.proofItem}>
+                    <div className={styles["proofItem"]}>
                         <dt>Browser setups</dt>
-                        <dd className={styles.proofValue}>{numbers.browsers.length}</dd>
-                        <dd className={styles.proofText}>{numbers.browsers.join(", ")}</dd>
+                        <dd className={styles["proofValue"]}>{numbers.browsers.length}</dd>
+                        <dd className={styles["proofText"]}>{numbers.browsers.join(", ")}</dd>
                     </div>
                 ) : null}
                 {numbers?.mutationScore !== undefined ? (
-                    <div className={styles.proofItem}>
+                    <div className={styles["proofItem"]}>
                         <dt>Mutation score</dt>
-                        <dd className={styles.proofValue}>{formatPercent(numbers.mutationScore)}</dd>
-                        <dd className={styles.proofText}><Link to={`${runPath}/mutation`}>The tests find the changed code</Link></dd>
+                        <dd className={styles["proofValue"]}>{formatPercent(numbers.mutationScore)}</dd>
+                        <dd className={styles["proofText"]}><Link to={`${runPath}/mutation`}>The tests find the changed code</Link></dd>
                     </div>
                 ) : null}
                 {numbers?.statements !== undefined ? (
-                    <div className={styles.proofItem}>
+                    <div className={styles["proofItem"]}>
                         <dt>Coverage</dt>
-                        <dd className={styles.proofValue}>{formatPercent(numbers.statements)}</dd>
-                        <dd className={styles.proofText}>
+                        <dd className={styles["proofValue"]}>{formatPercent(numbers.statements)}</dd>
+                        <dd className={styles["proofText"]}>
                             <Link to={`${runPath}/coverage`}>Of the statements{numbers.branches !== undefined ? `, ${formatPercent(numbers.branches)} of the branches` : ""}</Link>
                         </dd>
                     </div>
                 ) : null}
-                <div className={styles.proofItem}>
+                <div className={styles["proofItem"]}>
                     <dt>On npm</dt>
-                    <dd className={styles.proofValue}><a href={NPM_URL}>{LIBRARY_PACKAGE}</a></dd>
-                    <dd className={styles.proofText}>With provenance from the release workflow</dd>
+                    <dd className={styles["proofValue"]}><a href={NPM_URL}>{LIBRARY_PACKAGE}</a></dd>
+                    <dd className={styles["proofText"]}>With provenance from the release workflow</dd>
                 </div>
             </dl>
         </section>

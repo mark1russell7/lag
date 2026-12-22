@@ -113,7 +113,7 @@ function Loads({ demo, session, snapshot, onShift } : { demo : DemoInfo; session
     if (demo.loads.length === 0) return null;
     const ready = snapshot?.status === "running" && session?.canRunLoad === true;
     return (
-        <div className={styles.loads} role="group" aria-label="Load">
+        <div className={styles["loads"]} role="group" aria-label="Load">
             {demo.loads.map((load) => {
                 const run = () : void => {
                     if (!session) return;
@@ -134,12 +134,12 @@ function Loads({ demo, session, snapshot, onShift } : { demo : DemoInfo; session
 function Transitions({ snapshot, watched } : { snapshot : PlaygroundSnapshot | undefined; watched : WatchedInstrument }) {
     const rows = watched.recent;
     return (
-        <div className={styles.transitions}>
-            <p className={styles.state}>
-                <span className={styles.stateLabel}>State of this tab</span>
-                <span className={styles.stateValue}>{snapshot?.lifecycleState ?? "–"}</span>
+        <div className={styles["transitions"]}>
+            <p className={styles["state"]}>
+                <span className={styles["stateLabel"]}>State of this tab</span>
+                <span className={styles["stateValue"]}>{snapshot?.lifecycleState ?? "–"}</span>
             </p>
-            <table className={styles.table}>
+            <table className={styles["table"]}>
                 <caption>The newest transitions</caption>
                 <thead>
                     <tr>
@@ -169,7 +169,7 @@ function Transitions({ snapshot, watched } : { snapshot : PlaygroundSnapshot | u
 function Unsupported({ demo } : { demo : DemoInfo }) {
     const summary = demo.feature ? supportSummary(demo.feature) : undefined;
     return (
-        <p className={styles.unsupported}>
+        <p className={styles["unsupported"]}>
             This browser does not have the API of <code>{demo.monitor}</code>
             {demo.feature ? <> ({demo.feature})</> : null}, thus the demo cannot start here. {summary}{" "}
             Refer to <Link to="/research/browser-support">browser support</Link>.
@@ -206,22 +206,22 @@ export default function LiveDemo({ monitor } : LiveDemoProps) {
     };
 
     return (
-        <section ref={setElement} className={styles.demo} aria-labelledby={titleId}>
-            <header className={`${styles.header} graph-paper`}>
-                <p id={titleId} className={styles.title}>
-                    <span className={styles.badge}>Live demo</span> <code>{demo.monitor}</code> in this tab
+        <section ref={setElement} className={styles["demo"]} aria-labelledby={titleId}>
+            <header className={`${styles["header"]} graph-paper`}>
+                <p id={titleId} className={styles["title"]}>
+                    <span className={styles["badge"]}>Live demo</span> <code>{demo.monitor}</code> in this tab
                 </p>
-                <p className={styles.status}>
-                    <span className={styles.dot} data-running={running ? "true" : undefined} aria-hidden="true" />
+                <p className={styles["status"]}>
+                    <span className={styles["dot"]} data-running={running ? "true" : undefined} aria-hidden="true" />
                     {supported ? statusText(snapshot, reducedMotion) : "This browser cannot start the demo."}
                 </p>
             </header>
-            <div className={styles.body}>
+            <div className={styles["body"]}>
                 {!supported ? <Unsupported demo={demo} /> : (
                     <>
-                        <p className={styles.instructions}>{demo.instructions}</p>
-                        {error ? <p className={styles.unsupported}>The monitor did not load: {error.message}</p> : null}
-                        <div className={styles.controls}>
+                        <p className={styles["instructions"]}>{demo.instructions}</p>
+                        {error ? <p className={styles["unsupported"]}>The monitor did not load: {error.message}</p> : null}
+                        <div className={styles["controls"]}>
                             <Loads demo={demo} session={session} snapshot={snapshot} onShift={shift} />
                             {running ? (
                                 <button type="button" className="button" onClick={() => session?.stop()}>Stop the demo</button>
@@ -231,7 +231,7 @@ export default function LiveDemo({ monitor } : LiveDemoProps) {
                                 </button>
                             )}
                         </div>
-                        {shifted ? <div className={styles.shiftBox} aria-hidden="true">A box that moves the content below it.</div> : null}
+                        {shifted ? <div className={styles["shiftBox"]} aria-hidden="true">A box that moves the content below it.</div> : null}
                         {chart ? (
                             <LivePlot
                                 title={chart.title}
@@ -247,8 +247,8 @@ export default function LiveDemo({ monitor } : LiveDemoProps) {
                         ) : (
                             <Transitions snapshot={snapshot} watched={watchedOf(snapshot, METRIC_DEFINITIONS.lifecycleTransitions.name)} />
                         )}
-                        {chart && series.count === 0 ? <p className={styles.empty}>{chart.emptyText}</p> : null}
-                        <dl className={styles.values}>
+                        {chart && series.count === 0 ? <p className={styles["empty"]}>{chart.emptyText}</p> : null}
+                        <dl className={styles["values"]}>
                             {demo.values.map(value => (
                                 <div key={value.label}>
                                     <dt>{value.label}</dt>
@@ -259,7 +259,7 @@ export default function LiveDemo({ monitor } : LiveDemoProps) {
                     </>
                 )}
             </div>
-            <footer className={styles.footer}>
+            <footer className={styles["footer"]}>
                 The demo gives <code>setupAllMonitors()</code> only the browser APIs of this monitor. The timer monitors of each
                 setup also operate. <Link to="/playground">Open the playground</Link> to see all the monitors together.
             </footer>

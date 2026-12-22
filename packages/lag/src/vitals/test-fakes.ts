@@ -45,11 +45,14 @@ export function createFakePerformanceObserver(supportedEntryTypes? : readonly st
     const buffers = new Map<string, PerformanceEntryLike[]>();
 
     class FakeObserver implements PerformanceObserverInstance {
+        private readonly callback : Callback;
         static readonly supportedEntryTypes = supportedEntryTypes;
         type = "";
         options : PerformanceObserverOptions & { buffered? : boolean } = {};
         pending : PerformanceEntryLike[] = [];
-        constructor(private readonly callback : Callback) {}
+        constructor(callback : Callback) {
+            this.callback = callback;
+        }
         observe(observeOptions : PerformanceObserverOptions & { type : string; buffered? : boolean }) {
             this.type = observeOptions.type;
             this.options = observeOptions;

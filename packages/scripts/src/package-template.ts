@@ -126,7 +126,7 @@ export function packageFiles(name: string, config: Config, versions: ReadonlyMap
     },
     tsconfig: {
       $schema: "https://json.schemastore.org/tsconfig",
-      extends: `../../ts/config/${config}.json`,
+      extends: `@mark1russell7/cue/ts/config/${config}.json`,
     },
   };
 }

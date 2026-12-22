@@ -99,12 +99,12 @@ const TrackToggles = memo(function TrackToggles({ visible, palette, onToggle } :
 }) {
     const narrow = useMediaQuery("(max-width: 40rem)");
     const boxes = (
-        <fieldset className={styles.tracks}>
+        <fieldset className={styles["tracks"]}>
             <legend className="visually-hidden">Tracks</legend>
             {TRACKS.map(track => (
-                <label key={track.id} className={styles.track} title={track.description}>
+                <label key={track.id} className={styles["track"]} title={track.description}>
                     <input type="checkbox" checked={visible.has(track.id)} onChange={() => onToggle(track.id)} />
-                    <span className={styles.swatch} style={{ background : trackColor(track.id, palette) }} aria-hidden="true" />
+                    <span className={styles["swatch"]} style={{ background : trackColor(track.id, palette) }} aria-hidden="true" />
                     {track.label}
                 </label>
             ))}
@@ -112,7 +112,7 @@ const TrackToggles = memo(function TrackToggles({ visible, palette, onToggle } :
     );
     if (!narrow) return boxes;
     return (
-        <details className={styles.trackMenu}>
+        <details className={styles["trackMenu"]}>
             <summary>Tracks ({visible.size} of {TRACKS.length})</summary>
             {boxes}
         </details>
@@ -122,16 +122,16 @@ const TrackToggles = memo(function TrackToggles({ visible, palette, onToggle } :
 function ItemDetails({ item, onZoom, onClose } : { item : TimelineItem; onZoom : () => void; onClose : () => void }) {
     const description = describeItem(item);
     return (
-        <section className={styles.details} aria-label="Selected item">
-            <div className={styles.detailsHeader}>
-                <p className={styles.detailsTitle}>{description.title}</p>
-                <p className={styles.detailsValue}>{description.value}</p>
-                <div className={styles.detailsActions}>
-                    <button type="button" className={`button ${styles.small}`} onClick={onZoom}>Zoom to the item</button>
-                    <button type="button" className={`button ${styles.small}`} onClick={onClose}>Close</button>
+        <section className={styles["details"]} aria-label="Selected item">
+            <div className={styles["detailsHeader"]}>
+                <p className={styles["detailsTitle"]}>{description.title}</p>
+                <p className={styles["detailsValue"]}>{description.value}</p>
+                <div className={styles["detailsActions"]}>
+                    <button type="button" className={`button ${styles["small"]}`} onClick={onZoom}>Zoom to the item</button>
+                    <button type="button" className={`button ${styles["small"]}`} onClick={onClose}>Close</button>
                 </div>
             </div>
-            <dl className={styles.detailsRows}>
+            <dl className={styles["detailsRows"]}>
                 {description.rows.map(([label, value]) => (
                     <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
                 ))}
@@ -537,26 +537,26 @@ export function SessionTimeline({ model, clock = performanceClock } : SessionTim
         { label : "Stall (hatched box)", color : mixColor(palette.mark, palette.surface, 0.45) },
         { label : "Interaction", color : palette.interaction },
         { label : "Layout shift", color : palette.shift },
-        { label : "Vital: good", color : palette.rating.good },
+        { label : "Vital: good", color : palette.rating["good"] },
         { label : "Vital: needs improvement", color : palette.rating["needs-improvement"] },
-        { label : "Vital: poor", color : palette.rating.poor },
+        { label : "Vital: poor", color : palette.rating["poor"] },
     ];
 
     return (
-        <div className={styles.panel}>
-            <div className={styles.toolbar}>
+        <div className={styles["panel"]}>
+            <div className={styles["toolbar"]}>
                 <TrackToggles visible={visible} palette={palette} onToggle={toggleTrack} />
-                <div className={styles.controls} role="group" aria-label="Time range">
-                    <button type="button" className={`button ${styles.small}`} onClick={() => zoomBy(ZOOM_STEP)} aria-label="Zoom out">−</button>
-                    <button type="button" className={`button ${styles.small}`} onClick={() => zoomBy(1 / ZOOM_STEP)} aria-label="Zoom in">+</button>
-                    <button type="button" className={`button ${styles.small}`} onClick={showAll}>Show all</button>
+                <div className={styles["controls"]} role="group" aria-label="Time range">
+                    <button type="button" className={`button ${styles["small"]}`} onClick={() => zoomBy(ZOOM_STEP)} aria-label="Zoom out">−</button>
+                    <button type="button" className={`button ${styles["small"]}`} onClick={() => zoomBy(1 / ZOOM_STEP)} aria-label="Zoom in">+</button>
+                    <button type="button" className={`button ${styles["small"]}`} onClick={showAll}>Show all</button>
                     <button
                         type="button"
-                        className={`button ${styles.small} ${styles.follow}`}
+                        className={`button ${styles["small"]} ${styles["follow"]}`}
                         aria-pressed={following}
                         onClick={() => (following ? setFollowing(false) : startFollowing())}
                     >
-                        <span className={styles.liveDot} data-live={following && model.running ? "true" : undefined} aria-hidden="true" />
+                        <span className={styles["liveDot"]} data-live={following && model.running ? "true" : undefined} aria-hidden="true" />
                         Follow live
                     </button>
                 </div>
@@ -564,7 +564,7 @@ export function SessionTimeline({ model, clock = performanceClock } : SessionTim
 
             <div
                 ref={hostRef}
-                className={styles.host}
+                className={styles["host"]}
                 tabIndex={0}
                 role="application"
                 aria-roledescription="timeline"
@@ -576,7 +576,7 @@ export function SessionTimeline({ model, clock = performanceClock } : SessionTim
             >
                 <canvas
                     ref={canvasRef}
-                    className={styles.canvas}
+                    className={styles["canvas"]}
                     // The height is known before the first draw, thus the page does not shift
                     style={{ height : `${layout.height}px` }}
                     aria-hidden="true"
@@ -587,21 +587,21 @@ export function SessionTimeline({ model, clock = performanceClock } : SessionTim
                     onPointerLeave={onPointerLeave}
                 />
                 {hover && !gesture.current ? (
-                    <div className={styles.timePill} style={{ left : `${hover.x}px` }} aria-hidden="true">
+                    <div className={styles["timePill"]} style={{ left : `${hover.x}px` }} aria-hidden="true">
                         {formatSeconds(timeAt(hover.x))}
                     </div>
                 ) : null}
                 {hover && hoverText ? (
                     <div
-                        className={styles.tooltip}
+                        className={styles["tooltip"]}
                         aria-hidden="true"
                         style={{
                             top : `${Math.min(hover.y + 14, Math.max(0, layout.height - 150))}px`,
                             ...(hover.x > width / 2 ? { right : `${width - hover.x + 14}px` } : { left : `${hover.x + 14}px` }),
                         }}
                     >
-                        <p className={styles.tooltipValue}>{hoverText.value}</p>
-                        <p className={styles.tooltipTitle}>{hoverText.title}</p>
+                        <p className={styles["tooltipValue"]}>{hoverText.value}</p>
+                        <p className={styles["tooltipTitle"]}>{hoverText.title}</p>
                         <dl>
                             {hoverText.rows.slice(0, 6).map(([label, value]) => (
                                 <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
@@ -609,15 +609,15 @@ export function SessionTimeline({ model, clock = performanceClock } : SessionTim
                         </dl>
                     </div>
                 ) : null}
-                {hint ? <p className={styles.hint} aria-hidden="true">Hold Ctrl (or Command) and use the wheel to zoom. Or click the timeline first.</p> : null}
+                {hint ? <p className={styles["hint"]} aria-hidden="true">Hold Ctrl (or Command) and use the wheel to zoom. Or click the timeline first.</p> : null}
             </div>
 
             <ChartLegend items={legend} label="Marks of the timeline" />
-            <p id={summaryId} className={styles.summary}>
+            <p id={summaryId} className={styles["summary"]}>
                 {`From ${formatSeconds(view.start)} to ${formatSeconds(view.end)}${following ? " (live)" : ""}. The session has ${counts}.`}
                 {model.drift.length > 0 ? ` The highest drift lag is ${formatMs(highestDrift)}.` : ""}
             </p>
-            <p id={helpId} className={styles.help}>
+            <p id={helpId} className={styles["help"]}>
                 Drag to move the time range, or use the overview at the bottom. Keys: the arrows (or A and D) move, and + and −
                 (or W and S) zoom. 0 shows all, and F follows live. Comma and period go to the previous and the next item, and
                 Enter zooms to it.

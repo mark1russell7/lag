@@ -60,17 +60,27 @@ const STATE_ORDINALS : Record<PressureState, number> = {
  * system. It adds information to the timer-based lag of this package.
  */
 export class ComputePressureMonitor {
+    private readonly sources : PressureSource[];
+    private readonly report : (measurement : PressureMeasurement) => void;
+    private readonly logger : Logger;
+    private readonly PressureObserverCtor : PressureObserverInit;
+    private readonly sampleIntervalMs : number;
     private observer : PressureObserverInstance | undefined;
     private currentStates = new Map<PressureSource, PressureState>();
     private started = false;
 
     constructor(
-        private readonly sources : PressureSource[],
-        private readonly report : (measurement : PressureMeasurement) => void,
-        private readonly logger : Logger,
-        private readonly PressureObserverCtor : PressureObserverInit,
-        private readonly sampleIntervalMs : number = 1000,
+        sources : PressureSource[],
+        report : (measurement : PressureMeasurement) => void,
+        logger : Logger,
+        PressureObserverCtor : PressureObserverInit,
+        sampleIntervalMs : number = 1000,
     ) {
+        this.sources = sources;
+        this.report = report;
+        this.logger = logger;
+        this.PressureObserverCtor = PressureObserverCtor;
+        this.sampleIntervalMs = sampleIntervalMs;
         this.start();
     }
 

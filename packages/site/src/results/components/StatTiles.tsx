@@ -13,12 +13,12 @@ export type Stat = {
 /** A row of headline numbers. */
 export function StatTiles({ stats, label } : { stats : readonly Stat[]; label : string }) {
     return (
-        <dl className={styles.tiles} aria-label={label}>
+        <dl className={styles["tiles"]} aria-label={label}>
             {stats.map(stat => (
-                <div key={stat.label} className={styles.tile} data-kind={stat.kind}>
-                    <dt className={styles.label}>{stat.kind ? <StatusIcon kind={stat.kind} /> : stat.label}</dt>
-                    <dd className={styles.value}>{stat.value}</dd>
-                    {stat.detail ? <dd className={styles.detail}>{stat.detail}</dd> : null}
+                <div key={stat.label} className={styles["tile"]} data-kind={stat.kind}>
+                    <dt className={styles["label"]}>{stat.kind ? <StatusIcon kind={stat.kind} /> : stat.label}</dt>
+                    <dd className={styles["value"]}>{stat.value}</dd>
+                    {stat.detail ? <dd className={styles["detail"]}>{stat.detail}</dd> : null}
                 </div>
             ))}
         </dl>

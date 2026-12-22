@@ -37,6 +37,8 @@ const FREE_STRETCH_MS = 10;
  * Thus the duration of a probed step is not an idle duration.
  */
 export class BusyTimeProbe {
+    private readonly postTask : PostTaskFn;
+    private readonly clock : Clock;
     private running = false;
     /** The number of the last message. A message of an earlier measurement does nothing. */
     private sequence = 0;
@@ -53,9 +55,12 @@ export class BusyTimeProbe {
     private inFlight = false;
 
     constructor(
-        private readonly postTask : PostTaskFn,
-        private readonly clock : Clock,
-    ) {}
+        postTask : PostTaskFn,
+        clock : Clock,
+    ) {
+        this.postTask = postTask;
+        this.clock = clock;
+    }
 
     /** True from `start()` until `stop()`. */
     isRunning() : boolean {

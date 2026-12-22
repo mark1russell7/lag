@@ -228,8 +228,13 @@ export const REPLY_TIMEOUT_MS = 8_000;
 
 /** The probe worker gave no reply in `REPLY_TIMEOUT_MS`. */
 export class WorkerStall extends Error {
-    constructor(readonly operation : string, readonly phase : "prepare" | "operate") {
+    readonly operation : string;
+    readonly phase : "prepare" | "operate";
+
+    constructor(operation : string, phase : "prepare" | "operate") {
         super(`${operation}: the worker gave no reply to "${phase}" in ${REPLY_TIMEOUT_MS} ms.`);
+        this.operation = operation;
+        this.phase = phase;
         this.name = "WorkerStall";
     }
 }

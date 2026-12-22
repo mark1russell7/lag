@@ -18,16 +18,16 @@ export function BudgetsView() {
     const rows = budgetRows(run);
     const { pass, fail } = budgetCounts(run);
     return (
-        <section className={styles.block} aria-labelledby="budgets-heading">
+        <section className={styles["block"]} aria-labelledby="budgets-heading">
             <h2 id="budgets-heading">Budgets</h2>
-            <p className={styles.lead}>
+            <p className={styles["lead"]}>
                 {fail === 0
                     ? `All ${rows.length} budgets pass.`
                     : `${pass} of ${rows.length} budgets pass. ${fail} ${fail === 1 ? "budget fails" : "budgets fail"}.`}
                 {" "}A budget passes if its value is at or below its limit.
             </p>
             <ScrollTable label="Budgets">
-                <table className={styles.table}>
+                <table className={styles["table"]}>
                     <thead>
                         <tr>
                             <th scope="col">Result</th>

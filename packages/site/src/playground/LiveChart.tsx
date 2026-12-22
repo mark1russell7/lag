@@ -95,15 +95,15 @@ export function LiveChart({ emptyText, ...plot } : LiveChartProps) {
     const { series } = plot;
     const format = (value : number) : string => formatValue(value, plot.unit ?? "ms");
     return (
-        <div className={styles.panel}>
+        <div className={styles["panel"]}>
             <LivePlot {...plot} />
-            <dl className={styles.stats}>
+            <dl className={styles["stats"]}>
                 <div><dt>Latest</dt><dd>{series.latest === undefined ? "–" : format(series.latest)}</dd></div>
                 <div><dt>p95</dt><dd>{series.p95 === undefined ? "–" : format(series.p95)}</dd></div>
                 <div><dt>Maximum</dt><dd>{series.max === undefined ? "–" : format(series.max)}</dd></div>
                 <div><dt>Values</dt><dd>{series.count}</dd></div>
             </dl>
-            {series.count === 0 ? <p className={styles.empty}>{emptyText}</p> : null}
+            {series.count === 0 ? <p className={styles["empty"]}>{emptyText}</p> : null}
         </div>
     );
 }

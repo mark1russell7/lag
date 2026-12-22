@@ -35,7 +35,7 @@ describe("pnpm new", () => {
     });
 
     it("gives a dependency for each `types` entry of the config files", () => {
-        const configDir = resolve(packagesDir, "../ts/config");
+        const configDir = resolve(packagesDir, "../node_modules/@mark1russell7/cue/ts/config");
         const typesOf = (config : string) : string[] => {
             const json = JSON.parse(readFileSync(join(configDir, `${config}.json`), "utf-8")) as { extends? : string | string[]; compilerOptions? : { types? : string[] } };
             const parents = json.extends === undefined ? [] : [json.extends].flat().map(parent => parent.replace(/^\.\//, "").replace(/\.json$/, ""));
@@ -74,7 +74,7 @@ describe("pnpm new", () => {
                 exports : { "." : { types : "./dist/index.d.ts", import : "./dist/index.js" } },
                 scripts : { build : "tsc -b" },
             },
-            tsconfig : { $schema : "https://json.schemastore.org/tsconfig", extends : "../../ts/config/ts.json" },
+            tsconfig : { $schema : "https://json.schemastore.org/tsconfig", extends : "@mark1russell7/cue/ts/config/ts.json" },
         });
         const cjs = packageFiles("thing", "node-cjs", new Map([["@types/node", "^25.3.0"]])).packageJson;
         expect(cjs["type"]).toBeUndefined();
