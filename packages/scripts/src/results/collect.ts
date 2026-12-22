@@ -183,25 +183,28 @@ function runVitest(step : Step, reportDir : string, resultsDir : string) : { sta
 
 /**
  * This function operates a step. A step with `retryOnSessionLoss` operates
- * one more time when Safari lost its WebDriver session and no test failed.
- * The reports and the measurements of the second operation replace those of the first.
+ * again when Safari lost or did not open its WebDriver session and no test failed
+ * (refer to `sessionLossRetry` for the number of runs).
+ * The reports and the measurements of a new operation replace those of the old one.
  */
 function runStep(step : Step, reportDir : string, resultsDir : string) : number {
     const resultsFile = path.join(resultsDir, "results.jsonl");
     const resultsSize = existsSync(resultsFile) ? statSync(resultsFile).size : 0;
-    const first = runVitest(step, reportDir, resultsDir);
-    if (first.status === 0 || step.retryOnSessionLoss !== true) return first.status;
-    const decision = sessionLossRetry(first.output);
-    if (!decision.retry) return first.status;
-    console.log(`::warning title=${step.title}: second run::${decision.reason}`);
-    // As testIos in ../ios/second-run.ts: the safaridriver of the first run continues after Vitest stops,
-    // and it can keep the session of the simulator
-    spawnSync("pkill", ["-x", "safaridriver"], { stdio : "inherit" });
-    spawnSync("xcrun", ["simctl", "terminate", process.env["LAG_IOS_UDID"] || "booted", "com.apple.mobilesafari"], { stdio : "inherit" });
-    spawnSync("sleep", ["5"], { stdio : "inherit" });
-    rmSync(reportDir, { recursive : true, force : true });
-    if (existsSync(resultsFile)) truncateSync(resultsFile, resultsSize);
-    return runVitest(step, reportDir, resultsDir).status;
+    let run = runVitest(step, reportDir, resultsDir);
+    for (let number = 1; run.status !== 0 && step.retryOnSessionLoss === true; number++) {
+        const decision = sessionLossRetry(run.output);
+        if (!decision.retry || number >= decision.maxRuns) break;
+        console.log(`::warning title=${step.title}: run ${number + 1}::${decision.reason}`);
+        // As testIos in ../ios/second-run.ts: the safaridriver of the last run continues after Vitest stops,
+        // and it can keep the session of the simulator
+        spawnSync("pkill", ["-x", "safaridriver"], { stdio : "inherit" });
+        spawnSync("xcrun", ["simctl", "terminate", process.env["LAG_IOS_UDID"] || "booted", "com.apple.mobilesafari"], { stdio : "inherit" });
+        spawnSync("sleep", ["5"], { stdio : "inherit" });
+        rmSync(reportDir, { recursive : true, force : true });
+        if (existsSync(resultsFile)) truncateSync(resultsFile, resultsSize);
+        run = runVitest(step, reportDir, resultsDir);
+    }
+    return run.status;
 }
 
 function suitesFrom(reportDir : string, packageName : string) : SuiteResult[] {
