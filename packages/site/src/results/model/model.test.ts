@@ -220,9 +220,9 @@ describe("budgets model", () => {
 
 describe("measurements model", () => {
     it("groups measurements by metric", () => {
-        expect(metricOf("stress/heavy/lag_drift_histogram")).toBe("lag_drift_histogram");
+        expect(metricOf("stress/heavy/lag.drift.delay")).toBe("lag.drift.delay");
         const families = measurementFamilies(run);
-        expect(families.map(family => family.metric)).toEqual(["lag_drift_histogram", "lag_frame_delta_histogram", "lag_worker_main_block_histogram"]);
+        expect(families.map(family => family.metric)).toEqual(["lag.drift.delay", "lag.frame.delta", "lag.worker.main_block"]);
     });
 
     it("offers the measurement, the suite and each label as grouping keys", () => {
@@ -233,13 +233,13 @@ describe("measurements model", () => {
 
     it("groups each family by a label that the family has, with browser as the fallback", () => {
         const measurement = (name : string, labels : Record<string, string>) => ({ suiteId : "s", name, unit : "ms", values : [1], labels });
-        const stress = { key : "a", metric : "lag_drift_histogram", unit : "ms", measurements : [
-            measurement("stress/heavy/lag_drift_histogram", { profile : "heavy", browser : "chromium" }),
-            measurement("stress/light/lag_drift_histogram", { profile : "light", browser : "firefox" }),
+        const stress = { key : "a", metric : "lag.drift.delay", unit : "ms", measurements : [
+            measurement("stress/heavy/lag.drift.delay", { profile : "heavy", browser : "chromium" }),
+            measurement("stress/light/lag.drift.delay", { profile : "light", browser : "firefox" }),
         ] };
-        const worker = { key : "b", metric : "lag_worker_main_block_histogram", unit : "ms", measurements : [
-            measurement("worker/lag_worker_main_block_histogram", { browser : "chromium" }),
-            measurement("worker/lag_worker_main_block_histogram", { browser : "webkit" }),
+        const worker = { key : "b", metric : "lag.worker.main_block", unit : "ms", measurements : [
+            measurement("worker/lag.worker.main_block", { browser : "chromium" }),
+            measurement("worker/lag.worker.main_block", { browser : "webkit" }),
         ] };
         const keys = groupingKeys([...stress.measurements, ...worker.measurements]);
 
@@ -255,7 +255,7 @@ describe("measurements model", () => {
     });
 
     it("joins the values of each group and summarizes them", () => {
-        const drift = measurementFamilies(run).find(family => family.metric === "lag_drift_histogram")!;
+        const drift = measurementFamilies(run).find(family => family.metric === "lag.drift.delay")!;
         const byBrowser = groupMeasurements(drift.measurements, "browser");
         expect(byBrowser.map(group => group.group)).toEqual(["chromium", "firefox", "webkit"]);
         expect(byBrowser[0]?.values.length).toBe(3 * 240);

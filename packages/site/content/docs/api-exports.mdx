@@ -539,7 +539,7 @@ const HANG_JOURNAL_WRITE_INTERVAL_MS = 1000;
 
 const HANG_REPORT_MARK_PREFIX = "lag-hang-reported:";
 
-const HISTOGRAM_BOUNDARIES: Readonly<Record<"duration" | "score" | "ordinal" | "bytes" | "seconds", readonly number[]>>;
+const HISTOGRAM_BOUNDARIES: Readonly<Record<"duration" | "score" | "ordinal" | "bytes", readonly number[]>>;
 
 type HangEndedMessage = {
     type: "hang-ended";
@@ -1920,13 +1920,17 @@ import {
   type AttributeValue, type Attributes, type Counter, type ForwardedInstrument,
   type ForwardedMetricMessage, type ForwardedRecords, type ForwardingMeter,
   type ForwardingMeterOptions, type Histogram, type InstrumentAdvice, type InstrumentOptions,
-  type MessageTarget, type Meter, createForwardingMeter, createMeterReceiver, createNoopMeter,
-  fanOutMeter,
+  LEGACY_METRIC_NAMES, type MessageTarget, type Meter, createForwardingMeter, createMeterReceiver,
+  createNoopMeter, fanOutMeter, withLegacyMetricNames,
 } from "@mark1russell7/lag/meters";
 ```
 
 ```ts
+const LEGACY_METRIC_NAMES: Readonly<Record<string, string>>;
+
 function fanOutMeter(...meters: readonly Meter[]): Meter;
+
+function withLegacyMetricNames(meter: Meter): Meter;
 ```
 
 ## `@mark1russell7/lag/node`

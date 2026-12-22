@@ -5,7 +5,7 @@ const OFF_TEST = "src/offscreen-frame.test.ts > A frame off the screen > without
 
 /** Lines of real logs of the job. */
 const line = (viewport : boolean, drift : string, gap : number) : string =>
-    `2026-10-27T07:33:07.6848840Z ios${viewport ? "" : ", without the frame viewport"}: longest step of a 100 ms timeout chain in the frame off the screen 1004 ms; records off the screen {"lag_drift_histogram":[${drift}],"lag_macrotask_histogram":[0]}; longest frame gap after ${gap} ms`;
+    `2026-10-27T07:33:07.6848840Z ios${viewport ? "" : ", without the frame viewport"}: longest step of a 100 ms timeout chain in the frame off the screen 1004 ms; records off the screen {"lag.drift.delay":[${drift}],"lag.macrotask.delay":[0]}; longest frame gap after ${gap} ms`;
 const failLine = `2026-10-27T07:33:57.4153820Z  FAIL   browser (ios)  ${OFF_TEST}`;
 
 const attempt = (log : string, conclusion = "failure", url = "https://example.test/1") : IosAttempt => ({ ...readIosLog(log), conclusion, url });
@@ -22,6 +22,12 @@ describe("readIosLog", () => {
             { viewport : true, driftMs : [], frameGapMs : 31, busyChecksMs : [] },
             { viewport : false, driftMs : [2494], frameGapMs : 31, busyChecksMs : [] },
         ]);
+    });
+
+    it("reads the log of a run before version 0.6.0, which names the metric lag_drift_histogram", () => {
+        const old = line(false, "2494", 31).replace("lag.drift.delay", "lag_drift_histogram").replace("lag.macrotask.delay", "lag_macrotask_histogram");
+        expect(old).toContain("lag_drift_histogram");
+        expect(readIosLog(old).offScreen).toEqual([{ viewport : false, driftMs : [2494], frameGapMs : 31, busyChecksMs : [] }]);
     });
 
     it("reads the busy time of each check from a new line", () => {

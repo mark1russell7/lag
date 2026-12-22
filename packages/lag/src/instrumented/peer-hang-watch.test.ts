@@ -43,8 +43,8 @@ describe("createInstrumentedPeerHangWatch", () => {
         b.page.kill();
         await vi.advanceTimersByTimeAsync(2_000);
 
-        expect(a.meter.records().get("lag_main_thread_hangs")).toEqual([{ value : 1, attributes : { outcome : "abandoned" } }]);
-        expect(a.meter.records().get("lag_main_thread_hang_duration_histogram")).toEqual([{ value : 8_000, attributes : { outcome : "abandoned" } }]);
+        expect(a.meter.records().get("lag.main_thread.hangs")).toEqual([{ value : 1, attributes : { outcome : "abandoned" } }]);
+        expect(a.meter.records().get("lag.main_thread.hang.duration")).toEqual([{ value : 8, attributes : { outcome : "abandoned" } }]);
         expect(a.events.emit).toHaveBeenCalledWith("lag.main_thread.hang", {
             phase : "abandoned",
             duration_ms : 8_000,
@@ -70,7 +70,7 @@ describe("createInstrumentedPeerHangWatch", () => {
         await vi.advanceTimersByTimeAsync(7_500);
         b.page.kill();
         await vi.advanceTimersByTimeAsync(2_000);
-        expect(a.meter.records().get("lag_main_thread_hang_duration_histogram")).toEqual([{ value : 6_100, attributes : { outcome : "abandoned" } }]);
+        expect(a.meter.records().get("lag.main_thread.hang.duration")).toEqual([{ value : 6.1, attributes : { outcome : "abandoned" } }]);
         expect(await journal.list()).toEqual([]);
         a.handle.stop();
     });
@@ -128,7 +128,7 @@ describe("createInstrumentedPeerHangWatch", () => {
         await vi.advanceTimersByTimeAsync(7_500);
         c.page.kill();
         await vi.advanceTimersByTimeAsync(2_000);
-        expect(meter.records().get("lag_main_thread_hangs")).toEqual([{ value : 1, attributes : { outcome : "abandoned" } }]);
+        expect(meter.records().get("lag.main_thread.hangs")).toEqual([{ value : 1, attributes : { outcome : "abandoned" } }]);
         // The report completed: the page keeps the claim, and logged no error
         expect(origin.heldBy(page)).toContain("lag-page-claim:c");
         expect(page.logs).toEqual([]);
@@ -151,7 +151,7 @@ describe("createInstrumentedPeerHangWatch", () => {
             "lag.hang.source" : "self",
             "lag.page_view.id" : "view-a",
         }, { time : 1_700_000_001_000 });
-        expect(a.meter.records().get("lag_main_thread_hangs")).toEqual([{ value : 1, attributes : { outcome : "abandoned" } }]);
+        expect(a.meter.records().get("lag.main_thread.hangs")).toEqual([{ value : 1, attributes : { outcome : "abandoned" } }]);
         a.handle.stop();
     });
 
@@ -186,7 +186,7 @@ describe("createInstrumentedPeerHangWatch", () => {
         await vi.advanceTimersByTimeAsync(0);
         handle.stop();
 
-        expect(a.meter.sum("lag_main_thread_hangs") + later.sum("lag_main_thread_hangs")).toBe(1);
+        expect(a.meter.sum("lag.main_thread.hangs") + later.sum("lag.main_thread.hangs")).toBe(1);
         expect(await journal.list()).toEqual([]);
     });
 

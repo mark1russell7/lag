@@ -118,7 +118,7 @@ describe("recordEventLoop", () => {
             const descriptor = collected.get(definition.name)?.descriptor;
             expect(descriptor, definition.name).toMatchObject({ name : definition.name, unit : definition.unit, description : definition.description });
         }
-        expect(blockDurations(collected)?.boundaries).toEqual(HISTOGRAM_BOUNDARIES.seconds);
+        expect(blockDurations(collected)?.boundaries).toEqual(HISTOGRAM_BOUNDARIES.duration);
         metrics.stop();
     });
 

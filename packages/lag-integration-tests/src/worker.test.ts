@@ -43,7 +43,7 @@ describe("Worker Lag Monitor Integration", () => {
         const delays = measurements.map(m => m.deliveryDelayMs);
         const avgDelay = delays.reduce((s, d) => s + d, 0) / delays.length;
         console.log(`Average delivery delay: ${avgDelay.toFixed(2)}ms`);
-        await recordMeasurement("worker/idle/lag_worker_main_block_histogram", "ms", delays, { scenario : "idle" });
+        await recordMeasurement("worker/idle/lag.worker.main_block", "ms", delays, { scenario : "idle" });
         expect(avgDelay).toBeLessThan(20);
     });
 
@@ -58,7 +58,7 @@ describe("Worker Lag Monitor Integration", () => {
 
         const afterBlock = measurements.slice(baselineCount).map(m => m.deliveryDelayMs);
         console.log(`Delivery delays after an 800ms block: ${afterBlock.map(d => d.toFixed(0)).join(", ")}`);
-        await recordMeasurement("worker/block-800ms/lag_worker_main_block_histogram", "ms", afterBlock, { scenario : "block-800ms" });
+        await recordMeasurement("worker/block-800ms/lag.worker.main_block", "ms", afterBlock, { scenario : "block-800ms" });
         // ~16 heartbeats queued during the block; the first waited for most of it
         expect(afterBlock.length).toBeGreaterThanOrEqual(10);
         expect(Math.max(...afterBlock)).toBeGreaterThan(600);

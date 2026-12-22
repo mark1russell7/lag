@@ -2,7 +2,7 @@ import type { CoreDeps, TimerDeps, SchedulingDeps } from "../dep-groups.js";
 import type { MonitorHandle } from "../monitor-handle.js";
 import { SchedulingFairnessMonitor, type SchedulingMeasurement } from "../SchedulingFairnessMonitor.js";
 import type { MeasurementConditions } from "../measurement-conditions.js";
-import { METRICS, createHistogram } from "../metric-catalog.js";
+import { METRICS, createHistogram, secondsOf } from "../metric-catalog.js";
 import { createHandle } from "./shared.js";
 
 const DEFAULT_INTERVAL_MS = 5_000;
@@ -27,9 +27,9 @@ export function createInstrumentedSchedulingFairness(
         const validator = conditions?.createValidator();
 
         const record = (m : SchedulingMeasurement) : void => {
-            microHist.record(m.microtaskMs);
-            macroHist.record(m.macrotaskMs);
-            channelHist.record(m.messageChannelMs);
+            microHist.record(secondsOf(m.microtaskMs));
+            macroHist.record(secondsOf(m.macrotaskMs));
+            channelHist.record(secondsOf(m.messageChannelMs));
         };
 
         const monitor = new SchedulingFairnessMonitor(

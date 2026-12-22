@@ -391,12 +391,14 @@ type ForwardingMeterOptions: dist/forwarding-meter.d.ts#ForwardingMeterOptions
 type Histogram: dist/meter.d.ts#Histogram
 type InstrumentAdvice: dist/meter.d.ts#InstrumentAdvice
 type InstrumentOptions: dist/meter.d.ts#InstrumentOptions
+LEGACY_METRIC_NAMES: dist/legacy-metric-names.d.ts#LEGACY_METRIC_NAMES
 type MessageTarget: dist/forwarding-meter.d.ts#MessageTarget
 type Meter: dist/meter.d.ts#Meter
 createForwardingMeter: dist/forwarding-meter.d.ts#createForwardingMeter
 createMeterReceiver: dist/forwarding-meter.d.ts#createMeterReceiver
 createNoopMeter: dist/noop-meter.d.ts#createNoopMeter
 fanOutMeter: dist/meters.d.ts#fanOutMeter
+withLegacyMetricNames: dist/legacy-metric-names.d.ts#withLegacyMetricNames
 
 ## ./node (dist/node/index.d.ts): names
 
@@ -1717,6 +1719,12 @@ export type WorkerHandler = {
 ### dist/lag-worker.d.ts#createWorkerHandler
 export declare function createWorkerHandler(deps: WorkerDeps): WorkerHandler;
 
+### dist/legacy-metric-names.d.ts#LEGACY_METRIC_NAMES
+export declare const LEGACY_METRIC_NAMES: Readonly<Record<string, string>>;
+
+### dist/legacy-metric-names.d.ts#withLegacyMetricNames
+export declare function withLegacyMetricNames(meter: Meter): Meter;
+
 ### dist/measurement-conditions.d.ts#DiscardReason
 export type DiscardReason = UnreliableReason;
 
@@ -1826,7 +1834,7 @@ export type EventDefinition = {
 export type EventKey = "webVital" | "hang" | "clockJump" | "longAnimationFrame" | "browserReport" | "stall" | "lifecycleTransition" | "pageViewStart" | "pressureChange" | "longCallback";
 
 ### dist/metric-catalog.d.ts#HISTOGRAM_BOUNDARIES
-export declare const HISTOGRAM_BOUNDARIES: Readonly<Record<"duration" | "score" | "ordinal" | "bytes" | "seconds", readonly number[]>>;
+export declare const HISTOGRAM_BOUNDARIES: Readonly<Record<"duration" | "score" | "ordinal" | "bytes", readonly number[]>>;
 
 ### dist/metric-catalog.d.ts#METRICS
 export declare const METRICS: Readonly<Record<MetricKey, MetricDefinition>>;

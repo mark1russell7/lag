@@ -2,12 +2,12 @@ import type { CoreDeps, IdleDeps } from "../dep-groups.js";
 import type { MonitorHandle } from "../monitor-handle.js";
 import { IdleAvailabilityMonitor, type IdleMeasurement } from "../IdleAvailabilityMonitor.js";
 import type { MeasurementConditions } from "../measurement-conditions.js";
-import { METRICS, createCounter, createHistogram } from "../metric-catalog.js";
+import { METRICS, createCounter, createHistogram, secondsOf } from "../metric-catalog.js";
 import { createHandle } from "./shared.js";
 
 /**
  * This factory makes an `IdleAvailabilityMonitor` that records into two
- * histograms and into the `lag_idle_callbacks` counter.
+ * histograms and into the `lag.idle.callbacks` counter.
  *
  * The timeout rate of the fleet is
  * `rate(lag_idle_callbacks{timed_out="true"})` divided by the rate of all
@@ -26,8 +26,8 @@ export function createInstrumentedIdleAvailability(
         const validator = conditions?.createValidator();
 
         const record = (m : IdleMeasurement) : void => {
-            remainingHist.record(m.timeRemainingMs);
-            if (m.timeSinceLastIdleMs > 0) gapHist.record(m.timeSinceLastIdleMs);
+            remainingHist.record(secondsOf(m.timeRemainingMs));
+            if (m.timeSinceLastIdleMs > 0) gapHist.record(secondsOf(m.timeSinceLastIdleMs));
             callbacks.add(1, { timed_out : m.didTimeout ? "true" : "false" });
         };
 

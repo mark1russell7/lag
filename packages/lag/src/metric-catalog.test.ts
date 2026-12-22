@@ -14,28 +14,6 @@ import type { LifecycleState, LifecycleTrigger } from "./LifecycleStateMachine.j
 import type { ClockJump } from "./ClockDriftMonitor.js";
 import type { BrowserReportType } from "./BrowserReportMonitor.js";
 
-/**
- * The names of the first form, before the naming rules of OpenTelemetry. Apps read them, thus a rename is a breaking
- * change. A later breaking release renames them. The list does not grow: each new name uses the rules of OpenTelemetry.
- */
-const LEGACY_NAMES : ReadonlySet<string> = new Set([
-    "lag_drift_histogram", "lag_drift_unread_steps", "lag_drift_throttle_starts",
-    "lag_drift_baseline_histogram", "lag_macrotask_histogram", "lag_samples_discarded",
-    "lag_stalls", "lag_stall_duration_histogram", "lag_worker_main_block_histogram",
-    "lag_worker_self_lag_histogram", "lag_worker_clock_offset_histogram", "lag_main_thread_hangs",
-    "lag_main_thread_hang_duration_histogram", "lag_loaf_blocking_histogram", "lag_loaf_duration_histogram",
-    "lag_event_duration_histogram", "lag_event_input_delay_histogram", "lag_event_processing_histogram",
-    "lag_event_presentation_delay_histogram", "lag_layout_shift_histogram", "lag_web_vital_inp_histogram",
-    "lag_web_vital_cls_histogram", "lag_web_vital_lcp_histogram", "lag_web_vital_fcp_histogram",
-    "lag_web_vital_ttfb_histogram", "lag_frame_delta_histogram", "lag_frames",
-    "lag_idle_time_remaining_histogram", "lag_idle_gap_histogram", "lag_idle_callbacks",
-    "lag_scheduling_microtask_histogram", "lag_scheduling_macrotask_histogram", "lag_scheduling_message_channel_histogram",
-    "lag_memory_used_bytes_histogram", "lag_memory_usage_ratio_histogram", "lag_pressure_state_histogram",
-    "lag_gc_events", "lag_lifecycle_transitions", "lag_timer_calibrations",
-    "lag_clock_resolution_histogram", "lag_clock_skew_histogram", "lag_clock_jumps",
-    "lag_browser_reports", "lag_liveness_block_histogram", "lag_long_callback_duration_histogram",
-]);
-
 /** The monitors of the entry @mark1russell7/lag/node that record metrics of the catalog. */
 const NODE_ENTRY_MONITORS : readonly string[] = ["recordEventLoop"];
 
@@ -49,19 +27,29 @@ describe("metric catalog", () => {
         expect(new Set(names).size).toBe(names.length);
     });
 
-    it("uses the naming rules of OpenTelemetry for each new name: lag. prefix, dots between the parts, no kind and no unit", () => {
-        for (const m of METRIC_CATALOG.filter(definition => !LEGACY_NAMES.has(definition.name))) {
-            expect(m.name, m.name).toMatch(/^lag(\.[a-z][a-z0-9_]*)+$/);
-            expect(m.name, m.name).not.toMatch(/[_.](histogram|counter|total|ms|seconds|bytes|ratio)$/);
+    it("uses the naming rules of OpenTelemetry: the prefix lag. and dots between the parts", () => {
+        for (const m of METRIC_CATALOG) {
+            expect(m.name, m.name).toMatch(/^lag(\.[a-z0-9_]+){1,3}$/);
+            // The old form: the prefix lag_, underscores between the parts, and the suffix _histogram
+            expect(m.name, m.name).not.toMatch(/^lag_/);
         }
     });
 
-    it("keeps the old names of the first form and adds none: lag_ prefix; histograms end in _histogram, counters do not", () => {
-        const old = METRIC_CATALOG.filter(m => LEGACY_NAMES.has(m.name));
-        expect(old.map(m => m.name).sort()).toEqual([...LEGACY_NAMES].sort());
-        for (const m of old) {
-            expect(m.name, m.name).toMatch(/^lag_[a-z0-9_]+$/);
-            expect(m.name.endsWith("_histogram"), m.name).toBe(m.kind === "histogram");
+    it("has no kind and no unit in a name, and it gives each duration in seconds", () => {
+        for (const m of METRIC_CATALOG) {
+            expect(m.name, m.name).not.toMatch(/[_.](histogram|counter|total|count|ms|milliseconds|seconds|bytes|ratio|percent)$/);
+            expect(m.unit, m.name).not.toBe("ms");
+        }
+        expect(METRIC_CATALOG.filter(m => m.unit === "s").length).toBeGreaterThan(20);
+    });
+
+    it("has no name that is also the namespace of another name", () => {
+        const names = new Set(METRIC_CATALOG.map(m => m.name));
+        for (const m of METRIC_CATALOG) {
+            const parts = m.name.split(".");
+            for (let length = 1; length < parts.length; length++) {
+                expect(names.has(parts.slice(0, length).join(".")), m.name).toBe(false);
+            }
         }
     });
 
@@ -84,12 +72,12 @@ describe("metric catalog", () => {
 
     it("creates instruments of the declared kind and unit", () => {
         const recording = createRecordingMeter();
-        createHistogram(recording.meter, METRICS.drift).record(1);
+        createHistogram(recording.meter, METRICS.drift).record(0.001);
         createCounter(recording.meter, METRICS.gcEvents).add(1);
 
         expect(recording.instruments().map(i => [i.name, i.kind, i.unit])).toEqual([
-            ["lag_drift_histogram", "histogram", "ms"],
-            ["lag_gc_events", "counter", "{gc}"],
+            ["lag.drift.delay", "histogram", "s"],
+            ["lag.gc.events", "counter", "{gc}"],
         ]);
     });
 
@@ -113,12 +101,12 @@ describe("metric catalog", () => {
         // A histogram definition of the caller, without advice: the SDK uses its default buckets
         const { advice : _advice, ...withoutAdvice } = METRICS.drift;
         createHistogram(meter, withoutAdvice);
-        expect(createHistogramSpy.mock.calls[1]![1]).toEqual({ unit : "ms", description : METRICS.drift.description });
+        expect(createHistogramSpy.mock.calls[1]![1]).toEqual({ unit : "s", description : METRICS.drift.description });
     });
 
     it("refuses to create an instrument of the wrong kind", () => {
         const recording = createRecordingMeter();
-        expect(() => createCounter(recording.meter, METRICS.drift)).toThrow("lag_drift_histogram is a histogram, not a counter.");
+        expect(() => createCounter(recording.meter, METRICS.drift)).toThrow("lag.drift.delay is a histogram, not a counter.");
         expect(() => createHistogram(recording.meter, METRICS.gcEvents)).toThrow();
     });
 
@@ -219,9 +207,8 @@ describe("histogram buckets", () => {
     it("selects the boundaries from the unit, and the ordinal boundaries for the pressure state", () => {
         for (const m of METRIC_CATALOG.filter(definition => definition.kind === "histogram")) {
             const expected = m === METRICS.pressureState ? HISTOGRAM_BOUNDARIES.ordinal
-                : m.unit === "ms" ? HISTOGRAM_BOUNDARIES.duration
+                : m.unit === "s" ? HISTOGRAM_BOUNDARIES.duration
                 : m.unit === "By" ? HISTOGRAM_BOUNDARIES.bytes
-                : m.unit === "s" ? HISTOGRAM_BOUNDARIES.seconds
                 : HISTOGRAM_BOUNDARIES.score;
             expect(boundariesOf(m), m.name).toBe(expected);
         }
@@ -231,8 +218,10 @@ describe("histogram buckets", () => {
         const definitions = { INP : METRICS.vitalInp, CLS : METRICS.vitalCls, LCP : METRICS.vitalLcp, FCP : METRICS.vitalFcp, TTFB : METRICS.vitalTtfb };
         for (const [name, definition] of Object.entries(definitions)) {
             const { good, poor } = VITAL_THRESHOLDS[name as keyof typeof definitions];
-            expect(boundariesOf(definition), name).toContain(good);
-            expect(boundariesOf(definition), name).toContain(poor);
+            // The thresholds of the vitals in milliseconds are boundaries in seconds
+            const scale = definition.unit === "s" ? 1000 : 1;
+            expect(boundariesOf(definition), name).toContain(good / scale);
+            expect(boundariesOf(definition), name).toContain(poor / scale);
         }
     });
 
@@ -244,10 +233,10 @@ describe("histogram buckets", () => {
         expect(bucketCount(METRICS.pressureState, [0, 1, 2, 3])).toBe(4);
         expect(bucketCount(METRICS.memoryUsed, [16, 64, 256, 1_024, 4_096].map(mib => mib * 2 ** 20 * 0.9))).toBe(5);
         // The clock resolutions: cross-origin isolated Chrome and Firefox, Chrome, Firefox and Safari
-        expect(bucketCount(METRICS.clockResolution, [0.005, 0.02, 0.1, 1])).toBe(4);
+        expect(bucketCount(METRICS.clockResolution, [0.000005, 0.00002, 0.0001, 0.001])).toBe(4);
         // Frame deltas at 120 Hz, 60 Hz and 30 Hz
-        expect(bucketCount(METRICS.frameDelta, [8.3, 16.7, 33.4])).toBe(3);
-        expect(bucketCount(METRICS.drift, [3, 30, 60, 120, 600, 6_000, 40_000])).toBe(7);
+        expect(bucketCount(METRICS.frameDelta, [0.0083, 0.0167, 0.0334])).toBe(3);
+        expect(bucketCount(METRICS.drift, [0.003, 0.03, 0.06, 0.12, 0.6, 6, 40])).toBe(7);
     });
 
     it("gives exactly the documented boundaries", () => {
@@ -256,6 +245,6 @@ describe("histogram buckets", () => {
         expect(HISTOGRAM_BOUNDARIES.bytes[0]).toBe(2 ** 20);
         expect(HISTOGRAM_BOUNDARIES.bytes.at(-1)).toBe(2 ** 34);
         expect(HISTOGRAM_BOUNDARIES.bytes.every(value => Number.isInteger(Math.log2(value)))).toBe(true);
-        expect(HISTOGRAM_BOUNDARIES.duration).toEqual(expect.arrayContaining([0, 16, 33, 50, 100, 5_000, 60_000]));
+        expect(HISTOGRAM_BOUNDARIES.duration).toEqual(expect.arrayContaining([0, 0.016, 0.033, 0.05, 0.1, 5, 60]));
     });
 });

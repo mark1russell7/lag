@@ -1,4 +1,4 @@
-import { createCounter, createHistogram, METRICS } from "../metric-catalog.js";
+import { createCounter, createHistogram, METRICS, secondsOf } from "../metric-catalog.js";
 import type { Meter } from "../meter.js";
 import { foldTicks, NODE_TIMER_DEPS, type EventLoopWatchDeps, type LoopBlock, type NodeTimer } from "./event-loop.js";
 
@@ -58,7 +58,7 @@ export function recordEventLoop<Timer extends NodeTimer>(
     const durations = createHistogram(meter, METRICS.eventLoopBlockDuration);
     const onBlock = (block : LoopBlock) : void => {
         blocks.add(1);
-        durations.record(block.durationMs / 1000);
+        durations.record(secondsOf(block.durationMs));
     };
     // The fold keeps no block and has no histogram: the metrics get each block at its tick.
     const fold = { ...options, maxBlocks : 0 };

@@ -13,8 +13,8 @@ import { clockDriftMetrics } from "./metrics.data";
 
 The monitor gives two signals:
 
-- **The skew** (`lag_clock_skew_histogram`): the absolute difference between the two clocks at each sample. It is near 0 at the load of the page. It shows how far a timestamp of the monotonic clock is from the wall clock.
-- **The jumps** (`lag_clock_jumps`): each discontinuity, with the attributes `direction` (`forward` or `backward`) and `kind` (`suspend` or `step`).
+- **The skew** (`lag.clock.skew`): the absolute difference between the two clocks at each sample. It is near 0 at the load of the page. It shows how far a timestamp of the monotonic clock is from the wall clock.
+- **The jumps** (`lag.clock.jumps`): each discontinuity, with the attributes `direction` (`forward` or `backward`) and `kind` (`suspend` or `step`).
 
 The monitor answers these questions: did the device sleep while the page was open, and did the system clock change? No browser API reports a sleep or a clock step. The comparison of the two clocks is the standard method: the suspend detector of Chromium and Sentry use it too ([clocks and timers](/research/clocks-and-timers)).
 

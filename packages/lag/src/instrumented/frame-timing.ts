@@ -2,12 +2,12 @@ import type { CoreDeps, FrameDeps } from "../dep-groups.js";
 import type { MonitorHandle } from "../monitor-handle.js";
 import { FrameTimingMonitor, type FrameMeasurement } from "../FrameTimingMonitor.js";
 import type { MeasurementConditions } from "../measurement-conditions.js";
-import { METRICS, createCounter, createHistogram } from "../metric-catalog.js";
+import { METRICS, createCounter, createHistogram, secondsOf } from "../metric-catalog.js";
 import { createHandle } from "./shared.js";
 
 /**
  * This factory makes a `FrameTimingMonitor` that records into
- * `lag_frame_delta_histogram` and into the `lag_frames` counter (delivered
+ * `lag.frame.delta` and into the `lag.frames` counter (delivered
  * and dropped frames).
  *
  * The dropped-frame rate of the fleet is
@@ -28,7 +28,7 @@ export function createInstrumentedFrameTiming(
         const validator = conditions?.createValidator();
 
         const record = (m : FrameMeasurement) : void => {
-            deltaHist.record(m.frameDeltaMs);
+            deltaHist.record(secondsOf(m.frameDeltaMs));
             frames.add(1, { outcome : "delivered" });
             if (m.droppedFrames > 0) frames.add(m.droppedFrames, { outcome : "dropped" });
         };

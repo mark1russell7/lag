@@ -29,7 +29,7 @@ The library records no gauges, for two causes:
 
 `METRIC_CATALOG` in `metric-catalog.ts` is the single source of truth for the metrics. Each definition has these properties:
 
-- `name`: the instrument name, for example `lag_drift_histogram`.
+- `name`: the instrument name, for example `lag.drift.delay`.
 - `kind`: `counter` or `histogram`.
 - `unit`: for example `ms`, `By`, `1`, or an annotation in braces, for example `{sample}`.
 - `monitor`: the monitor that records the metric.
@@ -41,9 +41,23 @@ The factories make their instruments only with `createHistogram(meter, definitio
 
 Tests make sure of this agreement:
 
-- **The naming rules.** Each name starts with `lag_` and has only lowercase letters, digits and underscores. A histogram name has the suffix `_histogram`, and a counter name does not. Each metric has a description, a unit and a closed set of values for each attribute.
+- **The naming rules.** Each name follows the naming rules of OpenTelemetry. It starts with `lag.`, and it has dots between its parts. The name has no kind and no unit: no `_histogram`, no `_total` and no `_seconds`.
+
+  A duration has the unit `s`. The export to Prometheus makes the Prometheus form of the name. Each metric has a description, a unit and a closed set of values for each attribute.
 - **The conformance test.** A unit test of `setupAllMonitors()` starts all monitors with fake browser APIs, and it makes activity. Then it examines each instrument that the monitors made. Each instrument must be in the catalog, with the same `kind` and `unit`, and each attribute value must be a permitted value of the catalog.
 - **The coverage test.** The same test file makes sure that the normal activity records a value for each metric of the catalog. The exceptions are the metrics that need a special condition, for example a stall or a clock jump. Other tests cover them.
+
+## The names before version 0.6.0
+
+Version 0.6.0 renamed the 45 metrics. The old names had the prefix `lag_`, underscores between the parts and the suffix `_histogram` on each histogram. The new names follow the naming rules of OpenTelemetry. Each duration changed its unit from `ms` to `s`, and its bucket boundaries changed with it. The CHANGELOG of the package has the map from each old name to its new name.
+
+A dashboard or an alert that reads the old names can stay for one MINOR version. The function `withLegacyMetricNames(meter)` of `@mark1russell7/lag/meters` records each metric under its old name too. A duration under an old name is in milliseconds, with the old bucket boundaries. The function and the map `LEGACY_METRIC_NAMES` are deprecated, and version 0.7.0 removes them.
+
+```ts
+import { withLegacyMetricNames } from "@mark1russell7/lag/meters";
+
+const meter = withLegacyMetricNames(api.metrics.getMeter("lag"));
+```
 
 ## Attributes with a small number of values
 
@@ -125,20 +139,20 @@ Cumulative data tolerates a lost export: the next export contains the totals. On
 
 With `histogramAggregation: "exponential"`, otel-ts records each histogram as a base-2 exponential histogram. Mimir keeps it as a native histogram: one series for each attribute set. An explicit-bucket histogram needs one series for each bucket, one for `+Inf`, and one each for `_sum` and `_count`. Mimir must accept native histograms (`native_histograms_ingestion_enabled`). The default of otel-ts is `"explicit"`.
 
-With the default settings of Mimir, the series of a native histogram has the name of the instrument, without a suffix. The PromQL functions `histogram_quantile()`, `histogram_sum()`, `histogram_count()` and `histogram_fraction()` read it.
+With the default settings of Mimir, the series of a native histogram has the name of the instrument without a suffix. Mimir changes each dot to an underscore. For example, `lag.drift.delay` is the series `lag_drift_delay`. The PromQL functions `histogram_quantile()`, `histogram_sum()`, `histogram_count()` and `histogram_fraction()` read it.
 
 ## Bucket boundaries
 
-With the explicit-bucket aggregation, the SDK puts each value into a bucket with fixed boundaries. The default boundaries of the SDK go from 0 to 10000, for durations in milliseconds. With them, all scores and ratios go into the bucket from 0 to 5, and all byte counts go into the last bucket. Thus each histogram of the catalog has its own boundaries in `advice.explicitBucketBoundaries`. `createHistogram()` gives this advice to the `Meter`. An exponential histogram does not use the advice, and a view of the SDK can replace it.
+With the explicit-bucket aggregation, the SDK puts each value into a bucket with fixed boundaries. The default boundaries of the SDK go from 0 to 10000, for durations in milliseconds. With them, all scores and ratios go into the bucket from 0 to 5, and all byte counts go into the last bucket. All durations in seconds go into the first buckets. Thus each histogram of the catalog has its own boundaries in `advice.explicitBucketBoundaries`. `createHistogram()` gives this advice to the `Meter`. An exponential histogram does not use the advice, and a view of the SDK can replace it.
 
 The catalog has one set of boundaries for each type of value (`HISTOGRAM_BOUNDARIES`):
 
-- **Durations** (`ms`): from 0 to 60000 ms. The boundaries below 1 ms separate the clock resolutions of the browsers. The boundaries 16 and 33 are the frame budgets at 60 Hz and 30 Hz. The boundary 50 is the limit of a long task, and 5000 is the limit of a stall.
+- **Durations** (`s`): from 0 to 60 s. The boundaries below 1 ms (0.001 s) separate the clock resolutions of the browsers. The boundaries 0.016 and 0.033 are the frame budgets at 60 Hz and 30 Hz. The boundary 0.05 is the limit of a long task, and 5 is the limit of a stall.
 - **Scores and ratios** (`1`): from 0 to 1, for layout shifts, CLS and the memory ratio. The CLS thresholds 0.1 and 0.25 are boundaries.
 - **The pressure state**: 0, 1, 2 and 3. Each state has its own bucket.
 - **Bytes** (`By`): the powers of 2 from 1 MiB to 16 GiB.
 
-Each bucket includes its upper boundary. The thresholds of the Web Vitals are boundaries, thus the buckets give the exact number of good values. For example, the `_bucket` series of `lag_web_vital_cls_histogram` with `le="0.1"` counts the page views with a good CLS. The boundaries of two library versions must agree: a different set of boundaries gives different `_bucket` series.
+Each bucket includes its upper boundary. The thresholds of the Web Vitals are boundaries, thus the buckets give the exact number of good values. For example, the `_bucket` series of `lag.web_vital.cls` with `le="0.1"` counts the page views with a good CLS. The boundaries of two library versions must agree: a different set of boundaries gives different `_bucket` series.
 
 <DataTable spec={bucketTable} label="Bucket boundaries" />
 
@@ -155,13 +169,13 @@ The explainer below has three groups of browsers with different loads. Change th
 With native histograms:
 
 ```promql
-histogram_quantile(0.95, sum by (service_name) (rate(lag_drift_histogram[5m])))
+histogram_quantile(0.95, sum by (service_name) (rate(lag_drift_delay[5m])))
 ```
 
 With explicit-bucket histograms:
 
 ```promql
-histogram_quantile(0.95, sum by (service_name, le) (rate(lag_drift_histogram_bucket[5m])))
+histogram_quantile(0.95, sum by (service_name, le) (rate(lag_drift_delay_bucket[5m])))
 ```
 
 For a counter:
