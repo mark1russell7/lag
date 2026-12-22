@@ -28,11 +28,14 @@ const RESOLUTION_TICKS = 5;
 const MAX_SAMPLES = 100_000;
 
 export class ClockReliabilityChecker {
+    private readonly performance : PerformanceLike;
     private resolutionMs : number | undefined;
 
     constructor(
-        private readonly performance : PerformanceLike,
-    ) {}
+        performance : PerformanceLike,
+    ) {
+        this.performance = performance;
+    }
 
     /**
      * This method estimates the resolution of `performance.now()`: the

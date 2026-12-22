@@ -15,10 +15,10 @@ export type LegendItem = {
 /** The legend of a chart. Each item has a swatch and a text label, so it does not depend on color alone. */
 export function ChartLegend({ items, label } : { items : readonly LegendItem[]; label : string }) {
     return (
-        <ul className={styles.legend} aria-label={label}>
+        <ul className={styles["legend"]} aria-label={label}>
             {items.map(item => (
-                <li key={item.label} className={styles.item}>
-                    <svg className={styles.swatch} viewBox="0 0 24 12" aria-hidden="true" focusable="false">
+                <li key={item.label} className={styles["item"]}>
+                    <svg className={styles["swatch"]} viewBox="0 0 24 12" aria-hidden="true" focusable="false">
                         {item.shape === "line"
                             ? <line x1="1" y1="6" x2="23" y2="6" stroke={item.color} strokeWidth="2.5" strokeDasharray={item.dash} strokeLinecap="round" />
                             : <rect x="6" y="0" width="12" height="12" rx="2" fill={item.color} />}

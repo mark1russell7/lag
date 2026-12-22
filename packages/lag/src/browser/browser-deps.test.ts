@@ -343,8 +343,10 @@ describe("createBrowserDeps", () => {
         function createObserverFake() {
             const instances : Array<{ callback : (entries : Array<{ isIntersecting : boolean }>) => void; targets : unknown[] }> = [];
             class FakeIntersectionObserver {
+                readonly callback : (entries : Array<{ isIntersecting : boolean }>) => void;
                 readonly targets : unknown[] = [];
-                constructor(readonly callback : (entries : Array<{ isIntersecting : boolean }>) => void) { instances.push(this); }
+                constructor(callback : (entries : Array<{ isIntersecting : boolean }>) => void) {
+                    this.callback = callback; instances.push(this); }
                 observe(target : unknown) { this.targets.push(target); }
                 disconnect() {}
             }

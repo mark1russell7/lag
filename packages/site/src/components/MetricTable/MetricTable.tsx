@@ -16,7 +16,7 @@ export type MetricTableProps = {
 export function MetricTable({ metrics, caption } : MetricTableProps) {
     return (
         <ScrollTable label={caption ?? "Metrics"}>
-            <table className={styles.table}>
+            <table className={styles["table"]}>
                 {caption ? <caption>{caption}</caption> : null}
                 <thead>
                     <tr>
@@ -40,7 +40,7 @@ export function MetricTable({ metrics, caption } : MetricTableProps) {
                                     ))
                                     : "None"}
                             </td>
-                            <td className={styles.description}>{metric.description}</td>
+                            <td className={styles["description"]}>{metric.description}</td>
                         </tr>
                     ))}
                 </tbody>

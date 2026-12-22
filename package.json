@@ -19,6 +19,7 @@
     "mutation": "pnpm --filter @mark1russell7/lag mutation",
     "results": "tsc -b && tsx packages/scripts/src/results/collect.ts",
     "results:stamp": "tsx packages/scripts/src/results/write-stamps.ts",
+    "site:build": "tsx packages/scripts/src/site/build-site.ts",
     "experiment:e8": "tsc -b && pnpm --filter @lag/experiments e8",
     "lint:ste": "ste-lint",
     "check:api": "api-report check",
@@ -32,6 +33,7 @@
     "@changesets/cli": "^3.2.0",
     "@mark1russell7/api-report": "^0.5.11",
     "@mark1russell7/conventions": "^0.70.1",
+    "@mark1russell7/cue": "^2.1.5",
     "@mark1russell7/ste-lint": "^0.12.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
@@ -71,39 +73,14 @@
         ],
         "reason": "packages/site/build holds the source of the Vite plugins of the site and their tests. It is not build output."
       },
-      "source-main": {
-        "ignore": [
-          "packages/lag/package.json",
-          "packages/load/package.json",
-          "packages/report/package.json"
-        ],
-        "reason": "These packages build to dist/ with the project references of tsc -b. The move to source packages changes each build, so it has its own pull request."
-      },
-      "cue-preset": {
-        "ignore": [
-          "packages/experiments/tsconfig.json",
-          "packages/lag/tsconfig.json",
-          "packages/lag-integration-tests/tsconfig.json",
-          "packages/load/tsconfig.json",
-          "packages/report/tsconfig.json",
-          "packages/scripts/tsconfig.json",
-          "packages/site/tsconfig.json"
-        ],
-        "reason": "The packages extend ts/config, an old copy of the presets of @mark1russell7/cue. The move to the cue presets has its own pull request, with the code that site hides from noPropertyAccessFromIndexSignature."
-      },
-      "typed-scripts": {
-        "ignore": [
-          ".github/scripts/boot-ios-simulator.sh",
-          ".github/scripts/test-ios.sh",
-          "packages/lag-integration-tests/public/lag-sw-probe.js"
-        ],
-        "reason": "The iOS scripts start only on the macOS runners, so their move to TypeScript needs runs of the iOS job. The browser loads lag-sw-probe.js as a static service worker."
-      },
       "roadmap-parses": {
+        "roadmaps": [
+          "docs/ROADMAP.md"
+        ],
         "ignore": [
           ".github/workflows/site-check.yml"
         ],
-        "reason": "lag keeps no roadmap file yet, so the Status page has no roadmap to show."
+        "reason": "The option roadmaps checks docs/ROADMAP.md on each pull request. site-check.yml does not name the roadmap yet. The move to the shared Pages workflow gives it in .github/site.json."
       },
       "pages-site": {
         "ignore": [

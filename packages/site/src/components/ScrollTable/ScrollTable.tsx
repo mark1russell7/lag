@@ -14,7 +14,7 @@ export type ScrollTableProps = {
  */
 export function ScrollTable({ label, children } : ScrollTableProps) {
     return (
-        <div className={`${styles.scroll} scroll-cue`} role="region" aria-label={label} tabIndex={0}>
+        <div className={`${styles["scroll"]} scroll-cue`} role="region" aria-label={label} tabIndex={0}>
             {children}
         </div>
     );

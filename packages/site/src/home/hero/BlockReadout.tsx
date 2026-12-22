@@ -51,8 +51,8 @@ export function BlockReadout({ report, busy } : BlockReadoutProps) {
     else caption = `${loadLabel("action", report.load.id)}: the load took ${formatMs(report.load.durationMs)}. Each monitor measures a different quantity of it.`;
 
     return (
-        <table className={styles.readout}>
-            <caption className={styles.readoutCaption}>{caption}</caption>
+        <table className={styles["readout"]}>
+            <caption className={styles["readoutCaption"]}>{caption}</caption>
             <thead className="visually-hidden">
                 <tr>
                     <th scope="col">Monitor</th>
@@ -66,17 +66,17 @@ export function BlockReadout({ report, busy } : BlockReadoutProps) {
                     const measured = report !== undefined && reading.state === "measured";
                     return (
                         <tr key={reading.id} data-state={report ? reading.state : "idle"}>
-                            <th scope="row" className={styles.readoutMonitor}>
-                                <Link to={monitor.to} className={styles.readoutName}>{monitor.name}</Link>
-                                <span className={styles.readoutMeasures}>{monitor.measures}</span>
+                            <th scope="row" className={styles["readoutMonitor"]}>
+                                <Link to={monitor.to} className={styles["readoutName"]}>{monitor.name}</Link>
+                                <span className={styles["readoutMeasures"]}>{monitor.measures}</span>
                             </th>
-                            <td className={styles.readoutCell}>
-                                <span className={styles.readoutBar} aria-hidden="true">
-                                    <span className={styles.readoutFill} style={{ width : `${measured ? Math.max(1.5, (value / top) * 100) : 0}%` }} />
-                                    {report ? <span className={styles.readoutTruth} style={{ left : `${(report.load.durationMs / top) * 100}%` }} /> : null}
+                            <td className={styles["readoutCell"]}>
+                                <span className={styles["readoutBar"]} aria-hidden="true">
+                                    <span className={styles["readoutFill"]} style={{ width : `${measured ? Math.max(1.5, (value / top) * 100) : 0}%` }} />
+                                    {report ? <span className={styles["readoutTruth"]} style={{ left : `${(report.load.durationMs / top) * 100}%` }} /> : null}
                                 </span>
-                                <span className={styles.readoutValue}>{measured ? formatMs(value) : "–"}</span>
-                                <span className={styles.readoutDetail}>{report ? detail(reading) : ""}</span>
+                                <span className={styles["readoutValue"]}>{measured ? formatMs(value) : "–"}</span>
+                                <span className={styles["readoutDetail"]}>{report ? detail(reading) : ""}</span>
                             </td>
                         </tr>
                     );

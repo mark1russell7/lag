@@ -92,20 +92,20 @@ export function HeroInstrument() {
     const windowSeconds = snapshot?.windowSeconds ?? 10;
 
     return (
-        <aside className={`${styles.instrument} graph-paper`} aria-labelledby="instrument-title">
-            <div className={styles.instrumentHeader}>
-                <p id="instrument-title" className={styles.instrumentTitle}>This tab, measured live</p>
-                <p className={styles.state} data-state={running ? "running" : "idle"} role="status">
-                    <span className={styles.stateDot} aria-hidden="true" />
+        <aside className={`${styles["instrument"]} graph-paper`} aria-labelledby="instrument-title">
+            <div className={styles["instrumentHeader"]}>
+                <p id="instrument-title" className={styles["instrumentTitle"]}>This tab, measured live</p>
+                <p className={styles["state"]} data-state={running ? "running" : "idle"} role="status">
+                    <span className={styles["stateDot"]} aria-hidden="true" />
                     {running ? "Measuring" : "Not measuring"}
                 </p>
             </div>
 
-            <p className={styles.reading}>
-                <span className={styles.readingValue} data-long={drift !== undefined && drift >= LONG_MS}>
+            <p className={styles["reading"]}>
+                <span className={styles["readingValue"]} data-long={drift !== undefined && drift >= LONG_MS}>
                     {drift === undefined ? "–" : formatMs(drift)}
                 </span>
-                <span className={styles.readingLabel}>
+                <span className={styles["readingLabel"]}>
                     Main-thread lag in this tab: the timer drift that <Link to="/docs/monitors/drift-lag">DriftLag</Link> measures,
                     p95 of the last {windowSeconds}&nbsp;s. Red is {LONG_MS}&nbsp;ms or more.
                 </span>
@@ -113,7 +113,7 @@ export function HeroInstrument() {
 
             <MotionLanes playing={playing} />
 
-            <div className={styles.buttons} role="group" aria-label="Load the main thread of this page">
+            <div className={styles["buttons"]} role="group" aria-label="Load the main thread of this page">
                 {HERO_ACTIONS.map((id) => {
                     const action = LOAD_ACTIONS.find(candidate => candidate.id === id)!;
                     return (
@@ -124,25 +124,25 @@ export function HeroInstrument() {
                 })}
             </div>
 
-            {error ? <p className={styles.note}>The monitors did not start: {error.message}</p> : null}
+            {error ? <p className={styles["note"]}>The monitors did not start: {error.message}</p> : null}
             {!running && !error ? (
-                <p className={styles.note}>
+                <p className={styles["note"]}>
                     {reducedMotion && measure === undefined
                         ? "The monitors start when you press a button or select \"Start the monitors\"."
                         : "The monitors start at your first input in this page. They operate only in this tab."}
                 </p>
             ) : null}
 
-            {snapshot ? <LiveStrip snapshot={snapshot} /> : <div className={styles.stripPlaceholder} />}
+            {snapshot ? <LiveStrip snapshot={snapshot} /> : <div className={styles["stripPlaceholder"]} />}
             <BlockReadout report={report} busy={busy} />
 
-            <div className={styles.instrumentFooter}>
-                <Link to="/playground" className={styles.playgroundLink}>Open the playground: all the monitors, the full timeline and workload profiles</Link>
-                <span className={styles.toggles}>
-                    <button type="button" className={styles.textButton} onClick={() => setMotion(!playing)}>
+            <div className={styles["instrumentFooter"]}>
+                <Link to="/playground" className={styles["playgroundLink"]}>Open the playground: all the monitors, the full timeline and workload profiles</Link>
+                <span className={styles["toggles"]}>
+                    <button type="button" className={styles["textButton"]} onClick={() => setMotion(!playing)}>
                         {playing ? "Stop the motion" : "Start the motion"}
                     </button>
-                    <button type="button" className={styles.textButton} disabled={!session} onClick={() => setMeasure(!wanted)}>
+                    <button type="button" className={styles["textButton"]} disabled={!session} onClick={() => setMeasure(!wanted)}>
                         {wanted ? "Stop the monitors" : "Start the monitors"}
                     </button>
                 </span>

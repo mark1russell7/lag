@@ -34,15 +34,17 @@ const DURATION_THRESHOLD_MS = 16;
  * the monitor gets the new entries, but not the entries during the stop.
  */
 export class EventTimingMonitor extends ObserverMonitor {
+    private readonly report : (entry : EventTimingReport) => void;
     private readonly inp : InpCalculator;
 
     constructor(
-        private readonly report : (entry : EventTimingReport) => void,
+        report : (entry : EventTimingReport) => void,
         logger : Logger,
         PerformanceObserverCtor : PerformanceObserverInit,
         readInteractionCount? : () => number | undefined,
     ) {
         super("event", logger, PerformanceObserverCtor, { durationThreshold : DURATION_THRESHOLD_MS });
+        this.report = report;
         this.inp = new InpCalculator(readInteractionCount, 0);
     }
 

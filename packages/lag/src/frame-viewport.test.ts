@@ -5,9 +5,11 @@ import { createFrameViewport, type IntersectionEntryLike, type IntersectionObser
 function createObserverFake() {
     const observers : Array<{ callback : (entries : readonly IntersectionEntryLike[]) => void; observe : ReturnType<typeof vi.fn>; disconnect : ReturnType<typeof vi.fn> }> = [];
     class FakeObserver {
+        readonly callback : (entries : readonly IntersectionEntryLike[]) => void;
         readonly observe = vi.fn();
         readonly disconnect = vi.fn();
-        constructor(readonly callback : (entries : readonly IntersectionEntryLike[]) => void) {
+        constructor(callback : (entries : readonly IntersectionEntryLike[]) => void) {
+            this.callback = callback;
             observers.push(this);
         }
     }

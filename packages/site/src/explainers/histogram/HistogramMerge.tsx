@@ -23,7 +23,7 @@ function signedMs(ms : number) : string {
 /** A short line in the style of a rule of the chart, as the legend of that rule. */
 function RuleSwatch({ color, dash, width = 2 } : { color : string; dash? : string; width? : number }) {
     return (
-        <svg width="22" height="10" aria-hidden="true" focusable="false" className={styles.swatch}>
+        <svg width="22" height="10" aria-hidden="true" focusable="false" className={styles["swatch"]}>
             <line x1="1" x2="21" y1="5" y2="5" stroke={color} strokeWidth={width} {...(dash ? { strokeDasharray : dash } : {})} />
         </svg>
     );
@@ -65,32 +65,32 @@ export default function HistogramMerge() {
                 </>
             }
         >
-            <div className={styles.loads}>
+            <div className={styles["loads"]}>
                 {loads.map((load, index) => (
-                    <fieldset key={load.name} className={styles.load}>
-                        <legend className={styles.loadName}>
-                            <span className={styles.dot} style={{ background : seriesColor(colors, index) }} aria-hidden="true" />
+                    <fieldset key={load.name} className={styles["load"]}>
+                        <legend className={styles["loadName"]}>
+                            <span className={styles["dot"]} style={{ background : seriesColor(colors, index) }} aria-hidden="true" />
                             {load.name}
                         </legend>
-                        <label className={explainerStyles.field} htmlFor={`${baseId}-samples-${index}`}>
-                            <span className={explainerStyles.fieldLabel}>
-                                Samples <span className={explainerStyles.fieldValue}>{formatNumber(load.samples, 0)}</span>
+                        <label className={explainerStyles["field"]} htmlFor={`${baseId}-samples-${index}`}>
+                            <span className={explainerStyles["fieldLabel"]}>
+                                Samples <span className={explainerStyles["fieldValue"]}>{formatNumber(load.samples, 0)}</span>
                             </span>
                             <input
                                 id={`${baseId}-samples-${index}`} type="range" min={100} max={5_000} step={100} value={load.samples}
                                 onChange={event => update(index, { samples : Number(event.target.value) })}
                             />
                         </label>
-                        <label className={explainerStyles.field} htmlFor={`${baseId}-median-${index}`}>
-                            <span className={explainerStyles.fieldLabel}>
-                                Median latency <span className={explainerStyles.fieldValue}>{formatMs(load.medianMs)}</span>
+                        <label className={explainerStyles["field"]} htmlFor={`${baseId}-median-${index}`}>
+                            <span className={explainerStyles["fieldLabel"]}>
+                                Median latency <span className={explainerStyles["fieldValue"]}>{formatMs(load.medianMs)}</span>
                             </span>
                             <input
                                 id={`${baseId}-median-${index}`} type="range" min={5} max={400} step={1} value={load.medianMs}
                                 onChange={event => update(index, { medianMs : Number(event.target.value) })}
                             />
                         </label>
-                        <p className={styles.loadP95}>p95 of this group: <strong>{result.browsers[index]?.p95 === undefined ? "–" : formatMs(result.browsers[index]!.p95!)}</strong></p>
+                        <p className={styles["loadP95"]}>p95 of this group: <strong>{result.browsers[index]?.p95 === undefined ? "–" : formatMs(result.browsers[index]!.p95!)}</strong></p>
                     </fieldset>
                 ))}
             </div>
@@ -138,28 +138,28 @@ export default function HistogramMerge() {
                 }}
             />
 
-            <dl className={explainerStyles.stats}>
+            <dl className={explainerStyles["stats"]}>
                 <div>
                     <dt><RuleSwatch color={colors.ink} />p95 of all samples</dt>
                     <dd>{formatMs(pooled)}</dd>
                 </div>
                 <div data-tone="accent">
                     <dt><RuleSwatch color={colors.accent} dash="6 4" />From the merged buckets</dt>
-                    <dd>{formatMs(result.fromHistogram ?? 0)} <span className={styles.error}>{signedMs(histogramError)}</span></dd>
+                    <dd>{formatMs(result.fromHistogram ?? 0)} <span className={styles["error"]}>{signedMs(histogramError)}</span></dd>
                 </div>
                 <div data-tone="mark">
                     <dt><RuleSwatch color={colors.mark} dash="2 3" width={3} />Mean of the three p95</dt>
-                    <dd>{formatMs(result.meanOfPercentiles ?? 0)} <span className={styles.error}>{signedMs(meanError)}</span></dd>
+                    <dd>{formatMs(result.meanOfPercentiles ?? 0)} <span className={styles["error"]}>{signedMs(meanError)}</span></dd>
                 </div>
             </dl>
 
-            <div className={explainerStyles.readout} data-tone={Math.abs(meanError) > Math.abs(histogramError) ? "mark" : undefined}>
+            <div className={explainerStyles["readout"]} data-tone={Math.abs(meanError) > Math.abs(histogramError) ? "mark" : undefined}>
                 <p>
                     The mean of the percentiles gives each group the same weight, also a group with few samples. It is not a
                     percentile of the samples. The buckets of all browsers add together, thus the merged histogram keeps the
                     distribution. Its error is less than the width of the bucket of the rank.
                 </p>
-                <p className={explainerStyles.formula}>histogram_quantile(0.95, sum by (le) (rate(lag_drift_delay_bucket[5m])))</p>
+                <p className={explainerStyles["formula"]}>histogram_quantile(0.95, sum by (le) (rate(lag_drift_delay_bucket[5m])))</p>
             </div>
         </Explainer>
     );

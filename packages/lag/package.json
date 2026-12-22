@@ -39,35 +39,17 @@
   },
   "type": "module",
   "sideEffects": [
+    "./src/worker/bundled-worker.ts",
     "./dist/worker/bundled-worker.js"
   ],
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./src/index.ts",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./worker": {
-      "types": "./dist/worker/index.d.ts",
-      "default": "./dist/worker/index.js"
-    },
-    "./async-context": {
-      "types": "./dist/async-context/index.d.ts",
-      "default": "./dist/async-context/index.js"
-    },
-    "./meters": {
-      "types": "./dist/meters.d.ts",
-      "default": "./dist/meters.js"
-    },
-    "./node": {
-      "types": "./dist/node/index.d.ts",
-      "default": "./dist/node/index.js"
-    },
-    "./event-line.js": {
-      "types": "./dist/event-line.d.ts",
-      "default": "./dist/event-line.js"
-    },
+    ".": "./src/index.ts",
+    "./worker": "./src/worker/index.ts",
+    "./async-context": "./src/async-context/index.ts",
+    "./meters": "./src/meters.ts",
+    "./node": "./src/node/index.ts",
+    "./event-line.js": "./src/event-line.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -81,7 +63,36 @@
     "LICENSE"
   ],
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./worker": {
+        "types": "./dist/worker/index.d.ts",
+        "default": "./dist/worker/index.js"
+      },
+      "./async-context": {
+        "types": "./dist/async-context/index.d.ts",
+        "default": "./dist/async-context/index.js"
+      },
+      "./meters": {
+        "types": "./dist/meters.d.ts",
+        "default": "./dist/meters.js"
+      },
+      "./node": {
+        "types": "./dist/node/index.d.ts",
+        "default": "./dist/node/index.js"
+      },
+      "./event-line.js": {
+        "types": "./dist/event-line.d.ts",
+        "default": "./dist/event-line.js"
+      },
+      "./package.json": "./package.json"
+    }
   },
   "scripts": {
     "build": "tsc -b tsconfig.json tsconfig.worker.json tsconfig.node.json",

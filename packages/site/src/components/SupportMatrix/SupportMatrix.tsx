@@ -49,19 +49,19 @@ export function SupportMatrix({ rows, browsers = DEFAULT_BROWSERS, footnotes = [
     const footnoteId = (id : string) : string => `${baseId}-note-${id}`;
 
     const renderCell = (cell : SupportCell) => (
-        <span className={styles.cell} data-status={cell.status}>
-            <svg className={styles.icon} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <span className={styles["cell"]} data-status={cell.status}>
+            <svg className={styles["icon"]} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                 <StatusShape status={cell.status} />
             </svg>
             <span>
                 {STATUS_LABELS[cell.status]}
-                {cell.version ? <span className={styles.version}> {cell.version}</span> : null}
+                {cell.version ? <span className={styles["version"]}> {cell.version}</span> : null}
             </span>
             {(cell.notes ?? []).map((note) => {
                 const number = footnoteNumber.get(note);
                 if (number === undefined) return null;
                 return (
-                    <sup key={note} className={styles.mark}>
+                    <sup key={note} className={styles["mark"]}>
                         <a href={`#${footnoteId(note)}`} aria-label={`Note ${number}`}>{number}</a>
                     </sup>
                 );
@@ -70,9 +70,9 @@ export function SupportMatrix({ rows, browsers = DEFAULT_BROWSERS, footnotes = [
     );
 
     return (
-        <div className={styles.matrix}>
+        <div className={styles["matrix"]}>
             <ScrollTable label={caption ?? "Browser support"}>
-                <table className={styles.table}>
+                <table className={styles["table"]}>
                     {caption ? <caption>{caption}</caption> : null}
                     <thead>
                         <tr>
@@ -84,8 +84,8 @@ export function SupportMatrix({ rows, browsers = DEFAULT_BROWSERS, footnotes = [
                         {rows.map(row => (
                             <tr key={row.feature}>
                                 <th scope="row">
-                                    <span className={styles.feature}>{row.feature}</span>
-                                    {row.api ? <code className={styles.api}>{row.api}</code> : null}
+                                    <span className={styles["feature"]}>{row.feature}</span>
+                                    {row.api ? <code className={styles["api"]}>{row.api}</code> : null}
                                 </th>
                                 {browsers.map(browser => (
                                     <td key={browser.id}>{renderCell(row.cells[browser.id] ?? { status : "unknown" })}</td>
@@ -96,7 +96,7 @@ export function SupportMatrix({ rows, browsers = DEFAULT_BROWSERS, footnotes = [
                 </table>
             </ScrollTable>
             {footnotes.length > 0 ? (
-                <ol className={styles.footnotes} aria-label="Notes">
+                <ol className={styles["footnotes"]} aria-label="Notes">
                     {footnotes.map(note => <li key={note.id} id={footnoteId(note.id)}>{note.text}</li>)}
                 </ol>
             ) : null}

@@ -48,6 +48,10 @@ const DEFAULT_HISTORY_SIZE = 200;
  *   - Correlate the p99 lag spikes with the times of the GCs.
  */
 export class GCSignalDetector {
+    private readonly clock : Clock;
+    private readonly logger : Logger;
+    private readonly onGC : (timestamp : number) => void;
+    private readonly historySize : number;
     private readonly registry : FinalizationRegistryInstance<undefined>;
     private readonly gcTimestamps : number[] = []; // recent collect times, oldest first
     private totalGCEvents = 0;
@@ -56,11 +60,15 @@ export class GCSignalDetector {
 
     constructor(
         FinalizationRegistryCtor : FinalizationRegistryConstructor,
-        private readonly clock : Clock,
-        private readonly logger : Logger,
-        private readonly onGC : (timestamp : number) => void = () => {},
-        private readonly historySize : number = DEFAULT_HISTORY_SIZE,
+        clock : Clock,
+        logger : Logger,
+        onGC : (timestamp : number) => void = () => {},
+        historySize : number = DEFAULT_HISTORY_SIZE,
     ) {
+        this.clock = clock;
+        this.logger = logger;
+        this.onGC = onGC;
+        this.historySize = historySize;
         this.registry = new FinalizationRegistryCtor<undefined>(() => this.onCanaryCollected());
         this.start();
     }

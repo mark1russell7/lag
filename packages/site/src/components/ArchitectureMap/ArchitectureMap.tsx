@@ -42,10 +42,10 @@ function Handles() {
     return (
         <>
             {SIDES.map(([side, position]) => (
-                <Handle key={`target-${side}`} id={`target-${side}`} type="target" position={position} isConnectable={false} className={styles.handle} />
+                <Handle key={`target-${side}`} id={`target-${side}`} type="target" position={position} isConnectable={false} className={styles["handle"]} />
             ))}
             {SIDES.map(([side, position]) => (
-                <Handle key={`source-${side}`} id={`source-${side}`} type="source" position={position} isConnectable={false} className={styles.handle} />
+                <Handle key={`source-${side}`} id={`source-${side}`} type="source" position={position} isConnectable={false} className={styles["handle"]} />
             ))}
         </>
     );
@@ -53,18 +53,18 @@ function Handles() {
 
 function ArchNodeView({ data, selected } : NodeProps<ArchFlowNode>) {
     return (
-        <div className={styles.node} data-layer={data.spec.layer} data-selected={selected ? "true" : undefined}>
+        <div className={styles["node"]} data-layer={data.spec.layer} data-selected={selected ? "true" : undefined}>
             <Handles />
-            <span className={styles.nodeLabel}>{data.spec.label}</span>
+            <span className={styles["nodeLabel"]}>{data.spec.label}</span>
         </div>
     );
 }
 
 function ArchGroupView({ data, selected } : NodeProps<ArchFlowNode>) {
     return (
-        <div className={styles.group} data-selected={selected ? "true" : undefined}>
+        <div className={styles["group"]} data-selected={selected ? "true" : undefined}>
             <Handles />
-            <span className={styles.groupLabel}>{data.spec.label}</span>
+            <span className={styles["groupLabel"]}>{data.spec.label}</span>
         </div>
     );
 }
@@ -136,9 +136,9 @@ export function ArchitectureMap({ nodes = architectureNodes, edges = architectur
     }, []);
 
     return (
-        <div className={styles.map}>
-            <div className={styles.layout}>
-                <div className={styles.canvas}>
+        <div className={styles["map"]}>
+            <div className={styles["layout"]}>
+                <div className={styles["canvas"]}>
                     <ReactFlow
                         nodes={flowNodes}
                         edges={flowEdges}
@@ -159,16 +159,16 @@ export function ArchitectureMap({ nodes = architectureNodes, edges = architectur
                         <Controls showInteractive={false} />
                     </ReactFlow>
                 </div>
-                <aside className={styles.panel} aria-live="polite" aria-label="Selected part">
+                <aside className={styles["panel"]} aria-live="polite" aria-label="Selected part">
                     {selected ? (
                         <>
-                            <p className={styles.panelLayer}>{LAYER_LABELS[selected.layer]}</p>
-                            <p className={styles.panelTitle}>{selected.label}</p>
-                            <p className={styles.panelText}><InlineCode text={selected.description} /></p>
+                            <p className={styles["panelLayer"]}>{LAYER_LABELS[selected.layer]}</p>
+                            <p className={styles["panelTitle"]}>{selected.label}</p>
+                            <p className={styles["panelText"]}><InlineCode text={selected.description} /></p>
                             {connectionsOf(selected.id, edges, labels).length > 0 ? (
                                 <>
-                                    <p className={styles.panelSubtitle}>Arrows to</p>
-                                    <ul className={styles.panelList}>
+                                    <p className={styles["panelSubtitle"]}>Arrows to</p>
+                                    <ul className={styles["panelList"]}>
                                         {connectionsOf(selected.id, edges, labels).map(text => <li key={text}>{text}</li>)}
                                     </ul>
                                 </>
@@ -176,19 +176,19 @@ export function ArchitectureMap({ nodes = architectureNodes, edges = architectur
                             {selected.docs ? <Link to={selected.docs}>Read about {selected.label}</Link> : null}
                         </>
                     ) : (
-                        <p className={styles.panelText}>
+                        <p className={styles["panelText"]}>
                             Select a box to see what it does. To use the keyboard, press Tab to go to a box, then press Enter.
                         </p>
                     )}
                 </aside>
             </div>
-            <p className={styles.legend}>
+            <p className={styles["legend"]}>
                 {(Object.keys(LAYER_SHAPES) as ArchLayer[])
                     .map(layer => `${LAYER_LABELS[layer]}: ${LAYER_SHAPES[layer]}.`)
                     .join(" ")}{" "}
                 An arrow points from the part that uses, starts or sends to the part that it acts on.
             </p>
-            <details className={styles.list}>
+            <details className={styles["list"]}>
                 <summary>Show the map as a list</summary>
                 <ul>
                     {nodes.map(node => (

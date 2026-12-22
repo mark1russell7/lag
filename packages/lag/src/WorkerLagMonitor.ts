@@ -83,6 +83,12 @@ const MIN_WATCHDOG_MS = 5_000;
  * - It reports system stalls, in which the worker itself did not operate.
  */
 export class WorkerLagMonitor {
+    private readonly worker : WorkerLike;
+    private readonly report : (measurement : WorkerLagMeasurement) => void;
+    private readonly logger : Logger;
+    /** The absolute clock of the main thread. The worker must use the same type of clock. */
+    private readonly clock : AbsoluteClock;
+    private readonly options : WorkerLagMonitorOptions;
     private running = false;
     private listening = false;
     private syncHandle : number | undefined;
@@ -95,13 +101,17 @@ export class WorkerLagMonitor {
     };
 
     constructor(
-        private readonly worker : WorkerLike,
-        private readonly report : (measurement : WorkerLagMeasurement) => void,
-        private readonly logger : Logger,
-        /** The absolute clock of the main thread. The worker must use the same type of clock. */
-        private readonly clock : AbsoluteClock,
-        private readonly options : WorkerLagMonitorOptions,
+        worker : WorkerLike,
+        report : (measurement : WorkerLagMeasurement) => void,
+        logger : Logger,
+        clock : AbsoluteClock,
+        options : WorkerLagMonitorOptions,
     ) {
+        this.worker = worker;
+        this.report = report;
+        this.logger = logger;
+        this.clock = clock;
+        this.options = options;
         this.clockSync = new WorkerClockSync(
             (id) => this.worker.postMessage({ type : "sync", id }),
             () => this.clock.now(),

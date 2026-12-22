@@ -179,10 +179,16 @@ export class MemoryStorage implements StorageLike {
 }
 
 class SimulatedChannel implements BroadcastChannelLike {
+    readonly origin : SimulatedOrigin;
+    readonly page : SimulatedPage;
+    readonly name : string;
     onmessage : ((event : { readonly data : unknown }) => void) | null = null;
     private closed = false;
 
-    constructor(readonly origin : SimulatedOrigin, readonly page : SimulatedPage, readonly name : string) {
+    constructor(origin : SimulatedOrigin, page : SimulatedPage, name : string) {
+        this.origin = origin;
+        this.page = page;
+        this.name = name;
         origin.open(this);
     }
 
@@ -203,6 +209,7 @@ class SimulatedChannel implements BroadcastChannelLike {
 
 /** One page of a `SimulatedOrigin`. */
 export class SimulatedPage {
+    private readonly origin : SimulatedOrigin;
     hung = false;
     dead = false;
     readonly logs : string[] = [];
@@ -210,7 +217,9 @@ export class SimulatedPage {
     readonly logAttributes : unknown[] = [];
     private deferred : Array<() => void> = [];
 
-    constructor(private readonly origin : SimulatedOrigin) {}
+    constructor(origin : SimulatedOrigin) {
+        this.origin = origin;
+    }
 
     /** This method starts `task` at once, or after the hang. A dead page starts nothing. */
     run(task : () => void) : void {

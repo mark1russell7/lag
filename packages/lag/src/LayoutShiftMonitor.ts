@@ -18,14 +18,16 @@ export type LayoutShiftReport = {
  * during the stop.
  */
 export class LayoutShiftMonitor extends ObserverMonitor {
+    private readonly report : (entry : LayoutShiftReport) => void;
     private readonly cls = new ClsCalculator();
 
     constructor(
-        private readonly report : (entry : LayoutShiftReport) => void,
+        report : (entry : LayoutShiftReport) => void,
         logger : Logger,
         PerformanceObserverCtor : PerformanceObserverInit,
     ) {
         super("layout-shift", logger, PerformanceObserverCtor);
+        this.report = report;
     }
 
     protected processEntry(entry : PerformanceEntryLike) : void {

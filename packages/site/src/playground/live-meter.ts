@@ -39,12 +39,18 @@ function displayValue(unit : string, value : number) : number {
 }
 
 class Instrument {
+    readonly name : string;
+    readonly kind : InstrumentKind;
+    readonly unit : string;
     readonly buffer : RingBuffer<MeterSample>;
     count = 0;
     total = 0;
     readonly totals = new Map<string, number>();
 
-    constructor(readonly name : string, readonly kind : InstrumentKind, readonly unit : string, capacity : number) {
+    constructor(name : string, kind : InstrumentKind, unit : string, capacity : number) {
+        this.name = name;
+        this.kind = kind;
+        this.unit = unit;
         this.buffer = new RingBuffer(capacity);
     }
 
@@ -71,10 +77,12 @@ export type LiveMeterOptions = {
  * show them. Each instrument keeps its newest samples in a ring buffer.
  */
 export class LiveMeter implements Meter {
+    private readonly options : LiveMeterOptions;
     private readonly instruments = new Map<string, Instrument>();
     private readonly capacity : number;
 
-    constructor(private readonly options : LiveMeterOptions) {
+    constructor(options : LiveMeterOptions) {
+        this.options = options;
         this.capacity = options.capacity ?? 4096;
     }
 

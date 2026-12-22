@@ -20,17 +20,34 @@ export type LagMonitorConstructor<T extends LagMonitor = LagMonitor> = new (
  * handle that `stop()` must clear.
  */
 export abstract class LagMonitor {
+    public readonly expectedElapsedTimeMs : number;
+    public readonly report : (value : number, source? : LagValueSource) => void;
+    protected readonly logger : Logger;
+    protected readonly setIntervalFn : SetIntervalFn;
+    protected readonly clearIntervalFn : ClearIntervalFn;
+    protected readonly setTimeoutFn : SetTimeoutFn;
+    protected readonly clearTimeoutFn : ClearTimeoutFn;
+    protected readonly clock : Clock;
     abstract start() : void;
     abstract stop() : void;
     constructor(
-        public readonly expectedElapsedTimeMs : number,
-        public readonly report : (value : number, source? : LagValueSource) => void,
+        expectedElapsedTimeMs : number,
+        report : (value : number, source? : LagValueSource) => void,
 
-        protected readonly logger : Logger,
-        protected readonly setIntervalFn : SetIntervalFn,
-        protected readonly clearIntervalFn : ClearIntervalFn,
-        protected readonly setTimeoutFn : SetTimeoutFn,
-        protected readonly clearTimeoutFn : ClearTimeoutFn,
-        protected readonly clock : Clock,
-    ) {}
+        logger : Logger,
+        setIntervalFn : SetIntervalFn,
+        clearIntervalFn : ClearIntervalFn,
+        setTimeoutFn : SetTimeoutFn,
+        clearTimeoutFn : ClearTimeoutFn,
+        clock : Clock,
+    ) {
+        this.expectedElapsedTimeMs = expectedElapsedTimeMs;
+        this.report = report;
+        this.logger = logger;
+        this.setIntervalFn = setIntervalFn;
+        this.clearIntervalFn = clearIntervalFn;
+        this.setTimeoutFn = setTimeoutFn;
+        this.clearTimeoutFn = clearTimeoutFn;
+        this.clock = clock;
+    }
 }

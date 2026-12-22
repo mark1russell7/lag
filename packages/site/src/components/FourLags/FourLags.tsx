@@ -77,7 +77,7 @@ function Lanes({ result, width, hatchId, onPick } : {
     return (
         <svg
             ref={svgRef}
-            className={styles.svg}
+            className={styles["svg"]}
             width={width}
             height={height}
             viewBox={`0 0 ${width} ${height}`}
@@ -100,43 +100,43 @@ function Lanes({ result, width, hatchId, onPick } : {
         >
             <defs>
                 <pattern id={hatchId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                    <rect width="6" height="6" className={styles.hatchBack} />
-                    <line x1="0" y1="0" x2="0" y2="6" className={styles.hatchLine} />
+                    <rect width="6" height="6" className={styles["hatchBack"]} />
+                    <line x1="0" y1="0" x2="0" y2="6" className={styles["hatchLine"]} />
                 </pattern>
             </defs>
 
             {/* The time axis */}
             {Array.from({ length : Math.floor(axis / tickStep) + 1 }, (_, index) => index * tickStep).map(ms => (
                 <g key={ms}>
-                    <line x1={x(ms)} x2={x(ms)} y1={AXIS_HEIGHT - 4} y2={height} className={styles.grid} />
-                    <text x={x(ms)} y={12} className={styles.tick} textAnchor={ms === 0 ? "start" : ms === axis ? "end" : "middle"}>
+                    <line x1={x(ms)} x2={x(ms)} y1={AXIS_HEIGHT - 4} y2={height} className={styles["grid"]} />
+                    <text x={x(ms)} y={12} className={styles["tick"]} textAnchor={ms === 0 ? "start" : ms === axis ? "end" : "middle"}>
                         {ms === 0 ? "0 ms" : `${ms}`}
                     </text>
                 </g>
             ))}
 
             {/* Main thread: the long task and the handlers of the click */}
-            <rect x={x(0)} y={main.top} width={w(0, axis)} height={main.height} className={styles.track} />
-            <rect x={x(result.task.start)} y={main.top} width={w(result.task.start, result.task.end)} height={main.height} fill={hatch} className={styles.task} />
+            <rect x={x(0)} y={main.top} width={w(0, axis)} height={main.height} className={styles["track"]} />
+            <rect x={x(result.task.start)} y={main.top} width={w(result.task.start, result.task.end)} height={main.height} fill={hatch} className={styles["task"]} />
             {w(result.task.start, result.task.end) > 120 ? (
-                <text x={x(result.task.start) + 6} y={main.top + main.height / 2 + 4} className={styles.inBar}>
+                <text x={x(result.task.start) + 6} y={main.top + main.height / 2 + 4} className={styles["inBar"]}>
                     Long task, {formatMs(result.task.end - result.task.start)}
                 </text>
             ) : null}
-            {handler ? <rect x={x(handler.start)} y={main.top} width={Math.max(2, w(handler.start, handler.end))} height={main.height} className={styles.handler} /> : null}
+            {handler ? <rect x={x(handler.start)} y={main.top} width={Math.max(2, w(handler.start, handler.end))} height={main.height} className={styles["handler"]} /> : null}
 
             {/* A: the DriftLag windows. The hatched part of a window is its lag. */}
             {result.windows.map(window => (
                 <g key={window.start}>
-                    <rect x={x(window.start)} y={drift.top} width={w(window.start, window.end)} height={drift.height} className={styles.window} />
+                    <rect x={x(window.start)} y={drift.top} width={w(window.start, window.end)} height={drift.height} className={styles["window"]} />
                     {window.lagMs > 0.5 ? (
-                        <rect x={x(window.end - window.lagMs)} y={drift.top} width={w(window.end - window.lagMs, window.end)} height={drift.height} fill={hatch} className={styles.lag} />
+                        <rect x={x(window.end - window.lagMs)} y={drift.top} width={w(window.end - window.lagMs, window.end)} height={drift.height} fill={hatch} className={styles["lag"]} />
                     ) : null}
                 </g>
             ))}
 
             {/* B: the heartbeats. A red line is the wait of a heartbeat in the task queue. */}
-            <line x1={x(0)} x2={x(axis)} y1={worker.top + worker.height / 2} y2={worker.top + worker.height / 2} className={styles.baseline} />
+            <line x1={x(0)} x2={x(axis)} y1={worker.top + worker.height / 2} y2={worker.top + worker.height / 2} className={styles["baseline"]} />
             {result.heartbeats.map((beat) => {
                 const row = beat.waitMs > 0 ? waiting.indexOf(beat) % 3 : 1;
                 const y = worker.top + 4 + row * ((worker.height - 8) / 2);
@@ -144,11 +144,11 @@ function Lanes({ result, width, hatchId, onPick } : {
                     <g key={beat.sent}>
                         {beat.waitMs > 0 ? (
                             <>
-                                <line x1={x(beat.sent)} x2={x(beat.processed)} y1={y} y2={y} className={styles.wait} />
-                                <line x1={x(beat.processed)} x2={x(beat.processed)} y1={y - 4} y2={y + 4} className={styles.wait} />
+                                <line x1={x(beat.sent)} x2={x(beat.processed)} y1={y} y2={y} className={styles["wait"]} />
+                                <line x1={x(beat.processed)} x2={x(beat.processed)} y1={y - 4} y2={y + 4} className={styles["wait"]} />
                             </>
                         ) : null}
-                        <circle cx={x(beat.sent)} cy={y} r={3.5} className={beat.waitMs > 0 ? styles.beatLate : styles.beat} />
+                        <circle cx={x(beat.sent)} cy={y} r={3.5} className={beat.waitMs > 0 ? styles["beatLate"] : styles["beat"]} />
                     </g>
                 );
             })}
@@ -161,35 +161,35 @@ function Lanes({ result, width, hatchId, onPick } : {
                     y={frames.top}
                     width={2}
                     height={frames.height}
-                    className={slot.presented ? styles.frame : styles.dropped}
+                    className={slot.presented ? styles["frame"] : styles["dropped"]}
                 />
             ))}
 
             {/* D: the click and its three phases */}
             {result.click ? (
                 <g>
-                    <rect x={x(result.click.time)} y={click.top} width={w(result.click.time, result.click.handlerStart)} height={click.height} fill={hatch} className={styles.lag} />
-                    <rect x={x(result.click.handlerStart)} y={click.top} width={Math.max(2, w(result.click.handlerStart, result.click.handlerEnd))} height={click.height} className={styles.handler} />
-                    <rect x={x(result.click.handlerEnd)} y={click.top} width={w(result.click.handlerEnd, result.click.paint)} height={click.height} className={styles.presentation} />
+                    <rect x={x(result.click.time)} y={click.top} width={w(result.click.time, result.click.handlerStart)} height={click.height} fill={hatch} className={styles["lag"]} />
+                    <rect x={x(result.click.handlerStart)} y={click.top} width={Math.max(2, w(result.click.handlerStart, result.click.handlerEnd))} height={click.height} className={styles["handler"]} />
+                    <rect x={x(result.click.handlerEnd)} y={click.top} width={w(result.click.handlerEnd, result.click.paint)} height={click.height} className={styles["presentation"]} />
                     <text
                         x={x(result.click.paint) + (x(result.click.paint) > width - 70 ? -4 : 4)}
                         y={click.top + click.height - 3}
-                        className={styles.value}
+                        className={styles["value"]}
                         textAnchor={x(result.click.paint) > width - 70 ? "end" : "start"}
                     >
                         {formatMs(result.click.durationMs)}
                     </text>
-                    <line x1={x(result.click.time)} x2={x(result.click.time)} y1={main.top - 6} y2={click.top + click.height} className={styles.guide} />
-                    <path d={`M ${x(result.click.time) - 5} ${main.top - 9} h 10 l -5 7 z`} className={styles.pointer} />
+                    <line x1={x(result.click.time)} x2={x(result.click.time)} y1={main.top - 6} y2={click.top + click.height} className={styles["guide"]} />
+                    <path d={`M ${x(result.click.time) - 5} ${main.top - 9} h 10 l -5 7 z`} className={styles["pointer"]} />
                 </g>
             ) : (
-                <text x={PAD_X} y={click.top + click.height - 3} className={styles.muted}>Nobody clicks.</text>
+                <text x={PAD_X} y={click.top + click.height - 3} className={styles["muted"]}>Nobody clicks.</text>
             )}
 
             {/* The labels last: they stay over the guide line of the click */}
             {LANES.map(lane => (
-                <text key={lane.id} x={PAD_X} y={labels[lane.id]} className={styles.laneLabel}>
-                    {lane.letter ? <tspan className={styles.laneLetter}>{lane.letter}  </tspan> : null}
+                <text key={lane.id} x={PAD_X} y={labels[lane.id]} className={styles["laneLabel"]}>
+                    {lane.letter ? <tspan className={styles["laneLetter"]}>{lane.letter}  </tspan> : null}
                     {lane.label}
                 </text>
             ))}
@@ -206,10 +206,10 @@ function Readout({ letter, term, value, children, to, link } : {
     link : string;
 }) {
     return (
-        <div className={styles.readout}>
-            <dt className={styles.term}><span className={styles.letter} aria-hidden="true">{letter}</span> {term}</dt>
-            <dd className={styles.value}>{value}</dd>
-            <dd className={styles.detail}>{children} <Link to={to}>{link}</Link></dd>
+        <div className={styles["readout"]}>
+            <dt className={styles["term"]}><span className={styles["letter"]} aria-hidden="true">{letter}</span> {term}</dt>
+            <dd className={styles["value"]}>{value}</dd>
+            <dd className={styles["detail"]}>{children} <Link to={to}>{link}</Link></dd>
         </div>
     );
 }
@@ -245,9 +245,9 @@ export function FourLags() {
     const frameInterval = FOUR_LAGS_SETTINGS.frameIntervalMs;
 
     return (
-        <figure className={styles.figure}>
-            <div className={styles.controls}>
-                <div className={styles.control}>
+        <figure className={styles["figure"]}>
+            <div className={styles["controls"]}>
+                <div className={styles["control"]}>
                     <label htmlFor={durationId}>Length of the long task</label>
                     <input
                         id={durationId}
@@ -258,9 +258,9 @@ export function FourLags() {
                         value={durationMs}
                         onChange={(event) => setDurationMs(Number(event.target.value))}
                     />
-                    <output htmlFor={durationId} className={styles.output}>{formatMs(durationMs)}</output>
+                    <output htmlFor={durationId} className={styles["output"]}>{formatMs(durationMs)}</output>
                 </div>
-                <div className={styles.control}>
+                <div className={styles["control"]}>
                     <label htmlFor={clickId}>Time of the click</label>
                     <input
                         id={clickId}
@@ -272,19 +272,19 @@ export function FourLags() {
                         disabled={!clicked}
                         onChange={(event) => setClickMs(Number(event.target.value))}
                     />
-                    <output htmlFor={clickId} className={styles.output}>{clicked ? formatMs(clickMs) : "–"}</output>
+                    <output htmlFor={clickId} className={styles["output"]}>{clicked ? formatMs(clickMs) : "–"}</output>
                 </div>
-                <label className={styles.check}>
+                <label className={styles["check"]}>
                     <input type="checkbox" checked={clicked} onChange={(event) => setClicked(event.target.checked)} />
                     A click occurs
                 </label>
             </div>
 
-            <div ref={boxRef} className={styles.plot}>
+            <div ref={boxRef} className={styles["plot"]}>
                 <Lanes result={result} width={width} hatchId={hatchId} onPick={onPick} />
             </div>
 
-            <dl className={styles.readouts}>
+            <dl className={styles["readouts"]}>
                 <Readout letter="A" term="Blocked time in a window" value={formatMs(result.blockedMs)} to="/docs/monitors/drift-lag" link="DriftLag">
                     The lag of {result.lateWindows === 1 ? "one window" : `${result.lateWindows} windows`}: each window takes longer than 100 ms by the time that tasks blocked it.
                 </Readout>
@@ -314,7 +314,7 @@ export function FourLags() {
                 </Readout>
             </dl>
 
-            <figcaption className={styles.caption}>
+            <figcaption className={styles["caption"]}>
                 Move the sliders, or drag on the figure to move the click. The figure is a simulation of an ideal main thread at
                 60 Hz, with DriftLag steps of 5 ms. It makes no load. The four values come from one long task, but each value
                 answers a different question.

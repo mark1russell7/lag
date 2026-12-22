@@ -22,8 +22,8 @@ function Shape({ rating } : { rating : Rating }) {
 /** The rating of a Web Vital, with the thresholds of web-vitals. A shape and a label show it, not only a color. */
 export function RatingTag({ rating, prefix } : { rating : Rating; prefix? : string }) {
     return (
-        <span className={styles.tag} data-rating={rating}>
-            <svg className={styles.icon} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <span className={styles["tag"]} data-rating={rating}>
+            <svg className={styles["icon"]} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                 <Shape rating={rating} />
             </svg>
             <span>{prefix ? `${prefix} ` : ""}{LABELS[rating].toLowerCase()}</span>

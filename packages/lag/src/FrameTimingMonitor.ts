@@ -86,6 +86,11 @@ const INITIAL_FRAME_MS = 1000 / 60;
  * thread blocks the production of frames.
  */
 export class FrameTimingMonitor {
+    private readonly report : (measurement : FrameMeasurement) => void;
+    private readonly logger : Logger;
+    private readonly requestAnimationFrameFn : RequestAnimationFrameFn;
+    private readonly cancelAnimationFrameFn : CancelAnimationFrameFn;
+    private readonly clock : Clock;
     private handle : number | undefined;
     private lastFrameTime = -1;
     private started = false;
@@ -99,13 +104,18 @@ export class FrameTimingMonitor {
     private deltaCount = 0;
 
     constructor(
-        private readonly report : (measurement : FrameMeasurement) => void,
-        private readonly logger : Logger,
-        private readonly requestAnimationFrameFn : RequestAnimationFrameFn,
-        private readonly cancelAnimationFrameFn : CancelAnimationFrameFn,
-        private readonly clock : Clock,
+        report : (measurement : FrameMeasurement) => void,
+        logger : Logger,
+        requestAnimationFrameFn : RequestAnimationFrameFn,
+        cancelAnimationFrameFn : CancelAnimationFrameFn,
+        clock : Clock,
         targetFps : number | typeof AUTO_FRAME_RATE = AUTO_FRAME_RATE,
     ) {
+        this.report = report;
+        this.logger = logger;
+        this.requestAnimationFrameFn = requestAnimationFrameFn;
+        this.cancelAnimationFrameFn = cancelAnimationFrameFn;
+        this.clock = clock;
         this.fixedFrameTimeMs = targetFps === AUTO_FRAME_RATE ? undefined : 1000 / targetFps;
         this.start();
     }

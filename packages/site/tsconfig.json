@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "../../ts/config/react.json",
+  "extends": "@mark1russell7/cue/ts/config/react.json",
   "compilerOptions": {
     "noEmit": true,
     "composite": false,
@@ -8,7 +8,6 @@
     "declaration": false,
     "declarationMap": false,
     "types": ["vite/client"],
-    "noPropertyAccessFromIndexSignature": false,
     "rootDir": ".",
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo"
   },

@@ -64,6 +64,12 @@ export type ThrottleCalibration = {
  * throttling. Without `postTask`, each late sample is throttled.
  */
 export class TimerThrottleDetector {
+    private readonly report : (calibration : ThrottleCalibration) => void;
+    private readonly setTimeoutFn : SetTimeoutFn;
+    private readonly clearTimeoutFn : ClearTimeoutFn;
+    private readonly clock : Clock;
+    private readonly logger : Logger;
+    private readonly postTask : PostTaskFn | undefined;
     private throttled = false;
     /** The one pending timer: a sample, or the wait before the next round. It is `undefined` when the detector is stopped. */
     private handle : number | undefined;
@@ -73,14 +79,20 @@ export class TimerThrottleDetector {
     private readonly calibrationIntervalMs : number;
 
     constructor(
-        private readonly report : (calibration : ThrottleCalibration) => void,
-        private readonly setTimeoutFn : SetTimeoutFn,
-        private readonly clearTimeoutFn : ClearTimeoutFn,
-        private readonly clock : Clock,
-        private readonly logger : Logger,
+        report : (calibration : ThrottleCalibration) => void,
+        setTimeoutFn : SetTimeoutFn,
+        clearTimeoutFn : ClearTimeoutFn,
+        clock : Clock,
+        logger : Logger,
         config : TimerThrottleConfig = {},
-        private readonly postTask : PostTaskFn | undefined = undefined,
+        postTask : PostTaskFn | undefined = undefined,
     ) {
+        this.report = report;
+        this.setTimeoutFn = setTimeoutFn;
+        this.clearTimeoutFn = clearTimeoutFn;
+        this.clock = clock;
+        this.logger = logger;
+        this.postTask = postTask;
         this.calibrationTargetMs    = config.calibrationTargetMs    ?? DEFAULT_CALIBRATION_TARGET_MS;
         this.throttleThresholdMs    = config.throttleThresholdMs    ?? DEFAULT_THROTTLE_THRESHOLD_MS;
         this.calibrationSamples     = config.calibrationSamples     ?? DEFAULT_CALIBRATION_SAMPLES;

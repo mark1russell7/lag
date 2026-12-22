@@ -34,13 +34,18 @@ const DEFAULT_RETENTION_MS = 120_000;
  * reason, the tracker keeps closed intervals for `retentionMs`.
  */
 export class ReliabilityTracker {
+    private readonly clock : Clock;
+    private readonly retentionMs : number;
     private readonly intervals : UnreliableInterval[] = [];
     private readonly listeners = new Set<(interval : UnreliableInterval) => void>();
 
     constructor(
-        private readonly clock : Clock,
-        private readonly retentionMs : number = DEFAULT_RETENTION_MS,
-    ) {}
+        clock : Clock,
+        retentionMs : number = DEFAULT_RETENTION_MS,
+    ) {
+        this.clock = clock;
+        this.retentionMs = retentionMs;
+    }
 
     /** This method opens an interval that starts at this time. It gives a function that closes the interval. */
     open(reason : UnreliableReason) : () => void {

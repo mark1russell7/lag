@@ -1,18 +1,9 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { fontPreloadPlugin, normalizeBase, staticSitePlugin } from "@mark1russell7/site-pages";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { mdxFrontmatterPlugin } from "./build/frontmatter-plugin";
 import { mdxPlugin } from "./build/mdx-plugin";
 import { STATIC_SITE } from "./build/static-routes";
-
-const siteDir = fileURLToPath(new URL(".", import.meta.url));
-
-/** The `src` folder of a workspace package, so the site always uses the current source. */
-function sourceOf(packageDir : string) : string {
-    return path.resolve(siteDir, "..", packageDir, "src");
-}
 
 export default defineConfig({
     // Set SITE_BASE to deploy below a path, as GitHub Pages does: SITE_BASE=lag
@@ -28,15 +19,6 @@ export default defineConfig({
         fontPreloadPlugin({ name : "lag-site:font-preload" }),
         staticSitePlugin(STATIC_SITE),
     ],
-    resolve : {
-        alias : {
-            // The export "./worker" first: the alias of the package also matches its subpaths
-            "@mark1russell7/lag/worker" : path.join(sourceOf("lag"), "worker", "index.ts"),
-            "@mark1russell7/lag" : sourceOf("lag"),
-            "@lag/load" : sourceOf("load"),
-            "@lag/report" : sourceOf("report"),
-        },
-    },
     worker : {
         format : "es",
     },

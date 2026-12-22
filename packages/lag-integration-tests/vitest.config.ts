@@ -1,7 +1,6 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { defineConfig, type TestProjectInlineConfiguration } from "vitest/config";
 import type { Plugin } from "vite";
 import { playwright } from "@vitest/browser-playwright";
@@ -13,9 +12,6 @@ import { topLevelPageCommands } from "./commands/top-level-page.js";
 import { probeSocketCommands } from "./commands/probe-socket.js";
 import { peerPageCommands } from "./commands/peer-page.js";
 import { BROWSER_HOST, freePorts } from "./free-port.js";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const sourceOf = (packageDir : string) : string => path.resolve(here, "..", packageDir, "src");
 
 type Environment = "chromium" | "firefox" | "webkit" | "chrome" | "safari";
 type Provider = ReturnType<typeof playwright>;
@@ -176,15 +172,6 @@ function crossOriginIsolation() : Plugin {
         const nextPort = freePorts();
         const api = async () : Promise<BrowserApi> => ({ host : BROWSER_HOST, port : await nextPort(), strictPort : true });
         return {
-        resolve : {
-            alias : {
-                // The exports "./worker" and "./async-context" first: the alias of the package also matches its subpaths
-                "@mark1russell7/lag/worker" : path.join(sourceOf("lag"), "worker", "index.ts"),
-                "@mark1russell7/lag/async-context" : path.join(sourceOf("lag"), "async-context", "index.ts"),
-                "@mark1russell7/lag" : sourceOf("lag"),
-                "@lag/load" : sourceOf("load"),
-            },
-        },
         optimizeDeps : {
             // Pre-bundle every dependency that a test imports, so that Vite does
             // not reload the page in the middle of a run

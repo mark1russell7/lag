@@ -14,8 +14,11 @@ class TestObserverMonitor extends ObserverMonitor {
 
 /** A subclass whose constructor sets a field after the base constructor, as `EntryObserver` and `EventTimingMonitor` do. */
 class DeliveryMonitor extends ObserverMonitor {
-    constructor(private readonly onDelivery : (entries : readonly PerformanceEntryLike[]) => void, logger : Logger, Ctor : PerformanceObserverInit) {
+    private readonly onDelivery : (entries : readonly PerformanceEntryLike[]) => void;
+
+    constructor(onDelivery : (entries : readonly PerformanceEntryLike[]) => void, logger : Logger, Ctor : PerformanceObserverInit) {
         super("layout-shift", logger, Ctor);
+        this.onDelivery = onDelivery;
     }
 
     protected override receive(entries : readonly PerformanceEntryLike[]) : void {

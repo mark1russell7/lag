@@ -1,7 +1,7 @@
 {
     "$schema": "https://json.schemastore.org/tsconfig",
     // The type check of the entry "./node" and its tests, with the Node.js types. tsconfig.test.json checks the other files.
-    "extends": "../../ts/config/node.json",
+    "extends": "@mark1russell7/cue/ts/config/node.json",
     "compilerOptions": {
         "types": ["node", "vitest/globals"],
         "noEmit": true,

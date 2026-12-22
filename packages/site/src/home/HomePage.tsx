@@ -60,9 +60,9 @@ const STEPS : readonly string[] = [
 function Heading() {
     const split = HOME_HEADING.lastIndexOf(" ");
     return (
-        <h1 id="home-title" className={styles.title}>
+        <h1 id="home-title" className={styles["title"]}>
             {HOME_HEADING.slice(0, split + 1)}
-            <span className={styles.pencil}>{HOME_HEADING.slice(split + 1)}</span>
+            <span className={styles["pencil"]}>{HOME_HEADING.slice(split + 1)}</span>
         </h1>
     );
 }
@@ -76,26 +76,26 @@ function Heading() {
 export function HomePage() {
     const sections = useSections().filter(section => section.card);
     return (
-        <div className={styles.page}>
+        <div className={styles["page"]}>
             <title>{HOME_TITLE}</title>
-            <section className={styles.hero} aria-labelledby="home-title">
-                <div className={styles.heroText}>
-                    <p className={styles.kicker}>Real user monitoring of the main thread, for OpenTelemetry</p>
+            <section className={styles["hero"]} aria-labelledby="home-title">
+                <div className={styles["heroText"]}>
+                    <p className={styles["kicker"]}>Real user monitoring of the main thread, for OpenTelemetry</p>
                     <Heading />
-                    <p className={styles.lead}>
+                    <p className={styles["lead"]}>
                         <code>{SITE_NAME}</code> is a set of monitors for browser apps, for real user monitoring of the main
                         thread. Each monitor measures one signal of main-thread responsiveness, for example blocked time, long
                         tasks or input latency (INP), and records it as an OpenTelemetry metric. The monitors calibrate their
                         probes and discard the samples that are not valid. A Web Worker also measures the main thread from
                         outside.
                     </p>
-                    <p className={styles.actions}>
+                    <p className={styles["actions"]}>
                         <Link className="button" data-variant="primary" to="/docs/getting-started">Quick start</Link>
                         <Link className="button" to="/playground">Open the playground</Link>
                     </p>
                     <CommandLine command={INSTALL_COMMAND} />
-                    <p className={styles.tryIt}>
-                        <span className={styles.tryArrow} aria-hidden="true" />
+                    <p className={styles["tryIt"]}>
+                        <span className={styles["tryArrow"]} aria-hidden="true" />
                         Try it in this tab: press a button in the panel. The first dot stops, because the main thread is busy.
                         The second dot continues, because the compositor moves it.
                     </p>
@@ -105,10 +105,10 @@ export function HomePage() {
 
             <ProofStrip />
 
-            <section className={styles.band} aria-labelledby="four-lags-title">
-                <div className={styles.bandIntro}>
-                    <h2 id="four-lags-title" className={styles.sectionTitle}>One block, four meanings of lag</h2>
-                    <p className={styles.sectionLead}>
+            <section className={styles["band"]} aria-labelledby="four-lags-title">
+                <div className={styles["bandIntro"]}>
+                    <h2 id="four-lags-title" className={styles["sectionTitle"]}>One block, four meanings of lag</h2>
+                    <p className={styles["sectionLead"]}>
                         A long task blocks the main thread. Four monitors measure it, and each monitor gives a different value,
                         because each one answers a different question. Move the click and change the task: the figure
                         calculates what each monitor sees. <Link to="/docs/concepts/event-loop">The event loop</Link> page
@@ -118,13 +118,13 @@ export function HomePage() {
                 <FourLags />
             </section>
 
-            <section className={styles.signals} aria-labelledby="signals-title">
-                <h2 id="signals-title" className={styles.sectionTitle}>What the monitors measure</h2>
-                <dl className={styles.signalList}>
+            <section className={styles["signals"]} aria-labelledby="signals-title">
+                <h2 id="signals-title" className={styles["sectionTitle"]}>What the monitors measure</h2>
+                <dl className={styles["signalList"]}>
                     {SIGNALS.map(signal => (
-                        <div key={signal.to} className={styles.signal}>
-                            <dt className={styles.signalTerm}>{signal.term}</dt>
-                            <dd className={styles.signalText}>
+                        <div key={signal.to} className={styles["signal"]}>
+                            <dt className={styles["signalTerm"]}>{signal.term}</dt>
+                            <dd className={styles["signalText"]}>
                                 {signal.text} <Link to={signal.to}>{signal.link}</Link>
                             </dd>
                         </div>
@@ -132,13 +132,13 @@ export function HomePage() {
                 </dl>
             </section>
 
-            <section className={styles.usage} aria-labelledby="usage-title">
+            <section className={styles["usage"]} aria-labelledby="usage-title">
                 <div>
-                    <h2 id="usage-title" className={styles.sectionTitle}>Add the monitors to an app</h2>
-                    <ol className={styles.steps}>
+                    <h2 id="usage-title" className={styles["sectionTitle"]}>Add the monitors to an app</h2>
+                    <ol className={styles["steps"]}>
                         {STEPS.map(step => <li key={step}>{step}</li>)}
                     </ol>
-                    <p className={styles.sectionLead}>
+                    <p className={styles["sectionLead"]}>
                         The <Link to="/docs/getting-started">quick start</Link> adds the events, the spans and the hang
                         reports of the worker. The <Link to="/docs/api">API reference</Link> lists each export.
                     </p>
@@ -146,16 +146,16 @@ export function HomePage() {
                 <CodeBlock code={USAGE_CODE} title="main.ts, with the OpenTelemetry SDK" />
             </section>
 
-            <section className={styles.sections} aria-labelledby="sections-title">
-                <h2 id="sections-title" className={styles.sectionTitle}>What this site holds</h2>
-                <ul className={styles.cards}>
+            <section className={styles["sections"]} aria-labelledby="sections-title">
+                <h2 id="sections-title" className={styles["sectionTitle"]}>What this site holds</h2>
+                <ul className={styles["cards"]}>
                     {sections.map((section, index) => {
                         const Detail = section.card?.Detail;
                         return (
-                            <li key={section.id} className={styles.card}>
-                                <p className={styles.cardIndex} aria-hidden="true">{String(index + 1).padStart(2, "0")}</p>
-                                <h3 className={styles.cardTitle}><Link to={section.path}>{section.label}</Link></h3>
-                                <p className={styles.cardText}>{section.card?.summary}</p>
+                            <li key={section.id} className={styles["card"]}>
+                                <p className={styles["cardIndex"]} aria-hidden="true">{String(index + 1).padStart(2, "0")}</p>
+                                <h3 className={styles["cardTitle"]}><Link to={section.path}>{section.label}</Link></h3>
+                                <p className={styles["cardText"]}>{section.card?.summary}</p>
                                 {Detail ? <Detail /> : null}
                             </li>
                         );

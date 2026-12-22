@@ -12,12 +12,12 @@ import { useRunContext } from "./run-context";
 import styles from "./Results.module.css";
 
 function MatrixCellView({ cell, packageName, environment } : { cell : MatrixCell | undefined; packageName : string; environment : string }) {
-    if (!cell) return <span className={styles.muted}>No suite</span>;
+    if (!cell) return <span className={styles["muted"]}>No suite</span>;
     // A cell with only skipped tests, or without tests, does not show the passed icon
     const status = groupStatus(cell.counts);
     const query = new URLSearchParams({ q : packageName, env : environment });
     return (
-        <Link to={`tests?${query.toString()}`} className={styles.cellLink} data-failed={status === "failed" ? "true" : undefined}>
+        <Link to={`tests?${query.toString()}`} className={styles["cellLink"]} data-failed={status === "failed" ? "true" : undefined}>
             <StatusIcon kind={status} showLabel={false} />
             <span>{countsText(cell.counts)}</span>
         </Link>
@@ -31,18 +31,18 @@ function FailureItem({ row } : { row : TestRow }) {
     const lines = message.split("\n");
     const short = lines.slice(0, MESSAGE_LINES).join("\n");
     return (
-        <li className={styles.failure}>
-            <p className={styles.failureName}>
+        <li className={styles["failure"]}>
+            <p className={styles["failureName"]}>
                 <StatusIcon kind="failed" showLabel={false} /> {row.fullName}
             </p>
-            <p className={styles.failureMeta}>
+            <p className={styles["failureMeta"]}>
                 <code>{row.file}</code> in {row.packageName}, {row.environment}
             </p>
-            {message ? <pre className={styles.message}>{short}</pre> : <p className={styles.muted}>The test has no failure message.</p>}
+            {message ? <pre className={styles["message"]}>{short}</pre> : <p className={styles["muted"]}>The test has no failure message.</p>}
             {lines.length > MESSAGE_LINES ? (
-                <details className={styles.more}>
+                <details className={styles["more"]}>
                     <summary>Show the full message</summary>
-                    <pre className={styles.message}>{message}</pre>
+                    <pre className={styles["message"]}>{message}</pre>
                 </details>
             ) : null}
         </li>
@@ -72,11 +72,11 @@ export function RunOverview() {
                 ]}
             />
 
-            <section className={styles.block} aria-labelledby="matrix-heading">
+            <section className={styles["block"]} aria-labelledby="matrix-heading">
                 <h2 id="matrix-heading">Packages and environments</h2>
-                <p className={styles.lead}>Each cell shows the tests of one package in one environment. Select a cell to see its tests.</p>
+                <p className={styles["lead"]}>Each cell shows the tests of one package in one environment. Select a cell to see its tests.</p>
                 <ScrollTable label="Packages and environments">
-                    <table className={styles.table}>
+                    <table className={styles["table"]}>
                         <thead>
                             <tr>
                                 <th scope="col">Package</th>
@@ -102,7 +102,7 @@ export function RunOverview() {
                 </ScrollTable>
             </section>
 
-            <section className={styles.block} aria-labelledby="failures-heading">
+            <section className={styles["block"]} aria-labelledby="failures-heading">
                 <h2 id="failures-heading">Failed tests</h2>
                 {totalTests(counts) === 0 ? (
                     <p><StatusIcon kind="none" showLabel={false} /> The run has no tests.</p>
@@ -110,18 +110,18 @@ export function RunOverview() {
                     <p><StatusIcon kind="passed" showLabel={false} /> No test failed in this run.</p>
                 ) : (
                     <>
-                        <p className={styles.lead}>{formatCount(failures.length, "test")} failed.</p>
-                        <ol className={styles.failures}>
+                        <p className={styles["lead"]}>{formatCount(failures.length, "test")} failed.</p>
+                        <ol className={styles["failures"]}>
                             {failures.map(row => <FailureItem key={row.key} row={row} />)}
                         </ol>
                     </>
                 )}
             </section>
 
-            <section className={styles.block} aria-labelledby="slowest-heading">
+            <section className={styles["block"]} aria-labelledby="slowest-heading">
                 <h2 id="slowest-heading">Slowest tests</h2>
                 <ScrollTable label="Slowest tests">
-                    <table className={styles.table}>
+                    <table className={styles["table"]}>
                         <thead>
                             <tr>
                                 <th scope="col">Test</th>
@@ -133,8 +133,8 @@ export function RunOverview() {
                             {slowest.map(row => (
                                 <tr key={row.key}>
                                     <th scope="row">
-                                        <span className={styles.testName}>{row.fullName}</span>
-                                        <code className={styles.testFile}>{row.file}</code>
+                                        <span className={styles["testName"]}>{row.fullName}</span>
+                                        <code className={styles["testFile"]}>{row.file}</code>
                                     </th>
                                     <td><code>{row.packageName}</code> in {row.environment}</td>
                                     <td data-align="right">{formatMs(row.durationMs)}</td>
@@ -145,9 +145,9 @@ export function RunOverview() {
                 </ScrollTable>
             </section>
 
-            <section className={styles.block} aria-labelledby="durations-heading">
+            <section className={styles["block"]} aria-labelledby="durations-heading">
                 <h2 id="durations-heading">Test durations</h2>
-                {bins.length === 0 ? <p className={styles.muted}>The run has no tests.</p> : (
+                {bins.length === 0 ? <p className={styles["muted"]}>The run has no tests.</p> : (
                     <PlotFigure
                         title="Number of tests in each duration range"
                         description="A histogram of the durations of the tests in the run. Each bar is one duration range. The ranges grow in steps of 1, 2 and 5."

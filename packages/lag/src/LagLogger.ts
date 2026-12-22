@@ -25,6 +25,9 @@ type Sample = {
  * and WebKit on Windows.
  */
 export class LagLogger {
+    /** The interval of a measurement that does not give `intervalMs`. */
+    private readonly measurementIntervalMs : number;
+    private logger : Logger;
     private samples : Sample[] = [];
     private samplesMs = 0;
     private msSinceLastReport = 0;
@@ -32,10 +35,11 @@ export class LagLogger {
     private readonly maxWindowMs : number;
 
     constructor(
-        /** The interval of a measurement that does not give `intervalMs`. */
-        private readonly measurementIntervalMs : number,
-        private logger : Logger,
+        measurementIntervalMs : number,
+        logger : Logger,
     ) {
+        this.measurementIntervalMs = measurementIntervalMs;
+        this.logger = logger;
         this.lagWindows = [
             { duration : shortLagDuration, threshold : shortLagThreshold, max : 0 },
             { duration : longLagDuration, threshold : longLagThreshold, max : 0 },

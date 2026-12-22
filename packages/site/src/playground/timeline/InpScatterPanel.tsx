@@ -153,22 +153,22 @@ export function InpScatterPanel({ model } : { model : TimelineModel }) {
         : `${summary.count} ${summary.count === 1 ? "interaction" : "interactions"}. ${summary.withFrames} overlap a long animation frame. ${summary.slow} took more than ${good} ms, and ${summary.slowWithFrames} of them overlap a long frame.`;
 
     return (
-        <section className={styles.panel} aria-labelledby={headingId}>
-            <h3 id={headingId} className={styles.heading}>Interactions and long animation frames</h3>
-            <p className={styles.lead}>
+        <section className={styles["panel"]} aria-labelledby={headingId}>
+            <h3 id={headingId} className={styles["heading"]}>Interactions and long animation frames</h3>
+            <p className={styles["lead"]}>
                 Each dot is one interaction. The x axis gives the blocking time of the long animation frames that overlap the
                 interaction. The y axis gives its duration, as INP measures it. A dot above {poor} ms is a poor interaction. Both
                 axes have a log scale.
             </p>
-            <p className={styles.count} role="status">
+            <p className={styles["count"]} role="status">
                 {summaryText}
                 {inp ? ` The INP of this page view is ${formatMs(inp.value)}.` : ""}
             </p>
             {!model.support.eventTiming && model.running ? (
-                <p className={styles.empty}>This browser does not report Event Timing entries. Thus the chart stays empty.</p>
+                <p className={styles["empty"]}>This browser does not report Event Timing entries. Thus the chart stays empty.</p>
             ) : null}
             {model.support.eventTiming && !model.support.longAnimationFrame ? (
-                <p className={styles.empty}>This browser does not report long animation frames. Thus all dots are at 0 ms on the x axis.</p>
+                <p className={styles["empty"]}>This browser does not report long animation frames. Thus all dots are at 0 ms on the x axis.</p>
             ) : null}
             <ChartLegend
                 items={[
@@ -184,7 +184,7 @@ export function InpScatterPanel({ model } : { model : TimelineModel }) {
                 dataKey={dataKey}
             />
             {summary.count === 0 && model.support.eventTiming ? (
-                <p className={styles.empty}>Select a load button. Each click is an interaction, and a blocked click makes a long one.</p>
+                <p className={styles["empty"]}>Select a load button. Each click is an interaction, and a blocked click makes a long one.</p>
             ) : null}
         </section>
     );

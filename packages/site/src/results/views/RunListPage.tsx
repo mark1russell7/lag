@@ -23,7 +23,7 @@ function RunList({ index } : { index : RunIndex }) {
     const colors = statusColors(theme);
     return (
         <>
-            <section className={styles.block} aria-labelledby="trend-heading">
+            <section className={styles["block"]} aria-labelledby="trend-heading">
                 <h2 id="trend-heading">Test counts by run</h2>
                 <ChartLegend
                     label="Test status"
@@ -47,10 +47,10 @@ function RunList({ index } : { index : RunIndex }) {
                 />
             </section>
 
-            <section className={styles.block} aria-labelledby="runs-heading">
+            <section className={styles["block"]} aria-labelledby="runs-heading">
                 <h2 id="runs-heading">Runs</h2>
                 <ScrollTable label="Runs">
-                    <table className={styles.table}>
+                    <table className={styles["table"]}>
                         <thead>
                             <tr>
                                 <th scope="col">Run</th>
@@ -104,11 +104,11 @@ export function RunListPage() {
     const source = useReportSource();
     const state = useAsync(() => source.listRuns(), [source]);
     return (
-        <div className={styles.page}>
+        <div className={styles["page"]}>
             <title>{`Test results – ${SITE_NAME}`}</title>
-            <header className={styles.header}>
+            <header className={styles["header"]}>
                 <h1>Test results</h1>
-                <p className={styles.intro}>
+                <p className={styles["intro"]}>
                     Each run collects the results of the test program: the tests in each environment, coverage, mutation
                     testing, measurements and budgets. Select a run to see its details.
                 </p>

@@ -50,6 +50,15 @@ export type SchedulingMeasurement = {
  * The two task latencies increase when the task queue fills.
  */
 export class SchedulingFairnessMonitor {
+    private readonly intervalMs : number;
+    private readonly report : (measurement : SchedulingMeasurement) => void;
+    private readonly logger : Logger;
+    private readonly setIntervalFn : SetIntervalFn;
+    private readonly clearIntervalFn : ClearIntervalFn;
+    private readonly setTimeoutFn : SetTimeoutFn;
+    private readonly queueMicrotaskFn : QueueMicrotaskFn;
+    private readonly MessageChannelCtor : MessageChannelConstructor;
+    private readonly clock : Clock;
     private handle : number | undefined;
     private tasks : MessageTaskQueue | undefined;
     private started = false;
@@ -60,16 +69,25 @@ export class SchedulingFairnessMonitor {
     private generation = 0;
 
     constructor(
-        private readonly intervalMs : number,
-        private readonly report : (measurement : SchedulingMeasurement) => void,
-        private readonly logger : Logger,
-        private readonly setIntervalFn : SetIntervalFn,
-        private readonly clearIntervalFn : ClearIntervalFn,
-        private readonly setTimeoutFn : SetTimeoutFn,
-        private readonly queueMicrotaskFn : QueueMicrotaskFn,
-        private readonly MessageChannelCtor : MessageChannelConstructor,
-        private readonly clock : Clock,
+        intervalMs : number,
+        report : (measurement : SchedulingMeasurement) => void,
+        logger : Logger,
+        setIntervalFn : SetIntervalFn,
+        clearIntervalFn : ClearIntervalFn,
+        setTimeoutFn : SetTimeoutFn,
+        queueMicrotaskFn : QueueMicrotaskFn,
+        MessageChannelCtor : MessageChannelConstructor,
+        clock : Clock,
     ) {
+        this.intervalMs = intervalMs;
+        this.report = report;
+        this.logger = logger;
+        this.setIntervalFn = setIntervalFn;
+        this.clearIntervalFn = clearIntervalFn;
+        this.setTimeoutFn = setTimeoutFn;
+        this.queueMicrotaskFn = queueMicrotaskFn;
+        this.MessageChannelCtor = MessageChannelCtor;
+        this.clock = clock;
         this.start();
     }
 

@@ -28,7 +28,7 @@ function CopyButton({ text, label } : { text : string; label : string }) {
     const [state, copy] = useCopy(text);
     return (
         <>
-            <button type="button" className={styles.copy} onClick={copy} aria-label={state === "idle" ? label : COPY_TEXT[state]}>
+            <button type="button" className={styles["copy"]} onClick={copy} aria-label={state === "idle" ? label : COPY_TEXT[state]}>
                 {COPY_TEXT[state]}
             </button>
             <span className="visually-hidden" role="status">{state === "copied" ? "The text is on the clipboard." : ""}</span>
@@ -39,8 +39,8 @@ function CopyButton({ text, label } : { text : string; label : string }) {
 /** One shell command with a copy button. */
 export function CommandLine({ command } : { command : string }) {
     return (
-        <div className={styles.command}>
-            <code><span className={styles.prompt} aria-hidden="true">$ </span>{command}</code>
+        <div className={styles["command"]}>
+            <code><span className={styles["prompt"]} aria-hidden="true">$ </span>{command}</code>
             <CopyButton text={command} label="Copy the command" />
         </div>
     );
@@ -50,8 +50,8 @@ export function CommandLine({ command } : { command : string }) {
 export function CodeBlock({ code, title } : { code : string; title : string }) {
     const tokens = useMemo(() => highlight(code), [code]);
     return (
-        <figure className={styles.code}>
-            <figcaption className={styles.codeTitle}>
+        <figure className={styles["code"]}>
+            <figcaption className={styles["codeTitle"]}>
                 <span>{title}</span>
                 <CopyButton text={code} label="Copy the code" />
             </figcaption>

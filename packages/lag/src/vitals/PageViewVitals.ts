@@ -83,15 +83,20 @@ const VITAL_ENTRY_TYPES : Readonly<Record<Exclude<VitalName, "TTFB">, string>> =
  * `onDelivery`, and each entry that it dispatches to `onEntry`.
  */
 class EntryObserver extends ObserverMonitor {
+    private readonly onEntry : (entry : PerformanceEntryLike) => void;
+    private readonly onDelivery : (observer : EntryObserver, entries : readonly PerformanceEntryLike[]) => void;
+
     constructor(
         type : string,
-        private readonly onEntry : (entry : PerformanceEntryLike) => void,
-        private readonly onDelivery : (observer : EntryObserver, entries : readonly PerformanceEntryLike[]) => void,
+        onEntry : (entry : PerformanceEntryLike) => void,
+        onDelivery : (observer : EntryObserver, entries : readonly PerformanceEntryLike[]) => void,
         logger : Logger,
         Ctor : PerformanceObserverInit,
         options : PerformanceObserverOptions,
     ) {
         super(type, logger, Ctor, options);
+        this.onEntry = onEntry;
+        this.onDelivery = onDelivery;
     }
 
     protected override receive(entries : readonly PerformanceEntryLike[]) : void {
@@ -152,6 +157,8 @@ function defaultCreateId() : string {
  * has no value.
  */
 export class PageViewVitals {
+    private readonly report : (report : VitalsReport) => void;
+    private readonly deps : PageViewVitalsDeps;
     private collector : ViewCollector;
     private readonly initialViewId : string;
     /** The activation time of a prerendered page, or 0. */
@@ -173,9 +180,11 @@ export class PageViewVitals {
     private readonly measured : ReadonlySet<VitalName>;
 
     constructor(
-        private readonly report : (report : VitalsReport) => void,
-        private readonly deps : PageViewVitalsDeps,
+        report : (report : VitalsReport) => void,
+        deps : PageViewVitalsDeps,
     ) {
+        this.report = report;
+        this.deps = deps;
         this.describe = deps.describeNode ?? defaultDescribeNode;
         this.createId = deps.createId ?? defaultCreateId;
         const supported = deps.PerformanceObserver.supportedEntryTypes;

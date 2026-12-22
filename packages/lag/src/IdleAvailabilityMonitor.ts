@@ -35,6 +35,12 @@ const DEFAULT_TIMEOUT_MS = 1000;
  * window came before the timeout.
  */
 export class IdleAvailabilityMonitor {
+    private readonly report : (measurement : IdleMeasurement) => void;
+    private readonly logger : Logger;
+    private readonly requestIdleCallbackFn : RequestIdleCallbackFn;
+    private readonly cancelIdleCallbackFn : CancelIdleCallbackFn;
+    private readonly clock : Clock;
+    private readonly timeoutMs : number;
     private handle : number | undefined;
     private started = false;
     private lastIdleFireTime = -1;
@@ -42,13 +48,19 @@ export class IdleAvailabilityMonitor {
     private timeoutFires = 0;
 
     constructor(
-        private readonly report : (measurement : IdleMeasurement) => void,
-        private readonly logger : Logger,
-        private readonly requestIdleCallbackFn : RequestIdleCallbackFn,
-        private readonly cancelIdleCallbackFn : CancelIdleCallbackFn,
-        private readonly clock : Clock,
-        private readonly timeoutMs : number = DEFAULT_TIMEOUT_MS,
+        report : (measurement : IdleMeasurement) => void,
+        logger : Logger,
+        requestIdleCallbackFn : RequestIdleCallbackFn,
+        cancelIdleCallbackFn : CancelIdleCallbackFn,
+        clock : Clock,
+        timeoutMs : number = DEFAULT_TIMEOUT_MS,
     ) {
+        this.report = report;
+        this.logger = logger;
+        this.requestIdleCallbackFn = requestIdleCallbackFn;
+        this.cancelIdleCallbackFn = cancelIdleCallbackFn;
+        this.clock = clock;
+        this.timeoutMs = timeoutMs;
         this.start();
     }
 

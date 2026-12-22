@@ -22,6 +22,7 @@ type Interaction = { id : number; duration : number };
  * pages with many fast interactions.
  */
 export class InpCalculator {
+    private readonly readInteractionCount : (() => number | undefined) | undefined;
     /** The longest interactions, sorted by duration, longest first. */
     private longest : Interaction[] = [];
     private observedInteractions = 0;
@@ -29,10 +30,11 @@ export class InpCalculator {
     private interactionCountAtStart : number;
 
     constructor(
-        private readonly readInteractionCount? : () => number | undefined,
+        readInteractionCount? : () => number | undefined,
         /** The interaction count at the start. The default is the count at this time. */
         baseline? : number,
     ) {
+        this.readInteractionCount = readInteractionCount;
         this.interactionCountAtStart = baseline ?? readInteractionCount?.() ?? 0;
     }
 

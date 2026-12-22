@@ -39,14 +39,14 @@ function FamilySection({ family, groupBy } : { family : MeasurementFamily; group
         dash : LINE_DASHES[index] ?? "",
     }));
     return (
-        <section className={styles.block} aria-labelledby={headingId}>
+        <section className={styles["block"]} aria-labelledby={headingId}>
             <h2 id={headingId}><code>{family.metric}</code></h2>
-            <p className={styles.lead}>
+            <p className={styles["lead"]}>
                 {family.measurements.length} {family.measurements.length === 1 ? "measurement" : "measurements"} in{" "}
                 <code>{family.unit}</code>, grouped by {keyLabel(groupBy).toLowerCase()}. Percentiles use the nearest-rank method.
             </p>
             <ScrollTable label={`Percentiles of ${family.metric}`}>
-                <table className={styles.table}>
+                <table className={styles["table"]}>
                     <thead>
                         <tr>
                             <th scope="col">Group</th>
@@ -72,7 +72,7 @@ function FamilySection({ family, groupBy } : { family : MeasurementFamily; group
                 </table>
             </ScrollTable>
             <ChartLegend label={`Groups of ${family.metric}`} items={legend} />
-            <div className={styles.chartPair}>
+            <div className={styles["chartPair"]}>
                 <PlotFigure
                     title={`Histogram of ${family.metric}, one panel for each group`}
                     description="Each panel counts the values of one group in ranges. The ranges are equal on a log(1 + x) scale, so the long tail shows."
@@ -116,14 +116,14 @@ export function MeasurementsView() {
 
     return (
         <>
-            <div className={styles.filters}>
-                <div className={styles.field}>
+            <div className={styles["filters"]}>
+                <div className={styles["field"]}>
                     <label htmlFor={groupId}>Group and color by</label>
                     <select id={groupId} className="control" value={selectedGroup} onChange={(event) => update("group", event.target.value)}>
                         {[DEFAULT_GROUPING, ...keys].map(key => <option key={key} value={key}>{keyLabel(key)}</option>)}
                     </select>
                 </div>
-                <div className={styles.field}>
+                <div className={styles["field"]}>
                     <label htmlFor={metricId}>Metric</label>
                     <select id={metricId} className="control" value={requestedMetric} onChange={(event) => update("metric", event.target.value)}>
                         <option value="">All</option>

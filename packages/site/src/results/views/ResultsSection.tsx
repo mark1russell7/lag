@@ -15,12 +15,12 @@ const SAMPLE_KEY = "lag-site:results-sample";
 
 function SampleToggle({ checked, onChange } : { checked : boolean; onChange : (value : boolean) => void }) {
     return (
-        <div className={styles.devBar}>
-            <label className={styles.devToggle}>
+        <div className={styles["devBar"]}>
+            <label className={styles["devToggle"]}>
                 <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
                 Show sample data
             </label>
-            <span className={styles.devNote}>Development only. The sample data is not a real run.</span>
+            <span className={styles["devNote"]}>Development only. The sample data is not a real run.</span>
         </div>
     );
 }
@@ -41,7 +41,7 @@ export function ResultsSection() {
     const active = useSample && sampleSource ? sampleSource : source;
     return (
         <ReportSourceProvider source={active}>
-            <div className={styles.section}>
+            <div className={styles["section"]}>
                 {loadSampleSource ? <SampleToggle checked={useSample} onChange={setUseSample} /> : null}
                 <Outlet />
             </div>
