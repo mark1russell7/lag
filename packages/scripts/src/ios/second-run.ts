@@ -1,4 +1,4 @@
-import { sessionLossRetry } from "../results/session-loss.js";
+import { OPEN_RESULT_PREFIX, sessionLossRetry } from "../results/session-loss.js";
 import { SAFARI } from "./simulator.js";
 
 /** The end of one run of the tests: its exit code and its output. */
@@ -25,29 +25,35 @@ export const RESTART_MS = 5_000;
 
 /**
  * This function operates the browser tests in Safari on iOS. It operates them
- * a second time in one case only: Safari lost its WebDriver session, and no
- * test failed (refer to `sessionLossRetry`). The second run gets a new
+ * again in two cases only: Safari lost its WebDriver session, or the session
+ * did not open. In the two cases, no test failed (refer to `sessionLossRetry`,
+ * which also gives the largest number of runs). Each new run gets a new
  * safaridriver and a new Safari, and a warning shows the reason.
  *
- * All other failures end the step at once, and the second run gets no third run.
- * The function gives the exit code of the step.
+ * All other failures end the step at once. A session that fails in each
+ * permitted run fails the step. The last line tells the number of runs and if a
+ * session opened. The weekly count (`../results/ios-count.ts`) reads that line.
+ * The function gives the exit code of the last run.
  */
 export async function testIos(host : TestHost) : Promise<number> {
-    const first = await host.runTests();
-    if (first.status === 0) return 0;
-    const { retry, reason } = sessionLossRetry(first.output);
-    if (!retry) {
-        host.print(`::error title=iOS tests::${reason}`);
-        return first.status;
+    for (let number = 1; ; number++) {
+        const run = await host.runTests();
+        const { retry, reason, fault, maxRuns } = sessionLossRetry(run.output);
+        if (run.status === 0 || !retry || number >= maxRuns) {
+            if (run.status !== 0) {
+                host.print(`::error title=iOS tests::${retry ? `The tests had ${number} runs, and the WebDriver session ${fault === "open" ? "did not open" : "was lost"} in the last run.` : reason}`);
+            }
+            const opened = run.status === 0 || fault !== "open";
+            host.print(`${OPEN_RESULT_PREFIX} runs=${number} opened=${opened ? "yes" : "no"}`);
+            return run.status;
+        }
+        const next = number + 1;
+        host.print(`::warning title=iOS tests: run ${next}::${reason}`);
+        host.summarize(`### iOS tests: run ${next}\n\n${reason}\n`);
+        // The safaridriver of the last run continues after Vitest stops, and it can keep the session of the simulator
+        host.tryCommand("pkill", "-x", "safaridriver");
+        host.tryCommand("xcrun", "simctl", "terminate", host.udid ?? "booted", SAFARI);
+        await host.wait(RESTART_MS);
+        host.print(`========== Run ${next} of the iOS tests: ${reason}`);
     }
-    host.print(`::warning title=iOS tests: second run::${reason}`);
-    host.summarize(`### iOS tests: second run\n\n${reason}\n`);
-    // The safaridriver of the first run continues after Vitest stops, and it can keep the session of the simulator
-    host.tryCommand("pkill", "-x", "safaridriver");
-    host.tryCommand("xcrun", "simctl", "terminate", host.udid ?? "booted", SAFARI);
-    await host.wait(RESTART_MS);
-    host.print(`========== Second run of the iOS tests: ${reason}`);
-    const second = await host.runTests();
-    host.print(`========== The second run of the iOS tests ended with exit code ${second.status}`);
-    return second.status;
 }

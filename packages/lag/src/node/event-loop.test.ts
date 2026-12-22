@@ -4,7 +4,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { watchEventLoop, type DelayHistogram, type EventLoopWatchDeps, type EventLoopWatchOptions, type GcPause, type LoopActivity } from "./event-loop.js";
+import { watchEventLoop, type DelayHistogram, type EventLoopWatchDeps, type EventLoopWatchOptions, type GcPause, type LoopActivity, type LoopRead } from "./event-loop.js";
 
 type FakeTimer = {
     readonly handler : () => void;
@@ -320,6 +320,107 @@ describe("the CPU time and the pause time of a block", () => {
         watch.stop();
         watch.stop();
         expect(stopped).toBe(1);
+    });
+});
+
+describe("the option reads", () => {
+    /** This function gives deps that count the calls of each read. */
+    function countedDeps() {
+        const fake = fakeDeps();
+        const calls = { busy : 0, cpu : 0, faults : 0, gc : 0, gcStop : 0 };
+        const deps : EventLoopWatchDeps<FakeTimer> = {
+            ...fake.deps,
+            activity : () => { calls.busy += 1; return { active : calls.busy, idle : calls.busy }; },
+            cpu : () => { calls.cpu += 1; return calls.cpu; },
+            faults : () => { calls.faults += 1; return calls.faults; },
+            gc : () => { calls.gc += 1; return { take : () => [], stop : () => { calls.gcStop += 1; } }; },
+        };
+        return { ...fake, deps, calls };
+    }
+
+    it("takes all reads by default", () => {
+        const { deps, calls, tickAt, setNow } = countedDeps();
+        const watch = watchEventLoop({}, deps);
+        tickAt(10);
+        setNow(20);
+        const span = watch.span();
+        watch.stop();
+        expect(calls.busy).toBeGreaterThan(0);
+        expect(calls.cpu).toBeGreaterThan(0);
+        expect(calls.faults).toBeGreaterThan(0);
+        expect(calls.gc).toBe(1);
+        expect(span.busy).toBeDefined();
+    });
+
+    it("calls the dep of no read that the option does not name, and keeps the delay and the blocks", () => {
+        const { deps, calls, tickAt, setNow, histogram } = countedDeps();
+        histogram.count = 3;
+        const watch = watchEventLoop({ reads : ["busy"] }, deps);
+        tickAt(10);
+        tickAt(200);
+        setNow(210);
+        const span = watch.span();
+        watch.stop();
+        expect(calls).toMatchObject({ cpu : 0, faults : 0, gc : 0, gcStop : 0 });
+        expect(calls.busy).toBeGreaterThan(0);
+        expect(span.busy).toBeDefined();
+        expect(span.delay?.count).toBe(3);
+        expect(span.blocks).toEqual([{ startedAt : 10, durationMs : 190 }]);
+    });
+
+    it("takes no read for an empty list, and gives no busy part", () => {
+        const { deps, calls, tickAt, setNow } = countedDeps();
+        const watch = watchEventLoop({ reads : [] }, deps);
+        tickAt(100);
+        setNow(110);
+        const span = watch.span();
+        watch.stop();
+        expect(calls).toEqual({ busy : 0, cpu : 0, faults : 0, gc : 0, gcStop : 0 });
+        expect(span.busy).toBeUndefined();
+        expect(span.blocks).toEqual([{ startedAt : 0, durationMs : 100 }]);
+    });
+
+    it("refuses a read that it does not know", () => {
+        expect(() => watchEventLoop({ reads : ["busy", "heap" as LoopRead] }, fakeDeps().deps)).toThrow(RangeError);
+    });
+
+    it("calls the dep of a read only when the option names it (property test)", () => {
+        const all : readonly LoopRead[] = ["busy", "cpu", "faults", "gc"];
+        fc.assert(fc.property(fc.subarray([...all]), fc.array(fc.integer({ min : 1, max : 200 }), { maxLength : 30 }), (reads, gaps) => {
+            const { deps, calls, tickAt, setNow } = countedDeps();
+            const watch = watchEventLoop({ reads }, deps);
+            let time = 0;
+            for (const gap of gaps) {
+                time += gap;
+                tickAt(time);
+            }
+            setNow(time);
+            watch.span();
+            watch.stop();
+            for (const read of all) {
+                if (reads.includes(read)) expect(calls[read]).toBeGreaterThan(0);
+                else expect(calls[read]).toBe(0);
+            }
+            expect(calls.gcStop).toBe(reads.includes("gc") ? 1 : 0);
+        }), { numRuns : 100 });
+    });
+
+    it("gives no CPU time, faults or pause time on Node.js when the option names none of them", async () => {
+        const watch = watchEventLoop({ limitMs : 50, reads : ["busy"] });
+        await sleep(30);
+        const end = performance.now() + 120;
+        while (performance.now() < end) {
+            // The busy wait blocks the event loop.
+        }
+        await sleep(30);
+        const span = watch.span();
+        watch.stop();
+        const block = span.blocks.find((item) => item.durationMs >= 120);
+        expect(block).toBeDefined();
+        expect(block?.cpuMs).toBeUndefined();
+        expect(block?.majorFaults).toBeUndefined();
+        expect(block?.gcMs).toBeUndefined();
+        expect(span.busy?.activeMs ?? 0).toBeGreaterThanOrEqual(100);
     });
 });
 

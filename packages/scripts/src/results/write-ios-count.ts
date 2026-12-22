@@ -60,7 +60,7 @@ const summary = process.env["GITHUB_STEP_SUMMARY"];
 if (summary) appendFileSync(summary, `${text}\n`);
 
 if (needsIssue(count)) {
-    const title = `iOS simulator count: ${count.failedAttempts} failed, ${count.wrong.length} wrong records, in the week to ${new Date().toISOString().slice(0, 10)}`;
+    const title = `iOS simulator count: ${count.failedAttempts} failed, ${count.notOpenedAttempts} with no session, ${count.wrong.length} wrong records, in the week to ${new Date().toISOString().slice(0, 10)}`;
     const response = await fetch(`https://api.github.com/repos/${repo}/issues`, {
         method : "POST",
         headers,

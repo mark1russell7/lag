@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { OPEN_FAILURE_OUTPUT } from "../results/session-loss-fixtures.js";
 import { RESTART_MS, testIos, type TestHost, type TestRun } from "./second-run.js";
 
 const PASSED : TestRun = { status : 0, output : "" };
@@ -6,10 +7,12 @@ const LOST : TestRun = { status : 1, output : "\u001b[31mWebDriverError: invalid
 const LOST_AND_FAILED : TestRun = { status : 1, output : "invalid session id\n FAIL  src/drift.test.ts > drift\n" };
 
 /** This function gives a runner that gives these runs one after another, and records each operation. */
-function fakeHost(runs : TestRun[], udid? : string) : { host : TestHost; events : string[] } {
+function fakeHost(runs : TestRun[], udid? : string) : { host : TestHost; events : string[]; lines : string[] } {
     const events : string[] = [];
+    const lines : string[] = [];
     return {
         events,
+        lines,
         host : {
             runTests : async () => {
                 events.push("tests");
@@ -19,7 +22,7 @@ function fakeHost(runs : TestRun[], udid? : string) : { host : TestHost; events 
             },
             tryCommand : (...command) => { events.push(command.join(" ")); },
             wait : async (ms) => { events.push(`wait ${ms}`); },
-            print : (line) => { if (line.startsWith("::")) events.push(line.slice(0, line.indexOf("::", 2))); },
+            print : (line) => { lines.push(line); if (line.startsWith("::")) events.push(line.slice(0, line.indexOf("::", 2))); },
             summarize : () => { events.push("summary"); },
             udid,
         },
@@ -38,7 +41,7 @@ describe("testIos", () => {
         await expect(testIos(host)).resolves.toBe(0);
         expect(events).toEqual([
             "tests",
-            "::warning title=iOS tests: second run",
+            "::warning title=iOS tests: run 2",
             "summary",
             "pkill -x safaridriver",
             "xcrun simctl terminate PHONE com.apple.mobilesafari",
@@ -69,4 +72,35 @@ describe("testIos", () => {
         await expect(testIos(host)).resolves.toBe(3);
         expect(events.filter(event => event === "tests")).toHaveLength(1);
     });
+});
+
+const NOT_OPENED : TestRun = { status : 1, output : OPEN_FAILURE_OUTPUT };
+const NOT_OPENED_AND_FAILED : TestRun = { status : 1, output : `${OPEN_FAILURE_OUTPUT}\n FAIL  src/a.test.ts > a\n` };
+const OTHER : TestRun = { status : 1, output : "Error: Cannot find module 'vitest'\n" };
+
+describe("the runs after a fault of the session", () => {
+    const scenarios : ReadonlyArray<readonly [name : string, runs : readonly TestRun[], expectedRuns : number, status : number, opened : "yes" | "no"]> = [
+        ["a pass at the first run", [PASSED], 1, 0, "yes"],
+        ["an open failure, then a pass", [NOT_OPENED, PASSED], 2, 0, "yes"],
+        ["two open failures, then a pass", [NOT_OPENED, NOT_OPENED, PASSED], 3, 0, "yes"],
+        ["an open failure in each of the three runs", [NOT_OPENED, NOT_OPENED, NOT_OPENED], 3, 1, "no"],
+        ["an open failure, then a failed test", [NOT_OPENED, LOST_AND_FAILED], 2, 1, "yes"],
+        ["a lost session, then a pass", [LOST, PASSED], 2, 0, "yes"],
+        ["a lost session in each run", [LOST, LOST], 2, 1, "yes"],
+        ["a lost session with a failed test", [LOST_AND_FAILED, PASSED], 1, 1, "yes"],
+        ["an open failure with a failed test", [NOT_OPENED_AND_FAILED, PASSED], 1, 1, "no"],
+        ["another failure", [OTHER, PASSED], 1, 1, "yes"],
+    ];
+    for (const [name, runs, expectedRuns, status, opened] of scenarios) {
+        it(`gives ${expectedRuns} runs for ${name}, and tells it in the last line`, async () => {
+            const { host, events, lines } = fakeHost([...runs]);
+            await expect(testIos(host)).resolves.toBe(status);
+            expect(events.filter(event => event === "tests")).toHaveLength(expectedRuns);
+            expect(lines.at(-1)).toBe(`iOS session: runs=${expectedRuns} opened=${opened}`);
+            // Each new run shows a warning and a part of the summary, and a failure at the end shows an error
+            expect(events.filter(event => event.startsWith("::warning"))).toEqual(Array.from({ length : expectedRuns - 1 }, (_, index) => `::warning title=iOS tests: run ${index + 2}`));
+            expect(events.filter(event => event === "summary")).toHaveLength(expectedRuns - 1);
+            expect(events.filter(event => event.startsWith("::error"))).toHaveLength(status === 0 ? 0 : 1);
+        });
+    }
 });

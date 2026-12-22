@@ -7,6 +7,7 @@
  */
 import { blockMainThread, wait } from "./harness.js";
 import { startProbeSocketServer, stopProbeSocketServer } from "./commands.js";
+import { WorkerStall, replyOrStall, type StallPhase } from "./worker-stall.js";
 
 /** The times of one probe, in milliseconds after the start of the block. */
 export type WorkerIoTimes = {
@@ -219,39 +220,37 @@ self.onmessage = (event) => {
 type ProbeReply = { unavailable? : string; error? : string; ready? : boolean; start? : number; done? : number };
 
 /**
- * A probe worker that gives no reply in this time has a stall of the engine.
- * It does not wait for the block of 2 s. In one CI run (16 October 2026),
- * the OPFS lookup of a Firefox worker gave no reply in 20 s. The two other
- * OPFS probes of the same run completed in 37 ms and 64 ms.
- */
-export const REPLY_TIMEOUT_MS = 8_000;
-
-/** The probe worker gave no reply in `REPLY_TIMEOUT_MS`. */
-export class WorkerStall extends Error {
-    readonly operation : string;
-    readonly phase : "prepare" | "operate";
-
-    constructor(operation : string, phase : "prepare" | "operate") {
-        super(`${operation}: the worker gave no reply to "${phase}" in ${REPLY_TIMEOUT_MS} ms.`);
-        this.operation = operation;
-        this.phase = phase;
-        this.name = "WorkerStall";
-    }
-}
-
-/**
  * This function sends `message` to `worker` and gives the next reply. Without
  * a reply in `REPLY_TIMEOUT_MS`, the promise rejects with a `WorkerStall`.
  */
-function ask(worker : Worker, message : unknown, operation : string, phase : WorkerStall["phase"]) : Promise<ProbeReply> {
-    return new Promise<ProbeReply>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new WorkerStall(operation, phase)), REPLY_TIMEOUT_MS);
-        worker.onmessage = (event) => {
-            clearTimeout(timer);
-            resolve(event.data as ProbeReply);
-        };
-        worker.postMessage(message);
+function ask(worker : Worker, message : unknown, operation : string, phase : StallPhase) : Promise<ProbeReply> {
+    const reply = new Promise<ProbeReply>((resolve) => {
+        worker.onmessage = (event) => resolve(event.data as ProbeReply);
     });
+    worker.postMessage(message);
+    return replyOrStall(reply, operation, phase);
+}
+
+/** The operations of a shared or a service worker that completed: all of them, and those during the block. */
+export type WorkerOperations = { completed : number; duringBlock : number };
+
+/**
+ * This function blocks the main thread for `blockMs`, and counts the
+ * operations that a worker completed on its own timer. A worker with no
+ * completed operation, also not before or after the block, has a stall of the
+ * engine. Then the promise rejects with a `WorkerStall`.
+ */
+async function countDuringBlock(operation : string, blockMs : number, report : () => Promise<number[]>) : Promise<WorkerOperations> {
+    await wait(600);
+    const blockStart = absoluteNow();
+    blockMainThread(blockMs);
+    const blockEnd = absoluteNow();
+    await wait(300);
+    const completed = await replyOrStall(report(), operation, "report");
+    if (completed.length === 0) throw new WorkerStall(operation, "operate", "the worker completed no operation.");
+    // A margin of 100 ms at the two ends of the block
+    const duringBlock = completed.filter(time => time > blockStart + 100 && time < blockEnd - 100).length;
+    return { completed : completed.length, duringBlock };
 }
 
 /**
@@ -314,28 +313,23 @@ export async function probeWorkerWebSocket(blockMs : number) : Promise<WorkerIoT
 /**
  * This function counts the writes and fetches of a shared worker that
  * complete during a block of `blockMs`. It gives `undefined` when the
- * browser has no `SharedWorker`.
+ * browser has no `SharedWorker`. It rejects with a `WorkerStall` when the
+ * worker completes no operation or gives no reply.
  */
-export async function probeSharedWorker(blockMs : number) : Promise<{ completed : number; duringBlock : number } | undefined> {
+export async function probeSharedWorker(blockMs : number) : Promise<WorkerOperations | undefined> {
     if (typeof SharedWorker === "undefined") return undefined;
+    // Each probe has a new script URL, thus a second probe starts a new worker
     const worker = new SharedWorker(scriptUrl(SHARED_PROBE));
-    let resolveReport : (times : number[]) => void = () => {};
-    worker.port.onmessage = (event) => resolveReport(event.data as number[]);
-    worker.port.start();
-    worker.port.postMessage("start");
-    await wait(600);
-    const blockStart = absoluteNow();
-    blockMainThread(blockMs);
-    const blockEnd = absoluteNow();
-    await wait(300);
-    const completed = await new Promise<number[]>((resolve) => {
-        resolveReport = resolve;
-        worker.port.postMessage("report");
-    });
-    worker.port.close();
-    // A margin of 100 ms at the two ends of the block
-    const duringBlock = completed.filter(time => time > blockStart + 100 && time < blockEnd - 100).length;
-    return { completed : completed.length, duringBlock };
+    try {
+        worker.port.start();
+        worker.port.postMessage("start");
+        return await countDuringBlock("shared-worker", blockMs, () => new Promise((resolve) => {
+            worker.port.onmessage = (event) => resolve(event.data as number[]);
+            worker.port.postMessage("report");
+        }));
+    } finally {
+        worker.port.close();
+    }
 }
 
 /** The path of the service worker. Vite serves the TypeScript file as JavaScript. The root of Vite is the folder of the package. */
@@ -365,27 +359,20 @@ function activeWorker(registration : ServiceWorkerRegistration) : Promise<Servic
  * (`service-worker/lag-sw-probe.ts`) that complete during a block of `blockMs`. A
  * service worker operates outside the page. Thus it could keep a record of a
  * hang where a dedicated worker cannot. The function gives `undefined` when
- * the page cannot have a service worker.
+ * the page cannot have a service worker. It rejects with a `WorkerStall` when
+ * the worker completes no operation or gives no reply.
  */
-export async function probeServiceWorker(blockMs : number) : Promise<{ completed : number; duringBlock : number } | undefined> {
+export async function probeServiceWorker(blockMs : number) : Promise<WorkerOperations | undefined> {
     if (!("serviceWorker" in navigator)) return undefined;
     const registration = await navigator.serviceWorker.register(SERVICE_WORKER_URL, { scope : `${SERVICE_WORKER_URL}/` });
     try {
-        const worker = await activeWorker(registration);
-        const report = () : Promise<number[]> => new Promise((resolve) => {
+        const worker = await replyOrStall(activeWorker(registration), "service-worker", "prepare");
+        worker.postMessage("start");
+        return await countDuringBlock("service-worker", blockMs, () => new Promise((resolve) => {
             const channel = new MessageChannel();
             channel.port1.onmessage = (event) => resolve(event.data as number[]);
             worker.postMessage("report", [channel.port2]);
-        });
-        worker.postMessage("start");
-        await wait(600);
-        const blockStart = absoluteNow();
-        blockMainThread(blockMs);
-        const blockEnd = absoluteNow();
-        await wait(300);
-        const completed = await report();
-        const duringBlock = completed.filter(time => time > blockStart + 100 && time < blockEnd - 100).length;
-        return { completed : completed.length, duringBlock };
+        }));
     } finally {
         await registration.unregister();
     }
