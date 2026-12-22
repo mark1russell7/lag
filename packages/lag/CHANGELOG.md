@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2
+
+### Patch Changes
+
+- cc5e939: The option `reads` of `watchEventLoop()` names the reads that the watch takes (`busy`, `cpu`, `faults` and `gc`). The default is all reads, as before.
+
 ## 0.6.1
 
 ### Patch Changes
