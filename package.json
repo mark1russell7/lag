@@ -19,6 +19,7 @@
     "mutation": "pnpm --filter @mark1russell7/lag mutation",
     "results": "tsc -b && tsx packages/scripts/src/results/collect.ts",
     "results:stamp": "tsx packages/scripts/src/results/write-stamps.ts",
+    "site:build": "tsx packages/scripts/src/site/build-site.ts",
     "experiment:e8": "tsc -b && pnpm --filter @lag/experiments e8",
     "lint:ste": "ste-lint",
     "check:api": "api-report check",
