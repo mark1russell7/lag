@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1
+
+### Patch Changes
+
+- 06e9d1a: The sources declare each class field as a field, not as a parameter of the constructor. A tool that only removes the types can now read `src`. The API and the behavior do not change.
+
 ## 0.6.0
 
 ### Minor Changes
