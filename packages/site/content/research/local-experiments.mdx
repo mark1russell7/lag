@@ -102,7 +102,7 @@ A first version used the median as the baseline. It gave an idle median lag of 3
 - A dedicated worker writes one record to IndexedDB.
 - A dedicated worker sends a `fetch` with `keepalive`.
 - A shared worker writes to IndexedDB and then sends a `fetch` each 100 ms, on its own timer. The probe counts the operations that complete during the block, with a margin of 100 ms at the start and at the end. The shared worker uses its own timer, because a message from the page can also wait.
-- A service worker (`public/lag-sw-probe.js`) does the same as the shared worker, on its own timer of 100 ms (2026-10-08). A service worker operates outside the page, thus it could possibly keep the hang journal where a dedicated worker cannot.
+- A service worker (`service-worker/lag-sw-probe.ts`) does the same as the shared worker, on its own timer of 100 ms (2026-10-08). A service worker operates outside the page, thus it could possibly keep the hang journal where a dedicated worker cannot.
 
 A CI job operated the same probes in Safari 26.6.2 on a GitHub macOS runner, through safaridriver (2026-10-08). The Safari column comes from the log of that job. The log gives the count of the service worker. For the other probes, the log shows that the tests passed with the expectations of WebKit.
 

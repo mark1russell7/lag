@@ -16,7 +16,7 @@
     "test:ios": "LAG_IOS=1 vitest run --project \"browser (ios)\"",
     "test:e2e": "pnpm run infra:up && vitest run --project e2e",
     "test:watch": "vitest --project \"browser (chromium)\"",
-    "typecheck": "tsc -p tsconfig.test.json && tsc -p tsconfig.node.json",
+    "typecheck": "tsc -p tsconfig.test.json && tsc -p tsconfig.node.json && tsc -p tsconfig.service-worker.json",
     "infra:up": "cd node_modules/@mark1russell7/grafana-infra && docker compose up -d",
     "infra:down": "cd node_modules/@mark1russell7/grafana-infra && docker compose down"
   },

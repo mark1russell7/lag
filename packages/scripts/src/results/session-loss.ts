@@ -2,7 +2,7 @@
  * Safari in the iOS Simulator sometimes closes its WebDriver session in the
  * middle of a test file. Then Vitest stops the run, and the files after it do
  * not operate. No test can see this. The CI job of the iOS tests
- * (`.github/scripts/test-ios.sh`) and the results collector operate the tests
+ * (`../ios/second-run.ts`) and the results collector operate the tests
  * a second time in this case only. These rules are the same in both.
  */
 

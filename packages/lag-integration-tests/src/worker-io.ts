@@ -338,6 +338,9 @@ export async function probeSharedWorker(blockMs : number) : Promise<{ completed 
     return { completed : completed.length, duringBlock };
 }
 
+/** The path of the service worker. Vite serves the TypeScript file as JavaScript. The root of Vite is the folder of the package. */
+const SERVICE_WORKER_URL = "/service-worker/lag-sw-probe.ts";
+
 /** This function waits until the service worker of `registration` is active. */
 function activeWorker(registration : ServiceWorkerRegistration) : Promise<ServiceWorker> {
     return new Promise((resolve, reject) => {
@@ -359,14 +362,14 @@ function activeWorker(registration : ServiceWorkerRegistration) : Promise<Servic
 
 /**
  * This function counts the writes and fetches of a service worker
- * (`public/lag-sw-probe.js`) that complete during a block of `blockMs`. A
+ * (`service-worker/lag-sw-probe.ts`) that complete during a block of `blockMs`. A
  * service worker operates outside the page. Thus it could keep a record of a
  * hang where a dedicated worker cannot. The function gives `undefined` when
  * the page cannot have a service worker.
  */
 export async function probeServiceWorker(blockMs : number) : Promise<{ completed : number; duringBlock : number } | undefined> {
     if (!("serviceWorker" in navigator)) return undefined;
-    const registration = await navigator.serviceWorker.register("/lag-sw-probe.js", { scope : "/lag-sw-probe/" });
+    const registration = await navigator.serviceWorker.register(SERVICE_WORKER_URL, { scope : `${SERVICE_WORKER_URL}/` });
     try {
         const worker = await activeWorker(registration);
         const report = () : Promise<number[]> => new Promise((resolve) => {

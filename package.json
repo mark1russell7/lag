@@ -80,14 +80,6 @@
         ],
         "reason": "These packages build to dist/ with the project references of tsc -b. The move to source packages changes each build, so it has its own pull request."
       },
-      "typed-scripts": {
-        "ignore": [
-          ".github/scripts/boot-ios-simulator.sh",
-          ".github/scripts/test-ios.sh",
-          "packages/lag-integration-tests/public/lag-sw-probe.js"
-        ],
-        "reason": "The iOS scripts start only on the macOS runners, so their move to TypeScript needs runs of the iOS job. The browser loads lag-sw-probe.js as a static service worker."
-      },
       "roadmap-parses": {
         "ignore": [
           ".github/workflows/site-check.yml"

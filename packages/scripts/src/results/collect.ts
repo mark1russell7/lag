@@ -194,7 +194,7 @@ function runStep(step : Step, reportDir : string, resultsDir : string) : number 
     const decision = sessionLossRetry(first.output);
     if (!decision.retry) return first.status;
     console.log(`::warning title=${step.title}: second run::${decision.reason}`);
-    // As .github/scripts/test-ios.sh: the safaridriver of the first run continues after Vitest stops,
+    // As testIos in ../ios/second-run.ts: the safaridriver of the first run continues after Vitest stops,
     // and it can keep the session of the simulator
     spawnSync("pkill", ["-x", "safaridriver"], { stdio : "inherit" });
     spawnSync("xcrun", ["simctl", "terminate", process.env["LAG_IOS_UDID"] || "booted", "com.apple.mobilesafari"], { stdio : "inherit" });
