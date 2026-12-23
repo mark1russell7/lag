@@ -1,8 +1,8 @@
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { colorTokens, headTags, PRERENDERED_ATTRIBUTE } from "@mark1russell7/site-pages";
+import { colorTokens, headTags, PRERENDERED_ATTRIBUTE, staticSitePlugin } from "@mark1russell7/site-pages";
 import { describe, expect, it } from "vitest";
 import { AUTHOR, HOME_HEADING, HOME_TITLE } from "../src/app/site";
 import { PRERENDERED_ATTRIBUTE as APP_PRERENDERED_ATTRIBUTE } from "../src/lib/readiness";
@@ -10,7 +10,6 @@ import {
     appRoutes,
     contentRoutes,
     homeRoute,
-    NOT_FOUND_TITLE,
     resultsRoutes,
     siteFacts,
     siteHeadOptions,
@@ -125,13 +124,20 @@ describe("static routes", () => {
         }
     }, 20_000);
 
-    it("gives the 404 page its title and noindex, and no description", () => {
-        const html = STATIC_SITE.notFound?.(TEMPLATE) ?? "";
-        expect(NOT_FOUND_TITLE).toBe("Page not found – lag");
-        expect(html).toContain(`<title>${NOT_FOUND_TITLE}</title>`);
+    // The build writes the page into a temporary folder, thus the test reads the file that GitHub Pages serves.
+    it("writes the 404 page with its title and noindex, and no description, with no code of this site", async () => {
+        expect(STATIC_SITE.notFound).toBeUndefined();
+        const outDir = await mkdtemp(path.join(tmpdir(), "lag-404-"));
+        await writeFile(path.join(outDir, "index.html"), TEMPLATE);
+        const plugin = staticSitePlugin({ ...STATIC_SITE, env : { SITE_PRERENDER : "0" } });
+        plugin.configResolved({ root : siteDir, base : "/lag/", build : { outDir }, logger : { info : () => {}, warn : () => {} } });
+        await plugin.writeBundle();
+        const html = await readFile(path.join(outDir, "404.html"), "utf8");
+        await rm(outDir, { recursive : true, force : true });
+        expect(html).toContain("<title>Page not found – lag</title>");
         expect(html).toContain("<meta name=\"robots\" content=\"noindex\" />");
         expect(html).not.toContain("name=\"description\"");
-    });
+    }, 20_000);
 });
 
 describe("static site", () => {
