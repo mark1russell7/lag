@@ -10,14 +10,11 @@ import { mimirCommands } from "./commands/mimir.js";
 import { topLevelPageCommands } from "./commands/top-level-page.js";
 import { probeSocketCommands } from "./commands/probe-socket.js";
 import { peerPageCommands } from "./commands/peer-page.js";
-import { BROWSER_HOST, freePorts } from "./free-port.js";
+import { BROWSER_API } from "./free-port.js";
 
 type Environment = "chromium" | "firefox" | "webkit" | "chrome" | "safari";
 type Provider = ReturnType<typeof playwright>;
 type Instance = NonNullable<NonNullable<NonNullable<TestProjectInlineConfiguration["test"]>["browser"]>["instances"]>[number];
-
-/** The browser API server of one project: a free port on 127.0.0.1 (refer to free-port.ts). */
-type BrowserApi = { host : string; port : number; strictPort : true };
 
 /** The duration of the soak test. Set LAG_SOAK_MS to change it. */
 const SOAK_MS = Number(process.env["LAG_SOAK_MS"] ?? 180_000);
@@ -82,14 +79,14 @@ const CROSS_ORIGIN_ISOLATION = {
      * with LAG_SAFARI=1, because only macOS has Safari. Safari has no headless
      * mode, and safaridriver permits one session at a time.
      */
-    function safariProject(api : BrowserApi) : TestProjectInlineConfiguration {
+    function safariProject() : TestProjectInlineConfiguration {
         return {
             extends : true,
             test : {
                 name : "safari",
                 include : SAFARI_READS[process.env["LAG_SAFARI_READ"] ?? ""] ?? ["src/*.test.ts"],
                 fileParallelism : false,
-                api,
+                api : BROWSER_API,
                 browser : {
                     enabled : true,
                     headless : false,
@@ -106,7 +103,7 @@ const CROSS_ORIGIN_ISOLATION = {
      * project exists only with LAG_IOS=1 on macOS with Xcode. LAG_IOS_UDID
      * selects a booted simulator.
      */
-    function iosProject(api : BrowserApi) : TestProjectInlineConfiguration {
+    function iosProject() : TestProjectInlineConfiguration {
         const udid = process.env["LAG_IOS_UDID"];
         return {
             extends : true,
@@ -114,7 +111,7 @@ const CROSS_ORIGIN_ISOLATION = {
                 name : "ios",
                 include : ["src/*.test.ts"],
                 fileParallelism : false,
-                api,
+                api : BROWSER_API,
                 browser : {
                     enabled : true,
                     headless : false,
@@ -132,7 +129,7 @@ const CROSS_ORIGIN_ISOLATION = {
         };
     }
 
-    function project(api : BrowserApi, name : string, include : string[], instances : Instance[], test : NonNullable<TestProjectInlineConfiguration["test"]> = {}, extra : Omit<TestProjectInlineConfiguration, "test"> = {}) : TestProjectInlineConfiguration {
+    function project(name : string, include : string[], instances : Instance[], test : NonNullable<TestProjectInlineConfiguration["test"]> = {}, extra : Omit<TestProjectInlineConfiguration, "test"> = {}) : TestProjectInlineConfiguration {
         return {
             extends : true,
             ...extra,
@@ -140,7 +137,7 @@ const CROSS_ORIGIN_ISOLATION = {
                 ...test,
                 name,
                 include,
-                api,
+                api : BROWSER_API,
                 browser : {
                     enabled : true,
                     headless : true,
@@ -152,15 +149,8 @@ const CROSS_ORIGIN_ISOLATION = {
         };
     }
 
-    /**
-     * The config is a function, because each browser project gets a free port from
-     * the operating system (refer to free-port.ts). The projects get their ports
-     * one after another, so no two projects get the same port.
-     */
-    export default defineConfig(async () => {
-        const nextPort = freePorts();
-        const api = async () : Promise<BrowserApi> => ({ host : BROWSER_HOST, port : await nextPort(), strictPort : true });
-        return {
+    // Each browser project takes the first free port from one start port up (refer to free-port.ts).
+    export default defineConfig({
         optimizeDeps : {
             // Pre-bundle every dependency that a test imports, so that Vite does
             // not reload the page in the middle of a run
@@ -177,44 +167,43 @@ const CROSS_ORIGIN_ISOLATION = {
                 // Every test in every engine. The Chromium-only tests skip themselves elsewhere (src/features.ts).
                 // The files of one engine run one after another: the timing tests measure milliseconds, and 28
                 // parallel pages with busy loops oversubscribe the CPU. The four engines still run in parallel.
-                project(await api(), "browser", ["src/*.test.ts"], [
+                project("browser", ["src/*.test.ts"], [
                     instance("browser", "chromium"),
                     instance("browser", "firefox"),
                     instance("browser", "webkit"),
                     instance("browser", "chrome"),
                 ], { fileParallelism : false }),
                 // Chromium only: page freezing, hidden pages, CPU throttling and virtual compute pressure through CDP
-                project(await api(), "cdp", ["src/cdp/**/*.test.ts"], [
+                project("cdp", ["src/cdp/**/*.test.ts"], [
                     instance("cdp", "chromium", newHeadlessChromium()),
                 ], { fileParallelism : false }),
                 // Chromium only: the back/forward cache with the library in two pages of the origin
-                project(await api(), "bfcache", ["src/bfcache/**/*.test.ts"], [
+                project("bfcache", ["src/bfcache/**/*.test.ts"], [
                     instance("bfcache", "chromium", chromiumWithBackForwardCache()),
                 ], { fileParallelism : false }),
                 // A cross-origin-isolated page: shared memory, the fine clock and measureUserAgentSpecificMemory()
-                project(await api(), "coi", ["src/coi/**/*.test.ts"], [
+                project("coi", ["src/coi/**/*.test.ts"], [
                     // ForceEagerMeasureMemory: measureUserAgentSpecificMemory() resolves at once, not at the next GC
                     instance("coi", "chromium", newHeadlessChromium(["--enable-blink-features=ForceEagerMeasureMemory"])),
                     instance("coi", "firefox"),
                     instance("coi", "webkit"),
                 ], {}, { server : { headers : CROSS_ORIGIN_ISOLATION } }),
                 // The overhead benchmark: alone, so that no other test uses the CPU
-                project(await api(), "overhead", ["src/overhead/**/*.test.ts"], [
+                project("overhead", ["src/overhead/**/*.test.ts"], [
                     instance("overhead", "chromium", newHeadlessChromium()),
                 ], { fileParallelism : false, testTimeout : 300_000 }),
                 // Opt-in: all monitors for LAG_SOAK_MS (default 3 minutes)
-                project(await api(), "soak", ["src/soak/**/*.test.ts"], [
+                project("soak", ["src/soak/**/*.test.ts"], [
                     instance("soak", "chromium", newHeadlessChromium()),
                 ], { fileParallelism : false, testTimeout : SOAK_MS + 120_000 }),
                 // With the Grafana stack (pnpm test:e2e): the Mimir checks are required
-                project(await api(), "e2e", ["src/lag-monitors.test.ts", "src/stress.test.ts"], [
+                project("e2e", ["src/lag-monitors.test.ts", "src/stress.test.ts"], [
                     instance("e2e", "chromium", undefined, true),
                 ]),
                 // Safari on macOS (LAG_SAFARI=1): the browser tests in the real Safari
-                ...(process.env["LAG_SAFARI"] === "1" ? [safariProject(await api())] : []),
+                ...(process.env["LAG_SAFARI"] === "1" ? [safariProject()] : []),
                 // Safari on iOS in the iOS Simulator (LAG_IOS=1, experiment)
-                ...(process.env["LAG_IOS"] === "1" ? [iosProject(await api())] : []),
+                ...(process.env["LAG_IOS"] === "1" ? [iosProject()] : []),
             ],
         },
-    };
-});
+    });
