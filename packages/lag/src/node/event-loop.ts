@@ -102,6 +102,20 @@ export type LoopSpan = {
     readonly busy? : LoopBusy | undefined;
 };
 
+/**
+ * A read of the watch that the caller can name. The delay histogram and the timer of the blocks have no name: the watch
+ * always has them.
+ *
+ * - `busy` is `performance.eventLoopUtilization()`, read at the start and at each `span()`.
+ * - `cpu` is the CPU time of the thread, read on each tick.
+ * - `faults` is the count of major page faults of the process, read on each tick.
+ * - `gc` is the observer of the `gc` entries of `PerformanceObserver`.
+ */
+export type LoopRead = "busy" | "cpu" | "faults" | "gc";
+
+/** The names of all reads of the watch. They are the default of the option `reads`. */
+export const LOOP_READS : readonly LoopRead[] = ["busy", "cpu", "faults", "gc"];
+
 /** The options of `watchEventLoop()`. */
 export type EventLoopWatchOptions = {
     /** The step of the timer and the resolution of the histogram, in whole milliseconds. The default is 10. */
@@ -110,6 +124,13 @@ export type EventLoopWatchOptions = {
     readonly limitMs? : number;
     /** The most blocks that one span keeps. The default is 1000. */
     readonly maxBlocks? : number;
+    /**
+     * The reads that the watch takes, besides the delay histogram and the timer of the blocks. The watch takes only the reads
+     * named here. It does not start the dep of any other read, and the fields of that read are `undefined`. The default is all
+     * reads. The reads `cpu` and `faults` run on each tick of the timer. The read `gc` observes each pause of the collector.
+     * A caller that needs only the delay and the busy part gives `["busy"]`.
+     */
+    readonly reads? : readonly LoopRead[];
 };
 
 /** A timer handle of Node.js. The watch unrefs each timer, thus the timer does not keep the process alive. */
@@ -303,15 +324,20 @@ export function foldTicks<Timer extends NodeTimer>(
     checked(caller, "resolutionMs", resolutionMs, Number.isInteger(resolutionMs) && resolutionMs >= 1);
     checked(caller, "limitMs", limitMs, Number.isFinite(limitMs) && limitMs >= 0);
     checked(caller, "maxBlocks", maxBlocks, Number.isInteger(maxBlocks) && maxBlocks >= 0);
+    const reads = new Set<LoopRead>(options.reads ?? LOOP_READS);
+    for (const read of reads) if (!LOOP_READS.includes(read)) throw new RangeError(`The option reads of ${caller}() names an unknown read: ${String(read)}.`);
 
     const histogram = deps.histogram?.(resolutionMs);
     histogram?.enable();
     let spanStart = deps.clock.now();
-    let activityStart = deps.activity?.();
-    const gc = deps.gc?.();
+    const readActivity = reads.has("busy") ? deps.activity : undefined;
+    const readCpu = reads.has("cpu") ? deps.cpu : undefined;
+    const readFaults = reads.has("faults") ? deps.faults : undefined;
+    let activityStart = readActivity?.();
+    const gc = reads.has("gc") ? deps.gc?.() : undefined;
     let last = spanStart;
-    let lastCpu = deps.cpu?.();
-    let lastFaults = deps.faults?.();
+    let lastCpu = readCpu?.();
+    let lastFaults = readFaults?.();
     let longestMs = 0;
     let blockCount = 0;
     let blocks : LoopBlock[] = [];
@@ -320,8 +346,8 @@ export function foldTicks<Timer extends NodeTimer>(
     // The step of the fold over the ticks: the gap from the previous tick to this time.
     const close = (now : number) : void => {
         const gap = now - last;
-        const cpu = deps.cpu?.();
-        const faults = deps.faults?.();
+        const cpu = readCpu?.();
+        const faults = readFaults?.();
         if (gap > longestMs) longestMs = gap;
         if (gap > limitMs) {
             blockCount += 1;
@@ -350,7 +376,7 @@ export function foldTicks<Timer extends NodeTimer>(
         span : () => {
             if (stopped) throw new Error(`${caller}(): span() after stop().`);
             const now = deps.clock.now();
-            const activity = deps.activity?.();
+            const activity = readActivity?.();
             close(now);
             const pauses = gc?.take();
             const timed = pauses === undefined ? blocks : blocks.map((block) => ({ ...block, gcMs : gcInside(block, pauses) }));

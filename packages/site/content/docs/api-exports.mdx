@@ -1938,8 +1938,8 @@ import {
   type DelayHistogram, EVENT_LOOP_BLOCK_LIMIT_MS, EVENT_LOOP_MAX_BLOCKS, EVENT_LOOP_RESOLUTION_MS,
   type EventLoopMetrics, type EventLoopMetricsDeps, type EventLoopMetricsOptions,
   type EventLoopWatch, type EventLoopWatchDeps, type EventLoopWatchOptions, type GcPause,
-  type GcPauses, type LoopActivity, type LoopBlock, type LoopBusy, type LoopDelay, type LoopSpan,
-  type NodeTimer, recordEventLoop, watchEventLoop,
+  type GcPauses, LOOP_READS, type LoopActivity, type LoopBlock, type LoopBusy, type LoopDelay,
+  type LoopRead, type LoopSpan, type NodeTimer, recordEventLoop, watchEventLoop,
 } from "@mark1russell7/lag/node";
 ```
 
@@ -1993,6 +1993,7 @@ type EventLoopWatchOptions = {
     readonly resolutionMs?: number;
     readonly limitMs?: number;
     readonly maxBlocks?: number;
+    readonly reads?: readonly LoopRead[];
 };
 
 type GcPause = {
@@ -2004,6 +2005,8 @@ type GcPauses = {
     take(): readonly GcPause[];
     stop(): void;
 };
+
+const LOOP_READS: readonly LoopRead[];
 
 type LoopActivity = {
     readonly active: number;
@@ -2034,6 +2037,8 @@ type LoopDelay = {
     readonly p90Ms: number;
     readonly p99Ms: number;
 };
+
+type LoopRead = "busy" | "cpu" | "faults" | "gc";
 
 type LoopSpan = {
     readonly startedAt: number;

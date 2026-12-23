@@ -4,6 +4,8 @@
  * that a frame off the screen recorded: the monitors must pause there, so that value did not happen.
  */
 
+import { OPEN_RESULT_PREFIX, sessionFault } from "./session-loss.js";
+
 /** The name of the job in the workflow CI. */
 export const IOS_JOB = "Browser tests (Safari on iOS, simulator)";
 
@@ -21,8 +23,16 @@ export type OffScreenRead = {
     readonly busyChecksMs : readonly number[];
 };
 
+/** The runs of the tests in one try of the job, and if a WebDriver session opened in the last run. */
+export type SessionRead = {
+    readonly runs : number;
+    readonly opened : boolean;
+};
+
 /** The facts of the log of one try of the job. */
 export type IosLogRead = {
+    /** The session of the try: the line of `testIos`, or an open failure in a log from before that line. None when the log has neither. */
+    readonly session? : SessionRead;
     /** The name of each failed test, one time. */
     readonly failed : readonly string[];
     readonly offScreen : readonly OffScreenRead[];
@@ -44,22 +54,30 @@ export type IosCount = {
     /** The number of tries for each test name, largest first. */
     readonly byTest : ReadonlyArray<{ readonly name : string; readonly attempts : number }>;
     readonly wrong : readonly WrongRecord[];
+    /** The tries that needed more than one run of the tests, because a session was lost or did not open. */
+    readonly retriedAttempts : number;
+    /** The tries in which no session opened in the last run: the tests did not operate. */
+    readonly notOpenedAttempts : number;
     /** The tries with no log to read. The count does not hold them. */
     readonly unread : number;
 };
 
 const ESCAPE_CODE = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
 const FAILED_TEST = /^(?:\d{4}-\d\d-\d\dT[\d:.]+Z)?\s*FAIL\s+(?:browser \([^)]*\)\s+)?(.+\S)\s*$/;
+const SESSION_LINE = new RegExp(`${OPEN_RESULT_PREFIX} runs=(\\d+) opened=(yes|no)`);
 const OFF_SCREEN = /(, without the frame viewport)?: longest step of a 100 ms timeout chain .* records off the screen (\{.*\}); longest frame gap after (\d+) ms(?:; busy checks (\[[^\]]*\]))?/;
 
 /** This function reads the log of one try of the job. */
 export function readIosLog(log : string) : IosLogRead {
     const failed = new Set<string>();
     const offScreen : OffScreenRead[] = [];
+    let session : SessionRead | undefined;
     for (const raw of log.split(/\r?\n/)) {
         const line = raw.replace(ESCAPE_CODE, "");
         const test = FAILED_TEST.exec(line);
         if (test?.[1] !== undefined) failed.add(test[1]);
+        const lineRead = SESSION_LINE.exec(line);
+        if (lineRead?.[1] !== undefined) session = { runs : Number(lineRead[1]), opened : lineRead[2] === "yes" };
         const read = OFF_SCREEN.exec(line);
         if (read?.[2] !== undefined && read[3] !== undefined) {
             // The log of a run before version 0.6.0 names the metric lag_drift_histogram
@@ -67,7 +85,9 @@ export function readIosLog(log : string) : IosLogRead {
             offScreen.push({ viewport : read[1] === undefined, driftMs : records["lag.drift.delay"] ?? records.lag_drift_histogram ?? [], frameGapMs : Number(read[3]), busyChecksMs : read[4] === undefined ? [] : (JSON.parse(read[4]) as number[]) });
         }
     }
-    return { failed : [...failed], offScreen };
+    // A log from before the line of the script: an open failure in it ended the try, with one run
+    if (session === undefined && sessionFault(log) === "open") session = { runs : 1, opened : false };
+    return session === undefined ? { failed : [...failed], offScreen } : { failed : [...failed], offScreen, session };
 }
 
 /** This function tells if a line of the test holds a value that did not happen. */
@@ -86,13 +106,18 @@ export function countIosAttempts(attempts : readonly IosAttempt[], unread = 0) :
         failedAttempts : attempts.filter(attempt => attempt.conclusion === "failure").length,
         byTest : [...byTest].map(([name, count]) => ({ name, attempts : count })).sort((a, b) => b.attempts - a.attempts || (a.name < b.name ? -1 : 1)),
         wrong : attempts.flatMap(attempt => attempt.offScreen.filter(isWrongRecord).map(read => ({ ...read, url : attempt.url }))),
+        retriedAttempts : attempts.filter(attempt => (attempt.session?.runs ?? 1) > 1).length,
+        notOpenedAttempts : attempts.filter(attempt => attempt.session?.opened === false).length,
         unread,
     };
 }
 
-/** This function tells if a count needs an issue: a test failed, a wrong record shows, or a log was not read. */
+/**
+ * This function tells if a count needs an issue. It needs one when a test failed, no session opened,
+ * a wrong record shows, or a log was not read.
+ */
 export function needsIssue(count : IosCount) : boolean {
-    return count.byTest.length > 0 || count.wrong.length > 0 || count.failedAttempts > 0 || count.unread > 0;
+    return count.byTest.length > 0 || count.wrong.length > 0 || count.failedAttempts > 0 || count.notOpenedAttempts > 0 || count.unread > 0;
 }
 
 /** This function gives the Markdown of a count. */
@@ -101,6 +126,7 @@ export function renderIosCount(count : IosCount, days : number) : string {
         `The job \`${IOS_JOB}\` had ${count.attempts} finished attempts in the last ${days} days. ${count.failedAttempts} failed. ${count.unread} logs were not read.`,
         "",
     ];
+    lines.push(`Session: ${count.retriedAttempts} attempts needed more than one run of the tests, and in ${count.notOpenedAttempts} no WebDriver session opened. ${count.attempts - count.retriedAttempts} of ${count.attempts} attempts operated at the first run.`, "");
     if (count.byTest.length > 0) {
         lines.push("| Test | Attempts |", "| --- | ---: |");
         for (const row of count.byTest) lines.push(`| ${row.name.replaceAll("|", "\\|")} | ${row.attempts} |`);

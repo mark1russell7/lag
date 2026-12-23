@@ -13,6 +13,7 @@ export {
     EVENT_LOOP_BLOCK_LIMIT_MS,
     EVENT_LOOP_MAX_BLOCKS,
     EVENT_LOOP_RESOLUTION_MS,
+    LOOP_READS,
     watchEventLoop,
     type DelayHistogram,
     type EventLoopWatch,
@@ -24,6 +25,7 @@ export {
     type LoopBlock,
     type LoopBusy,
     type LoopDelay,
+    type LoopRead,
     type LoopSpan,
     type NodeTimer,
 } from "./event-loop.js";

@@ -1,7 +1,7 @@
 /**
  * This script operates the browser tests in Safari on iOS (`pnpm run test:ios`)
- * in the current folder. It operates them a second time after a lost WebDriver
- * session (refer to second-run.ts).
+ * in the current folder. It operates them again after a WebDriver session
+ * that was lost or did not open (refer to second-run.ts).
  */
 import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
