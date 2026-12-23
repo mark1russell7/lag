@@ -67,12 +67,6 @@
         ],
         "reason": "packages/experiments pins otel-ts commit 92cd393 (0.0.1) on purpose. Experiment E8 measures that commit and records it. The npm version 0.16 moved the entry zone, so a move changes what E8 measures."
       },
-      "generated-files": {
-        "ignore": [
-          "tsconfig.json"
-        ],
-        "reason": "A person writes the root tsconfig.json. The script packages/scripts/src/new-package.ts only adds the reference of a new package."
-      },
       "no-build-output": {
         "ignore": [
           "packages/site/build/**"
