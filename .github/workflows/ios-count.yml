@@ -30,7 +30,9 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter "@lag/scripts..."
+      - uses: mark1russell7/template/.github/actions/pnpm-install@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        with:
+          args: --frozen-lockfile --filter "@lag/scripts..."
       - name: Count, and open an issue when a person has to read it
         env:
           GITHUB_TOKEN: ${{ github.token }}

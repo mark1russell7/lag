@@ -1,10 +1,7 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, mergeConfig } from "vitest/config";
 import viteConfig from "./vite.config";
-import { BROWSER_HOST, freePorts } from "./build/free-port";
-
-// The browser server gets a free port, not the default port of Vitest (refer to build/free-port.ts)
-const browserPort = await freePorts()();
+import { BROWSER_API } from "./build/free-port";
 
 export default mergeConfig(viteConfig, defineConfig({
     test : {
@@ -28,7 +25,8 @@ export default mergeConfig(viteConfig, defineConfig({
                         enabled : true,
                         headless : true,
                         provider : playwright(),
-                        api : { host : BROWSER_HOST, port : browserPort, strictPort : true },
+                        // Vite takes the first free port from this one up (refer to build/free-port.ts)
+                        api : BROWSER_API,
                         instances : [{ browser : "chromium" }],
                     },
                 },
