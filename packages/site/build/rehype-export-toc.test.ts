@@ -1,6 +1,6 @@
 import type { Element, ElementContent, Root } from "hast";
+import { collectToc, rehypeExportToc, tocExportNode } from "@mark1russell7/site-pages/mdx";
 import { describe, expect, it } from "vitest";
-import { collectToc, createExportNode, rehypeExportToc } from "./rehype-export-toc";
 
 function heading(tagName : string, id : string | undefined, children : ElementContent[]) : Element {
     return { type : "element", tagName, properties : id === undefined ? {} : { id }, children };
@@ -37,9 +37,9 @@ describe("collectToc", () => {
     });
 });
 
-describe("createExportNode", () => {
+describe("tocExportNode", () => {
     it("makes an ESM export of the entries", () => {
-        const node = createExportNode("toc", [{ id : "a", depth : 2, text : "A" }]) as {
+        const node = tocExportNode("toc", [{ id : "a", depth : 2, text : "A" }]) as {
             type : string;
             data : { estree : { body : Array<{ type : string; declaration : { declarations : Array<{ id : { name : string }; init : { elements : unknown[] } }> } }> } };
         };

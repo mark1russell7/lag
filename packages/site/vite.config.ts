@@ -1,7 +1,7 @@
 import { fontPreloadPlugin, normalizeBase, staticSitePlugin } from "@mark1russell7/site-pages";
+import { mdxFrontmatterPlugin } from "@mark1russell7/site-pages/mdx";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { mdxFrontmatterPlugin } from "./build/frontmatter-plugin";
 import { mdxPlugin } from "./build/mdx-plugin";
 import { STATIC_SITE } from "./build/static-routes";
 

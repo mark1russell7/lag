@@ -9,7 +9,6 @@ import {
     colorTokens,
     headTags,
     homeRoute as templateHomeRoute,
-    notFoundHtml,
     ogImageFile,
     resolveSiteUrl,
     sectionLabel,
@@ -23,10 +22,10 @@ import {
     type StaticSiteOptions,
     type StaticSitePages,
 } from "@mark1russell7/site-pages";
+import { extractFrontmatter } from "@mark1russell7/site-pages/mdx";
 import { AUTHOR, HOME_HEADING, KEYWORDS, LIBRARY_DESCRIPTION, LICENSE, pageTitle, PUBLISHED_URL, REPOSITORY_URL, SITE_NAME, SITE_TAGLINE } from "../src/app/site";
 import { LOADING_SELECTOR, PRERENDER_FLAG } from "../src/lib/readiness";
 import { RUN_PAGES } from "../src/results/run-pages";
-import { extractFrontmatter } from "./frontmatter";
 import { ogCard, ogImageAlt, ogImageHtml } from "./og-image";
 
 /**
@@ -155,9 +154,6 @@ export async function siteRoutes(template : string, contentDir : string, results
     return [homeRoute(template), ...await contentRoutes(contentDir), ...appRoutes(), ...resultsRoutes(resultsIndex)];
 }
 
-/** The title of the page that GitHub Pages serves for an unknown path. The app shows the same title (refer to `NotFoundPage`). */
-export const NOT_FOUND_TITLE = pageTitle("Page not found");
-
 /** The facts about the site and the library for the head tags, with the absolute URL of the site. */
 export function siteFacts(siteUrl : string) : SiteFacts {
     return {
@@ -229,14 +225,15 @@ export async function sitePages(build : StaticSiteBuild) : Promise<StaticSitePag
 /**
  * The options of the static site plugin of `@mark1russell7/site-pages`. The
  * plugin writes an HTML file for each page, `404.html`, the Open Graph
- * images, `sitemap.xml` and `robots.txt`. The pages get the prerender flag,
+ * images, `sitemap.xml` and `robots.txt`. The title of `404.html` is the
+ * default of the plugin, and the app shows the same title (refer to
+ * `NotFoundPage`). The pages get the prerender flag,
  * thus the live monitors do not start (refer to `src/lib/readiness.ts`).
  */
 export const STATIC_SITE : StaticSiteOptions = {
     name : "lag-site:static-site",
     pages : sitePages,
     launch : launchChromium,
-    notFound : template => notFoundHtml(template, NOT_FOUND_TITLE),
     // Each worker loads its routes in one page. Each route loads with `page.goto`, thus a new page adds only time.
     prerender : { loadingSelector : LOADING_SELECTOR, prerenderFlag : PRERENDER_FLAG, pagePerRoute : false },
     robots : true,
