@@ -3,6 +3,7 @@
  * lag chart. The shared parts of an image page come from
  * `@mark1russell7/site-pages`.
  */
+import { fnv1a32, mulberry32 } from "@mark1russell7/rigor-generators";
 import {
     fitTitleScript,
     OG_IMAGE_HEIGHT,
@@ -49,27 +50,6 @@ export const LONG_MS = 50;
 /** The top of the chart scale, in ms. */
 const SCALE_MS = 120;
 
-/** A 32-bit FNV-1a hash of a text. */
-function hashText(text : string) : number {
-    let hash = 0x811c9dc5;
-    for (let index = 0; index < text.length; index += 1) {
-        hash ^= text.charCodeAt(index);
-        hash = Math.imul(hash, 0x01000193);
-    }
-    return hash >>> 0;
-}
-
-/** A small random number generator (mulberry32). The same seed gives the same numbers. */
-function randomFrom(seed : number) : () => number {
-    let state = seed;
-    return () => {
-        state = (state + 0x6d2b79f5) | 0;
-        let value = Math.imul(state ^ (state >>> 15), 1 | state);
-        value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
-        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-    };
-}
-
 /**
  * The lag of `count` windows of 100 ms, in ms, for the chart of an image.
  * Most windows have a small lag. Two to four windows have a lag of 55 ms or
@@ -78,7 +58,7 @@ function randomFrom(seed : number) : () => number {
  * from one build to the next.
  */
 export function lagSeries(seed : string, count : number) : number[] {
-    const random = randomFrom(hashText(seed));
+    const random = mulberry32(fnv1a32(seed, { input : "utf16" }));
     const values = Array.from({ length : count }, () => 2 + random() * 12 + (random() < 0.2 ? random() * 18 : 0));
     const blocks = 2 + Math.floor(random() * 3);
     for (let block = 0; block < blocks; block += 1) {
