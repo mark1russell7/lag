@@ -60,15 +60,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@de98e2dd929b496b1feee16b4b6af58faf970670 # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
       - run: pnpm build
       - name: Install the Playwright browser and its system dependencies
-        uses: mark1russell7/template/.github/actions/setup-playwright@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+        uses: mark1russell7/template/.github/actions/setup-playwright@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           browsers: ${{ matrix.playwright }}
           command: pnpm --filter @lag/integration-tests exec playwright
@@ -95,12 +95,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@de98e2dd929b496b1feee16b4b6af58faf970670 # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
       - run: pnpm build
       - name: Enable safaridriver
         run: sudo safaridriver --enable
@@ -132,12 +132,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@de98e2dd929b496b1feee16b4b6af58faf970670 # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
       - run: pnpm build
       # Without a simulator, the iOS tests fail, and the exit code of their step goes to the run of the site
       - name: Boot an iPhone simulator
@@ -178,20 +178,20 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@de98e2dd929b496b1feee16b4b6af58faf970670 # main
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
 
-      - uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
 
       - run: pnpm build
 
       # The browser jobs above test the engines. This job operates the overhead benchmark, which uses Chromium
       - name: Install Chromium for the overhead benchmark
-        uses: mark1russell7/template/.github/actions/setup-playwright@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+        uses: mark1russell7/template/.github/actions/setup-playwright@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           browsers: chromium
           command: pnpm --filter @lag/integration-tests exec playwright
@@ -248,7 +248,7 @@ jobs:
       # installed the browsers of the integration tests; this step installs the Chromium of the
       # Playwright version of the site, if the versions are not the same.
       - name: Install Chromium for the site build
-        uses: mark1russell7/template/.github/actions/setup-playwright@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+        uses: mark1russell7/template/.github/actions/setup-playwright@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           browsers: chromium
           command: pnpm --filter @lag/site exec playwright
@@ -261,14 +261,14 @@ jobs:
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
 
       # The Releases page and the Status page (releases/, status/ and their data/*.json), at deploy time
-      - uses: mark1russell7/template/.github/actions/site-pages@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: mark1russell7/template/.github/actions/site-pages@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           out: packages/site/dist
           packages: "@mark1russell7/lag"
           site-name: lag
 
       # The same check as site-check.yml, on the site with the test results. A failed check stops the deploy.
-      - uses: mark1russell7/template/.github/actions/site-check@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: mark1russell7/template/.github/actions/site-check@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           out: packages/site/dist
           site-check-pages: /playground/,/,/releases/,/status/
@@ -278,7 +278,7 @@ jobs:
       - name: Write the data stamp of the results page
         run: pnpm results:stamp
 
-      - uses: mark1russell7/template/.github/actions/data-stamps@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: mark1russell7/template/.github/actions/data-stamps@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           stamps: packages/site/dist/data-stamps.json
 
