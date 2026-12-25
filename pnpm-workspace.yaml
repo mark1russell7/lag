@@ -31,3 +31,9 @@ overrides:
   # @lag/experiments pins otel-ts at commit 92cd393 for E8, and that commit takes @opentelemetry/core 2.6.
   # Before 2.8.0, the W3C baggage propagator of core could allocate memory with no limit (GHSA-8988-4f7v-96qf).
   "@opentelemetry/core@<2.8.0": "^2.12.0"
+  # webdriverio 10.2.0 (dev only: the browser tests) brings cheerio 1.2.0. Both are the last versions. cheerio brings
+  # parse5 7, css-what 6 and domutils 3, with GHSA-wp8c-jm64-5g84, GHSA-67qx-9g9r-35qr, GHSA-42h4-gpjh-8xhf and seven
+  # moderate advisories. cheerio does not run on domutils 4, so the value "-" leaves cheerio out of the install.
+  # webdriverio imports it only in its getHTML command, and no test calls that command.
+  # End: a cheerio that asks for domutils 4.1 and parse5 8.1.1. Look again on 2027-01-24, or earlier.
+  "webdriverio>cheerio": "-"
