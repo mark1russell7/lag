@@ -43,7 +43,7 @@
     "@vitest/browser": "^4.1.12",
     "@vitest/browser-playwright": "^4.1.12",
     "@vitest/coverage-v8": "4.1.12",
-    "playwright": "^1.58.2",
+    "playwright": "1.65.2",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-slug": "^6.0.0",
     "remark-frontmatter": "^5.0.0",

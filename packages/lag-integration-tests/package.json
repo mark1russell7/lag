@@ -33,7 +33,7 @@
     "@vitest/browser-webdriverio": "^5.0.0",
     "@vitest/coverage-v8": "^5.0.0",
     "async-browser-context": "^0.3.0",
-    "playwright": "^1.56.0",
+    "playwright": "1.65.2",
     "vite": "^7.3.7",
     "vitest": "^5.0.0",
     "web-vitals": "^6.2.3",
