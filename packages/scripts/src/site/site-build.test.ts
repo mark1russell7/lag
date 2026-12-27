@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BROWSER_REPORTS_DIR, buildSite, DEPLOY_WORKFLOW, downloadMutationReport, MUTATION_DIR, MUTATION_WORKFLOW, requireResults, RESULTS_INDEX, resultsOptions, type BuildHost } from "./site-build.js";
+import { BROWSER_REPORTS_DIR, buildSite, DEPLOY_WORKFLOW, downloadMutationReport, MUTATION_DIR, MUTATION_WORKFLOW, requireBrowserReports, requireResults, RESULTS_INDEX, resultsOptions, type BuildHost } from "./site-build.js";
 
 const RUNS = [
     { databaseId : 2, headSha : "bbb", createdAt : "2026-12-20T00:00:00Z", conclusion : "failure" },
@@ -9,7 +9,7 @@ const RUNS = [
 const RESULTS = JSON.stringify({ runs : [{ id : "run" }] });
 
 /** This function gives a runner that records its commands. A command that starts with a text of `fail` fails. */
-function fakeHost({ workflow, fail = [] } : { workflow? : string; fail? : string[] } = {}) : { host : BuildHost; commands : string[]; files : Map<string, string>; lines : string[] } {
+function fakeHost({ workflow, fail = [], reports = ["reports-chromium"] } : { workflow? : string; fail? : string[]; reports? : string[] } = {}) : { host : BuildHost; commands : string[]; files : Map<string, string>; lines : string[] } {
     const commands : string[] = [];
     const lines : string[] = [];
     const files = new Map<string, string>([[RESULTS_INDEX, RESULTS]]);
@@ -29,6 +29,7 @@ function fakeHost({ workflow, fail = [] } : { workflow? : string; fail? : string
                 return JSON.stringify(RUNS);
             },
             readText : (file) => files.get(file),
+            list : (folder) => (folder === BROWSER_REPORTS_DIR ? reports : []),
             writeText : (file, text) => { files.set(file, text); },
             print : (line) => { lines.push(line); },
         },
@@ -86,6 +87,14 @@ describe("buildSite", () => {
         expect(() => buildSite(host)).toThrow(`${command} ended with exit code 1`);
     });
 
+    it("stops a deploy with no reports of the browser jobs, and not a check", () => {
+        const deploy = fakeHost({ workflow : DEPLOY_WORKFLOW, reports : [] });
+        expect(() => buildSite(deploy.host)).toThrow("no results of the browser jobs");
+        expect(deploy.commands).toEqual([]);
+        expect(() => buildSite(fakeHost({ workflow : "CI", reports : [] }).host)).not.toThrow();
+        expect(() => requireBrowserReports(["index.json"])).toThrow("has no folder reports-*");
+    });
+
     it("knows the names of the workflow files", () => {
         expect(workflowName("pages.yml")).toBe(DEPLOY_WORKFLOW);
         expect(workflowName("ci.yml")).not.toBe(DEPLOY_WORKFLOW);
@@ -110,6 +119,16 @@ describe("the shared Pages workflow", () => {
         expect(site["artifacts"]).toBe("reports-*");
         for (const [, text] of reportJobs) expect(text).toMatch(/^ {10}name: reports-\S/m);
         expect(pages.get("pages")).toContain(`needs: [${reportJobs.map(([id]) => id).join(", ")}]`);
+    });
+
+    it("installs the Chromium of the overhead benchmark too, because the two packages have one Playwright version", () => {
+        // The workflow installs the browsers of @lag/site only, and `pnpm results` starts the benchmark of @lag/integration-tests
+        expect(site["playwright-command"]).toBe("pnpm --filter @lag/site exec playwright");
+        const importers = repoText("pnpm-lock.yaml").split(/^ {2}(?=\S)/m);
+        const versionIn = (folder : string) : string | undefined =>
+            /^ {6}playwright:\n {8}specifier: .+\n {8}version: (\S+)/m.exec(importers.find(text => text.startsWith(`${folder}:\n`)) ?? "")?.[1];
+        expect(versionIn("packages/site")).toMatch(/^\d+\.\d+\.\d+/);
+        expect(versionIn("packages/lag-integration-tests")).toBe(versionIn("packages/site"));
     });
 
     it("is the only deploy of the site", () => {
