@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildSite, DEPLOY_WORKFLOW, downloadMutationReport, MUTATION_DIR, MUTATION_WORKFLOW, requireResults, RESULTS_INDEX, resultsOptions, type BuildHost } from "./site-build.js";
+import { BROWSER_REPORTS_DIR, buildSite, DEPLOY_WORKFLOW, downloadMutationReport, MUTATION_DIR, MUTATION_WORKFLOW, requireResults, RESULTS_INDEX, resultsOptions, type BuildHost } from "./site-build.js";
 
 const RUNS = [
     { databaseId : 2, headSha : "bbb", createdAt : "2026-12-20T00:00:00Z", conclusion : "failure" },
@@ -35,9 +35,18 @@ function fakeHost({ workflow, fail = [] } : { workflow? : string; fail? : string
     };
 }
 
+/** The text of a file, from the root of the repository. */
+const repoText = (file : string) : string => readFileSync(new URL(`../../../../${file}`, import.meta.url), "utf8");
+
 /** The value of the key `name` of a workflow file. */
-const workflowName = (file : string) : string | undefined =>
-    /^name: (.+)$/m.exec(readFileSync(new URL(`../../../../.github/workflows/${file}`, import.meta.url), "utf8"))?.[1];
+const workflowName = (file : string) : string | undefined => /^name: (.+)$/m.exec(repoText(`.github/workflows/${file}`))?.[1];
+
+/** The lines of each job of a workflow file, with the id of the job as the key. */
+function workflowJobs(file : string) : Map<string, string> {
+    const text = repoText(`.github/workflows/${file}`);
+    const parts = text.slice(text.indexOf("\njobs:\n")).split(/^ {2}([\w-]+):\n/m).slice(1);
+    return new Map(parts.flatMap((id, index) => (index % 2 === 0 ? [[id, parts[index + 1] ?? ""] as const] : [])));
+}
 
 describe("buildSite", () => {
     it("builds the site of a deploy with the reports of the browser jobs and the mutation report", () => {
@@ -81,6 +90,36 @@ describe("buildSite", () => {
         expect(workflowName("pages.yml")).toBe(DEPLOY_WORKFLOW);
         expect(workflowName("ci.yml")).not.toBe(DEPLOY_WORKFLOW);
         expect(workflowName(MUTATION_WORKFLOW)).toBeDefined();
+    });
+});
+
+describe("the shared Pages workflow", () => {
+    const site = JSON.parse(repoText(".github/site.json")) as Record<string, unknown>;
+    const pages = workflowJobs("pages.yml");
+    const reportJobs = [...pages].filter(([, text]) => text.includes("--export-reports="));
+
+    it("starts the build of this module, and puts the reports where the build reads them", () => {
+        expect(site["build"]).toBe("pnpm site:build");
+        expect(site["artifacts-path"]).toBe(BROWSER_REPORTS_DIR);
+        // The list of the mutation runs needs the token of the job
+        expect(site["github-token"]).toBe(true);
+    });
+
+    it("gets the reports of each browser job", () => {
+        expect(reportJobs.map(([id]) => id)).toEqual(["browser", "safari", "ios"]);
+        expect(site["artifacts"]).toBe("reports-*");
+        for (const [, text] of reportJobs) expect(text).toMatch(/^ {10}name: reports-\S/m);
+        expect(pages.get("pages")).toContain(`needs: [${reportJobs.map(([id]) => id).join(", ")}]`);
+    });
+
+    it("is the only deploy of the site", () => {
+        expect([...pages.keys()]).toEqual([...reportJobs.map(([id]) => id), "pages"]);
+        expect(pages.get("pages")).toContain("uses: mark1russell7/template/.github/workflows/reusable-pages.yml@");
+        expect(repoText(".github/workflows/pages.yml")).not.toContain("actions/deploy-pages@");
+    });
+
+    it("gives the roadmap to the Status page", () => {
+        expect(site["roadmap"]).toBe("docs/ROADMAP.md");
     });
 });
 
