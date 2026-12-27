@@ -32,6 +32,8 @@ export interface BuildHost {
     readonly read : (command : string, ...args : string[]) => string;
     /** This function gives the text of a file, or undefined when the file does not exist. */
     readonly readText : (file : string) => string | undefined;
+    /** This function gives the names in a folder, or an empty list when the folder does not exist. */
+    readonly list : (folder : string) => readonly string[];
     /** This function writes a file. */
     readonly writeText : (file : string, text : string) => void;
     /** This function writes a line to the log of the job. */
@@ -78,6 +80,16 @@ export function downloadMutationReport(host : BuildHost) : boolean {
     return false;
 }
 
+/**
+ * This function throws when no browser job gave its reports. The shared Pages
+ * workflow downloads them, and a run with no artifact passes there. The site
+ * shows a failed browser job, but a deploy with no browser results is a fault.
+ */
+export function requireBrowserReports(folders : readonly string[]) : void {
+    if (folders.some(name => name.startsWith("reports-"))) return;
+    throw new Error(`${BROWSER_REPORTS_DIR} has no folder reports-*. Thus the site would have no results of the browser jobs.`);
+}
+
 /** This function throws when the collector left no results. A site with no results must not deploy as a green run. */
 export function requireResults(text : string | undefined) : void {
     if (!text) throw new Error(`The collector wrote no ${RESULTS_INDEX}. Thus the site would have no test results.`);
@@ -92,6 +104,7 @@ export function buildSite(host : BuildHost) : void {
         const status = host.run(command, ...args);
         if (status !== 0) throw new Error(`${[command, ...args].join(" ")} ended with exit code ${status}.`);
     };
+    if (deploys) requireBrowserReports(host.list(BROWSER_REPORTS_DIR));
     must("pnpm", "build");
     if (deploys) downloadMutationReport(host);
     // Failed tests do not stop the site: it shows them

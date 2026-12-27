@@ -16,5 +16,5 @@ This file is the plan of the lag repository. The Status page of the site reads i
 | L10 | Each tsconfig extends a shared preset | done, 2026-12-22 | Each package extends a preset of `@mark1russell7/cue`. The local copy of the presets is gone, and no package turns off a strict option. |
 | L11 | Each script is TypeScript | done, 2026-12-22 | The scripts of the iOS jobs and the service worker of the browser tests are TypeScript. The rule for a second run of the iOS tests has unit tests. |
 | L12 | Source packages | done, 2026-12-22 | The packages import the TypeScript of each other. Only the published package of lag points at its build. |
-| L13 | The shared Pages workflow deploys the site | in progress | The build of the site is one script. The next step is the change of the workflow files: they start the shared workflow of the template, and a pull request then checks the same site that the deploy builds. |
+| L13 | The shared Pages workflow deploys the site | done, 2026-12-27 | The Pages workflow gives the reports of its browser jobs to the shared workflow of the template, which builds, checks and deploys the site. A pull request checks the same site, from the same values in `.github/site.json`. |
 | L14 | The test helpers come from a shared package | open | The local copy of the fake event target goes, and `rigor-testkit` gives it (#166). |
