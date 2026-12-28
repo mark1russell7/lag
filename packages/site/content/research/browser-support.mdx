@@ -280,6 +280,7 @@ Thus in WebKit and Safari, a worker can detect a hang with its own timer. But it
 Experiment E6 measured the other output APIs of a dedicated worker with the same method ([local experiments](/research/local-experiments)):
 
 - In WebKit and Safari 26.6.2, all of them wait for the end of the block. These are three operations of the origin private file system (OPFS), `Cache.put()`, an `XMLHttpRequest` (asynchronous and synchronous) and a WebSocket message. The OPFS operations are a `FileSystemSyncAccessHandle` write, a `FileSystemWritableFileStream` write and a file lookup. The WebKit build of Playwright for Windows has no `navigator.storage`, thus no OPFS.
+- In the WebKit build 2413 (Playwright 1.66, version 27.2), the WebSocket message arrives during the block. The other operations still wait.
 - In Chromium, all of them complete during the block.
 - In Firefox, the storage APIs complete during the block. An `XMLHttpRequest` and a WebSocket message of a worker wait for the end of the block. Thus Firefox operates them through the main thread.
 

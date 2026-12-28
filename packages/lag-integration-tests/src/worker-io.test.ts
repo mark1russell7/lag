@@ -28,9 +28,21 @@ const engine = webKit ? "webkit" : /Firefox\//.test(navigator.userAgent) ? "fire
 type Engine = typeof engine;
 
 /**
+ * The first WebKit version in which a WebSocket message of a worker leaves
+ * during the block. The build 2413 of Playwright 1.66 has it, and Safari 26.6
+ * does not. The WebKit of Playwright 1.65 has the same version number, but
+ * there the message waits.
+ */
+const SOCKET_OFF_MAIN_THREAD_WEBKIT = { major : 27, minor : 2 };
+const [webKitMajor, webKitMinor] = (/Version\/(\d+)\.(\d+)/.exec(navigator.userAgent) ?? []).slice(1).map(Number);
+const webKitSocketWaits = (webKitMajor ?? 0) < SOCKET_OFF_MAIN_THREAD_WEBKIT.major
+    || (webKitMajor === SOCKET_OFF_MAIN_THREAD_WEBKIT.major && (webKitMinor ?? 0) < SOCKET_OFF_MAIN_THREAD_WEBKIT.minor);
+
+/**
  * The engines in which each output operation of a dedicated worker waits
  * for the end of the block (experiment E6). The engine "webkit" includes
- * Safari. Firefox operates a WebSocket and an `XMLHttpRequest` of a worker
+ * Safari. A WebSocket of a worker waits only in WebKit before version 27.2.
+ * Firefox operates a WebSocket and an `XMLHttpRequest` of a worker
  * through the main thread, but not the storage APIs.
  */
 const WAITS_FOR_MAIN_THREAD : Record<WorkerOutput | "websocket", readonly Engine[]> = {
@@ -40,7 +52,7 @@ const WAITS_FOR_MAIN_THREAD : Record<WorkerOutput | "websocket", readonly Engine
     "cache-put" : ["webkit"],
     "xhr" : ["webkit", "firefox"],
     "sync-xhr" : ["webkit", "firefox"],
-    "websocket" : ["webkit", "firefox"],
+    "websocket" : webKitSocketWaits ? ["webkit", "firefox"] : ["firefox"],
 };
 
 const OUTPUTS : readonly WorkerOutput[] = ["opfs-sync-access", "opfs-writable", "opfs-lookup", "cache-put", "xhr", "sync-xhr"];

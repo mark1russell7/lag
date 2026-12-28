@@ -170,7 +170,7 @@ E4 left one question: can a worker of a blocked page write or send through anoth
 | `XMLHttpRequest` | 30 ms to 103 ms | 2073 ms | 2014 ms | 2005 ms |
 | WebSocket message, at the server | 0 ms to 3 ms | 2000 ms to 2002 ms | 2016 ms to 2048 ms | 2001 ms |
 
-**Result:** in WebKit and Safari, each output API of a worker waits for the main thread of the page. In the source of WebKit, the worker side of each API posts its work to the main thread. Thus no worker API can keep a hang there. Firefox operates the `XMLHttpRequest` and the WebSocket of a worker through the main thread, but not its storage APIs or `fetch`.
+**Result:** in WebKit and Safari, each output API of a worker waits for the main thread of the page. In the source of WebKit, the worker side of each API posts its work to the main thread. Thus no worker API can keep a hang there. The WebKit build 2413 (Playwright 1.66) has one exception: a WebSocket message arrives during the block, after 0 ms to 1 ms. Firefox operates the `XMLHttpRequest` and the WebSocket of a worker through the main thread, but not its storage APIs or `fetch`.
 
 ### E7: another page of the origin
 
