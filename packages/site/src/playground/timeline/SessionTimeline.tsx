@@ -16,7 +16,7 @@ import { formatCount, formatMs } from "../../lib/format";
 import { useMediaQuery, usePrefersReducedMotion } from "../../lib/use-media-query";
 import { useElementWidth } from "../../lib/use-element-width";
 import { ChartLegend, type LegendItem } from "../../results/components/ChartLegend";
-import { mixColor } from "../../theme/colors";
+import { swatchColor } from "../../theme/colors";
 import { drawTimeline, overviewBounds, plotArea, timelinePalette, type OverviewCache, type TimelinePalette } from "./draw";
 import {
     adjacentItem,
@@ -533,8 +533,8 @@ export function SessionTimeline({ model, clock = performanceClock } : SessionTim
     const hoverText = hover?.item ? describeItem(hover.item) : undefined;
     const legend : LegendItem[] = [
         { label : "Blocking time", color : palette.mark },
-        { label : "Rest of a long frame", color : mixColor(palette.mark, palette.surface, 0.2) },
-        { label : "Stall (hatched box)", color : mixColor(palette.mark, palette.surface, 0.45) },
+        { label : "Rest of a long frame", color : swatchColor(palette.mark, palette.surface, 0.2) },
+        { label : "Stall (hatched box)", color : swatchColor(palette.mark, palette.surface, 0.45) },
         { label : "Interaction", color : palette.interaction },
         { label : "Layout shift", color : palette.shift },
         { label : "Vital: good", color : palette.rating["good"] },

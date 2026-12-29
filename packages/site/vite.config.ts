@@ -42,5 +42,8 @@ export default defineConfig({
         target : "es2022",
         // Mermaid is large; it loads only on pages that show a diagram.
         chunkSizeWarningLimit : 1500,
+        // The site uses only the class Color of vex-domains. The tables of the other domains have no use here, and
+        // Rollup removes them only when it knows that the call that makes a table has no side effect.
+        rollupOptions : { treeshake : { manualPureFunctions : ["defineDomain"] } },
     },
 });

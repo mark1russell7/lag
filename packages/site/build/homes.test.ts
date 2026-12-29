@@ -17,6 +17,7 @@ function sourceFiles(folder : string) : string[] {
 const HOME_FUNCTIONS : readonly { readonly name : string; readonly home : string }[] = [
     { name : "isRecord", home : "@mark1russell7/optional/read" },
     { name : "escapeHtml", home : "@mark1russell7/text" },
+    ...["mixColor", "relativeLuminance", "contrastRatio", "readableOn"].map(name => ({ name, home : "@mark1russell7/vex-domains" })),
     ...["extractFrontmatter", "isFrontmatterRequest", "isRawRequest", "mdxFrontmatterPlugin", "collectToc", "rehypeExportToc", "parseFenceMeta", "remarkMermaid", "replaceMermaidFences"]
         .map(name => ({ name, home : "@mark1russell7/site-pages/mdx" })),
 ];
@@ -35,4 +36,10 @@ describe("the functions that have a home package", () => {
             expect(copies).toEqual([]);
         });
     }
+
+    // A copy can have another name. The numbers of WCAG 2 are in each form of the luminance and of the contrast.
+    it("no file calculates a luminance: the numbers of WCAG 2 are only in @mark1russell7/vex-domains", () => {
+        const copies = files.filter(file => /\b(?:0?\.2126|0?\.7152|0?\.0722|1\.055|0?\.04045|0?\.03928)\b/.test(readFileSync(file, "utf8")));
+        expect(copies.map(file => relative(SITE, file))).toEqual([]);
+    });
 });
