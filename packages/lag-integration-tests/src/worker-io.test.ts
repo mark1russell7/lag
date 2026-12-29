@@ -1,4 +1,4 @@
-import { expect } from "vitest";
+import { expect, inject } from "vitest";
 import { recordMeasurement } from "./commands.js";
 import {
     probeServiceWorker,
@@ -28,9 +28,17 @@ const engine = webKit ? "webkit" : /Firefox\//.test(navigator.userAgent) ? "fire
 type Engine = typeof engine;
 
 /**
+ * A WebSocket message of a worker waits in Safari, also in version 27.2. It
+ * leaves during the block in the WebKit build of Playwright 1.66 (build 2413).
+ * The two have the same version number, thus the name of the project decides.
+ */
+const webKitSocketWaits = inject("environment") !== "webkit";
+
+/**
  * The engines in which each output operation of a dedicated worker waits
  * for the end of the block (experiment E6). The engine "webkit" includes
- * Safari. Firefox operates a WebSocket and an `XMLHttpRequest` of a worker
+ * Safari. A WebSocket of a worker waits in Safari, but not in the WebKit build
+ * of Playwright. Firefox operates a WebSocket and an `XMLHttpRequest` of a worker
  * through the main thread, but not the storage APIs.
  */
 const WAITS_FOR_MAIN_THREAD : Record<WorkerOutput | "websocket", readonly Engine[]> = {
@@ -40,7 +48,7 @@ const WAITS_FOR_MAIN_THREAD : Record<WorkerOutput | "websocket", readonly Engine
     "cache-put" : ["webkit"],
     "xhr" : ["webkit", "firefox"],
     "sync-xhr" : ["webkit", "firefox"],
-    "websocket" : ["webkit", "firefox"],
+    "websocket" : webKitSocketWaits ? ["webkit", "firefox"] : ["firefox"],
 };
 
 const OUTPUTS : readonly WorkerOutput[] = ["opfs-sync-access", "opfs-writable", "opfs-lookup", "cache-put", "xhr", "sync-xhr"];
