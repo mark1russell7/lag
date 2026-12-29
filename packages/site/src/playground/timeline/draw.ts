@@ -5,7 +5,7 @@
  * takes a few milliseconds, also with thousands of items.
  */
 import { seriesColor, type ThemeColors } from "@mark1russell7/site-pages/react";
-import { readableOn } from "../../theme/colors";
+import { textColorOn } from "../../theme/colors";
 import { formatMs } from "../../lib/format";
 import { itemKey, lowerBound, pressureSources, ROWS, type TimelineItem } from "./items";
 import { DRIFT_WINDOW_SECONDS, type FrameItem, type Rating, type SpanItem, type StateSegment, type TimedValue, type TimelineModel } from "./model";
@@ -45,7 +45,7 @@ export function timelinePalette(theme : ThemeColors) : TimelinePalette {
     const textOn = (fill : string) : string => {
         let color = textColors.get(fill);
         if (color === undefined) {
-            color = readableOn(fill, ["#ffffff", theme.ink, theme.page]);
+            color = textColorOn(fill, ["#ffffff", theme.ink, theme.page]);
             textColors.set(fill, color);
         }
         return color;

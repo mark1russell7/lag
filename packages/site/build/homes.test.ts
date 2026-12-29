@@ -17,6 +17,7 @@ function sourceFiles(folder : string) : string[] {
 const HOME_FUNCTIONS : readonly { readonly name : string; readonly home : string }[] = [
     { name : "isRecord", home : "@mark1russell7/optional/read" },
     { name : "escapeHtml", home : "@mark1russell7/text" },
+    ...["mixColor", "relativeLuminance", "contrastRatio", "readableOn"].map(name => ({ name, home : "@mark1russell7/vex-domains" })),
     ...["extractFrontmatter", "isFrontmatterRequest", "isRawRequest", "mdxFrontmatterPlugin", "collectToc", "rehypeExportToc", "parseFenceMeta", "remarkMermaid", "replaceMermaidFences"]
         .map(name => ({ name, home : "@mark1russell7/site-pages/mdx" })),
 ];
