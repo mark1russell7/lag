@@ -1,4 +1,4 @@
-import { expect } from "vitest";
+import { expect, inject } from "vitest";
 import { recordMeasurement } from "./commands.js";
 import {
     probeServiceWorker,
@@ -28,21 +28,17 @@ const engine = webKit ? "webkit" : /Firefox\//.test(navigator.userAgent) ? "fire
 type Engine = typeof engine;
 
 /**
- * The first WebKit version in which a WebSocket message of a worker leaves
- * during the block. The build 2413 of Playwright 1.66 has it, and Safari 26.6
- * does not. The WebKit of Playwright 1.65 has the same version number, but
- * there the message waits.
+ * A WebSocket message of a worker waits in Safari, also in version 27.2. It
+ * leaves during the block in the WebKit build of Playwright 1.66 (build 2413).
+ * The two have the same version number, thus the name of the project decides.
  */
-const SOCKET_OFF_MAIN_THREAD_WEBKIT = { major : 27, minor : 2 };
-const [webKitMajor, webKitMinor] = (/Version\/(\d+)\.(\d+)/.exec(navigator.userAgent) ?? []).slice(1).map(Number);
-const webKitSocketWaits = (webKitMajor ?? 0) < SOCKET_OFF_MAIN_THREAD_WEBKIT.major
-    || (webKitMajor === SOCKET_OFF_MAIN_THREAD_WEBKIT.major && (webKitMinor ?? 0) < SOCKET_OFF_MAIN_THREAD_WEBKIT.minor);
+const webKitSocketWaits = inject("environment") !== "webkit";
 
 /**
  * The engines in which each output operation of a dedicated worker waits
  * for the end of the block (experiment E6). The engine "webkit" includes
- * Safari. A WebSocket of a worker waits only in WebKit before version 27.2.
- * Firefox operates a WebSocket and an `XMLHttpRequest` of a worker
+ * Safari. A WebSocket of a worker waits in Safari, but not in the WebKit build
+ * of Playwright. Firefox operates a WebSocket and an `XMLHttpRequest` of a worker
  * through the main thread, but not the storage APIs.
  */
 const WAITS_FOR_MAIN_THREAD : Record<WorkerOutput | "websocket", readonly Engine[]> = {
