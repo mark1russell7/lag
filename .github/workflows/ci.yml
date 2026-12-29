@@ -25,7 +25,9 @@ jobs:
   # the conventions, the build, the API report, the typecheck, the unit tests, the coverage of the core, the writing
   # rules (ASD-STE100) and the metric table of the README.
   ci:
-    uses: mark1russell7/template/.github/workflows/reusable-ci.yml@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+    uses: mark1russell7/template/.github/workflows/reusable-ci.yml@9347daa39c940331f40e39677ef6e4fb2546db35 # main
+    secrets:
+      CONVENTIONS_PRIVATE_NAMES: ${{ secrets.CONVENTIONS_PRIVATE_NAMES }}
     with:
       scripts: check:conventions build check:api typecheck test coverage lint:ste readme:metrics:check
       node-versions: '["24"]'
@@ -74,15 +76,15 @@ jobs:
             projects: '["browser (webkit)", "coi (webkit)"]'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@9347daa39c940331f40e39677ef6e4fb2546db35 # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@9347daa39c940331f40e39677ef6e4fb2546db35 # main
       - run: pnpm build
       - name: Install the Playwright browser and its system dependencies
-        uses: mark1russell7/template/.github/actions/setup-playwright@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+        uses: mark1russell7/template/.github/actions/setup-playwright@9347daa39c940331f40e39677ef6e4fb2546db35 # main
         with:
           browsers: ${{ matrix.playwright }}
           command: pnpm exec playwright
@@ -122,12 +124,12 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@9347daa39c940331f40e39677ef6e4fb2546db35 # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@9347daa39c940331f40e39677ef6e4fb2546db35 # main
       - run: pnpm build
       - name: Show the version of Safari
         run: defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString
@@ -245,12 +247,12 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@9347daa39c940331f40e39677ef6e4fb2546db35 # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@9347daa39c940331f40e39677ef6e4fb2546db35 # main
       - run: pnpm build
       - name: Show Xcode and the iOS runtimes
         run: |
@@ -273,17 +275,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@9347daa39c940331f40e39677ef6e4fb2546db35 # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@9347daa39c940331f40e39677ef6e4fb2546db35 # main
       - run: pnpm build
       # The browser tests of the site and the prerender of the site build use Chromium. The shared action
       # installs it from a cache, with a time limit and a second try.
       - name: Install Chromium for the site
-        uses: mark1russell7/template/.github/actions/setup-playwright@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+        uses: mark1russell7/template/.github/actions/setup-playwright@9347daa39c940331f40e39677ef6e4fb2546db35 # main
         with:
           browsers: chromium
           command: pnpm exec playwright
@@ -310,7 +312,7 @@ jobs:
   # The site of the deploy, with no deploy: the build of .github/site.json, the Releases page, the Status page with the
   # roadmap, and the probe in a browser at each width. No browser job runs before it, so its results are the unit tests.
   site-check:
-    uses: mark1russell7/template/.github/workflows/reusable-pages-check.yml@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+    uses: mark1russell7/template/.github/workflows/reusable-pages-check.yml@9347daa39c940331f40e39677ef6e4fb2546db35 # main
     permissions:
       contents: read
 
@@ -322,7 +324,7 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@9347daa39c940331f40e39677ef6e4fb2546db35 # main
         with:
           needs: ${{ toJSON(needs) }}
           allow-skip: build
