@@ -93,18 +93,15 @@ describe("swatchColor", () => {
 });
 
 describe("textColorOn", () => {
-    it("calculates the relative luminance and the contrast ratio of WCAG 2 with the home", () => {
-        expect(Color.fromHex("#ffffff")?.relativeLuminance()).toBeCloseTo(1);
-        expect(Color.fromHex("#000")?.relativeLuminance()).toBe(0);
-        expect(Color.fromHex("red")).toBeUndefined();
-        expect(Color.gray(255).contrast(Color.gray(0))).toBeCloseTo(21);
-        expect(Color.gray(119).contrast(Color.gray(119))).toBeCloseTo(1);
-    });
-
     it("selects the text color with the higher contrast on a fill", () => {
         // White text on the dark red of the light theme, and dark text on the light red of the dark theme
         expect(textColorOn("#c2301f", ["#ffffff", "#151c2e"])).toBe("#ffffff");
         expect(textColorOn("#ff7b6b", ["#ffffff", "#0e1220"])).toBe("#0e1220");
+    });
+
+    it("counts a text that is not a hex color as black", () => {
+        expect(textColorOn("red", ["#111111", "#ffffff"])).toBe("#ffffff");
+        expect(textColorOn("#ffffff", ["#777777", "red"])).toBe("red");
     });
 
     it("gives a candidate as it is written, and black with no candidate", () => {
