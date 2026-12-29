@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run --project browser --project cdp --project bfcache --project coi",
+    "test": "pnpm run test:browser",
     "test:browser": "vitest run --project browser --project cdp --project bfcache --project coi",
     "test:cdp": "vitest run --project cdp",
     "test:bfcache": "vitest run --project bfcache",
