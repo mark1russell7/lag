@@ -27,8 +27,8 @@ importers:
         specifier: ^0.74.12
         version: 0.74.15(@grafana/faro-web-sdk@2.18.0)(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(async-browser-context@0.3.3(@opentelemetry/api@1.10.0)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(page-lifecycle-tracker@0.1.5)(zod@4.6.7)
       '@mark1russell7/cue':
-        specifier: ^7.0.0
-        version: 7.0.0
+        specifier: ^8.0.0
+        version: 8.0.0
       '@mark1russell7/ste-lint':
         specifier: ^0.12.0
         version: 0.12.5
@@ -1172,8 +1172,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/cue@7.0.0':
-    resolution: {integrity: sha512-p2FkMMj4ca/SYSn3Hlu+o+G9U4JAbDdm2gxtktqXiqqky0xAzpvjw22Pqc3KGE/lNait5KkRBCmSbyf9kMUhxw==}
+  '@mark1russell7/cue@8.0.0':
+    resolution: {integrity: sha512-v4bjYlm+zpIL2qCMlvGEwSfW0bMT4hq7xBTXZxeVLpBaXe7WIxb4jXtjMROZbhqyru1/UTu474uio6XzP99mhQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1500,10 +1500,6 @@ packages:
 
   '@mark1russell7/text@0.0.48':
     resolution: {integrity: sha512-8A2/FNmIfL2QEYJOAiwbJMM/TOG45ZLBfMzY9qD2vrAar1BYfxu2AEYtKyIWllHiYP/VLG2FzZwPWJCzVK49Pw==}
-    engines: {node: '>=22.12'}
-
-  '@mark1russell7/text@0.0.51':
-    resolution: {integrity: sha512-++D+iVZhR4wkU7HT3na1UTWOXu67ClrngOQMOq1WIt914ZMqdYHb9JRye0W6bgKvM/qKCtT/fngf2+QdX8tq7A==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.52':
@@ -5565,9 +5561,9 @@ snapshots:
       - pg
       - ws
 
-  '@mark1russell7/cue@7.0.0':
+  '@mark1russell7/cue@8.0.0':
     dependencies:
-      '@mark1russell7/text': 0.0.51
+      '@mark1russell7/text': 0.0.52
 
   '@mark1russell7/files@0.0.13': {}
 
@@ -5723,8 +5719,6 @@ snapshots:
   '@mark1russell7/text@0.0.40': {}
 
   '@mark1russell7/text@0.0.48': {}
-
-  '@mark1russell7/text@0.0.51': {}
 
   '@mark1russell7/text@0.0.52': {}
 
