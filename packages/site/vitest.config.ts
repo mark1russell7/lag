@@ -1,7 +1,7 @@
+import { BROWSER_API } from "@mark1russell7/site-pages/vite";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, mergeConfig } from "vitest/config";
 import viteConfig from "./vite.config";
-import { BROWSER_API } from "./build/free-port";
 
 export default mergeConfig(viteConfig, defineConfig({
     test : {
@@ -25,7 +25,7 @@ export default mergeConfig(viteConfig, defineConfig({
                         enabled : true,
                         headless : true,
                         provider : playwright(),
-                        // Vite takes the first free port from this one up (refer to build/free-port.ts)
+                        // Vite takes the first free port from this one up (refer to BROWSER_API of @mark1russell7/site-pages/vite)
                         api : BROWSER_API,
                         instances : [{ browser : "chromium" }],
                     },

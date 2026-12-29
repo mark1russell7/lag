@@ -10,7 +10,7 @@ import { mimirCommands } from "./commands/mimir.js";
 import { topLevelPageCommands } from "./commands/top-level-page.js";
 import { probeSocketCommands } from "./commands/probe-socket.js";
 import { peerPageCommands } from "./commands/peer-page.js";
-import { BROWSER_API } from "./free-port.js";
+import { BROWSER_API } from "@mark1russell7/site-pages/vite";
 
 type Environment = "chromium" | "firefox" | "webkit" | "chrome" | "safari";
 type Provider = ReturnType<typeof playwright>;
@@ -149,7 +149,7 @@ const CROSS_ORIGIN_ISOLATION = {
         };
     }
 
-    // Each browser project takes the first free port from one start port up (refer to free-port.ts).
+    // Each browser project takes the first free port from one start port up (refer to BROWSER_API of @mark1russell7/site-pages/vite).
     export default defineConfig({
         optimizeDeps : {
             // Pre-bundle every dependency that a test imports, so that Vite does
