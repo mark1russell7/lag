@@ -60,15 +60,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@9347daa39c940331f40e39677ef6e4fb2546db35 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@9347daa39c940331f40e39677ef6e4fb2546db35 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
       - run: pnpm build
       - name: Install the Playwright browser and its system dependencies
-        uses: mark1russell7/template/.github/actions/setup-playwright@9347daa39c940331f40e39677ef6e4fb2546db35 # main
+        uses: mark1russell7/template/.github/actions/setup-playwright@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
         with:
           browsers: ${{ matrix.playwright }}
           command: pnpm --filter @lag/integration-tests exec playwright
@@ -95,12 +95,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@9347daa39c940331f40e39677ef6e4fb2546db35 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@9347daa39c940331f40e39677ef6e4fb2546db35 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
       - run: pnpm build
       - name: Enable safaridriver
         run: sudo safaridriver --enable
@@ -132,12 +132,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@9347daa39c940331f40e39677ef6e4fb2546db35 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@9347daa39c940331f40e39677ef6e4fb2546db35 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
       - run: pnpm build
       # Without a simulator, the iOS tests fail, and the exit code of their step goes to the run of the site
       - name: Boot an iPhone simulator
@@ -165,7 +165,7 @@ jobs:
     # a job with always() asks for a runner, and the next run waits behind it (conventions, gate-after-cancel).
     needs: [browser, safari, ios]
     if: ${{ !cancelled() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
-    uses: mark1russell7/template/.github/workflows/reusable-pages.yml@9347daa39c940331f40e39677ef6e4fb2546db35 # main
+    uses: mark1russell7/template/.github/workflows/reusable-pages.yml@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
     permissions:
       contents: read
       # The build reads the mutation runs. site-pages reads the pull requests, the issues and their checks.
