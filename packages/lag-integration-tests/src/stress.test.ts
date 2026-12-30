@@ -37,7 +37,19 @@ type StressContext = {
     worker : LagWorker;
 };
 
-function makeContext(serviceName : string) : StressContext {
+/**
+ * The limit for the end of a context, in milliseconds.
+ * No collector listens in this test, so the last export waits for its retries.
+ * One run on the iOS simulator needed 60 seconds.
+ */
+const TEARDOWN_LIMIT_MS = 120_000;
+
+/**
+ * This function starts the monitors for one test.
+ * The runner stops them after the test, also after a test that passed its time limit.
+ * Thus a slow end does not use the time of the test, and the next test starts with no context.
+ */
+function makeContext(test : TestContext, serviceName : string) : StressContext {
     const otel = init({
         serviceName,
         serviceInstanceId : createInstanceId(),
@@ -61,7 +73,9 @@ function makeContext(serviceName : string) : StressContext {
     }));
     otel.onBeforeFlush((cause) => handles.flush(cause.event));
 
-    return { otel, handles, tee, worker };
+    const context : StressContext = { otel, handles, tee, worker };
+    test.onTestFinished(() => teardown(context), TEARDOWN_LIMIT_MS);
+    return context;
 }
 
 async function teardown(ctx : StressContext) : Promise<void> {
@@ -169,124 +183,100 @@ function skipIfThrottled(test : TestContext, result : ProfileResult, tee : TeeMe
 
 describe("Lag Monitor Stress Tests", () => {
     it("light load profile completes and reports few events", async (test) => {
-        const ctx = makeContext(`${SERVICE_NAME}-light`);
-        try {
-            const result = await runProfile(lightLoad(PROFILE_DURATION_MS, 11));
-            await logResult("light", result, ctx.tee);
-            skipIfThrottled(test, result, ctx.tee);
-            expect(result.eventCount).toBeGreaterThan(0);
-            expect(result.totalLagMs).toBeGreaterThan(0);
-            // Light load should accumulate < 25% of wall time as lag
-            expect(result.totalLagMs).toBeLessThan(PROFILE_DURATION_MS * 0.25);
-            // ~10 DriftLag samples per second. The spikes are 30 ms or less, approximately two each
-            // second, thus most windows have no lag. A shared machine can stop the page for longer
-            // (a CI runner stopped it for 490 ms one time), thus the test examines the 95th percentile.
-            const drift = [...ctx.tee.values("lag.drift.delay")].sort((a, b) => a - b);
-            expect(drift.length).toBeGreaterThan(50);
-            expect(drift[Math.floor(0.95 * (drift.length - 1))]).toBeLessThan(75);
-        } finally {
-            await teardown(ctx);
-        }
+        const ctx = makeContext(test, `${SERVICE_NAME}-light`);
+        const result = await runProfile(lightLoad(PROFILE_DURATION_MS, 11));
+        await logResult("light", result, ctx.tee);
+        skipIfThrottled(test, result, ctx.tee);
+        expect(result.eventCount).toBeGreaterThan(0);
+        expect(result.totalLagMs).toBeGreaterThan(0);
+        // Light load should accumulate < 25% of wall time as lag
+        expect(result.totalLagMs).toBeLessThan(PROFILE_DURATION_MS * 0.25);
+        // ~10 DriftLag samples per second. The spikes are 30 ms or less, approximately two each
+        // second, thus most windows have no lag. A shared machine can stop the page for longer
+        // (a CI runner stopped it for 490 ms one time), thus the test examines the 95th percentile.
+        const drift = [...ctx.tee.values("lag.drift.delay")].sort((a, b) => a - b);
+        expect(drift.length).toBeGreaterThan(50);
+        expect(drift[Math.floor(0.95 * (drift.length - 1))]).toBeLessThan(75);
     }, 60_000);
 
     it("moderate load profile triggers measurable lag", async (test) => {
-        const ctx = makeContext(`${SERVICE_NAME}-moderate`);
-        try {
-            const result = await runProfile(moderateLoad(PROFILE_DURATION_MS, 22));
-            await logResult("moderate", result, ctx.tee);
-            skipIfThrottled(test, result, ctx.tee);
-            expect(result.eventCount).toBeGreaterThan(10);
-            // Moderate covers cpu, macrotask, layout, loaf — at least 3 of 4
-            expect(Object.keys(result.eventsByName).length).toBeGreaterThanOrEqual(3);
-            expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(20);
-        } finally {
-            await teardown(ctx);
-        }
+        const ctx = makeContext(test, `${SERVICE_NAME}-moderate`);
+        const result = await runProfile(moderateLoad(PROFILE_DURATION_MS, 22));
+        await logResult("moderate", result, ctx.tee);
+        skipIfThrottled(test, result, ctx.tee);
+        expect(result.eventCount).toBeGreaterThan(10);
+        // Moderate covers cpu, macrotask, layout, loaf — at least 3 of 4
+        expect(Object.keys(result.eventsByName).length).toBeGreaterThanOrEqual(3);
+        expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(20);
     }, 60_000);
 
     it("heavy load profile drives the system hard", async (test) => {
-        const ctx = makeContext(`${SERVICE_NAME}-heavy`);
-        try {
-            const result = await runProfile(heavyLoad(PROFILE_DURATION_MS, 33));
-            await logResult("heavy", result, ctx.tee);
-            skipIfThrottled(test, result, ctx.tee);
-            expect(result.eventCount).toBeGreaterThan(5);
-            // Heavy load should consume substantial wall-time as lag
-            expect(result.totalLagMs).toBeGreaterThan(PROFILE_DURATION_MS * 0.3);
-            // Blocks of 20-300ms (and power-law spikes) must show up in both views
-            expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(100);
-            expect(ctx.tee.max("lag.worker.main_block")).toBeGreaterThan(50);
-        } finally {
-            await teardown(ctx);
-        }
+        const ctx = makeContext(test, `${SERVICE_NAME}-heavy`);
+        const result = await runProfile(heavyLoad(PROFILE_DURATION_MS, 33));
+        await logResult("heavy", result, ctx.tee);
+        skipIfThrottled(test, result, ctx.tee);
+        expect(result.eventCount).toBeGreaterThan(5);
+        // Heavy load should consume substantial wall-time as lag
+        expect(result.totalLagMs).toBeGreaterThan(PROFILE_DURATION_MS * 0.3);
+        // Blocks of 20-300ms (and power-law spikes) must show up in both views
+        expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(100);
+        expect(ctx.tee.max("lag.worker.main_block")).toBeGreaterThan(50);
     }, 60_000);
 
     it("bursty load produces both small and huge events (bimodal)", async (test) => {
-        const ctx = makeContext(`${SERVICE_NAME}-bursty`);
-        try {
-            const events : number[] = [];
-            const opts = burstyLoad(PROFILE_DURATION_MS, 44);
-            opts.onEvent = (e) => events.push(e.durationMs);
-            const result = await runProfile(opts);
-            await logResult("bursty", result, ctx.tee);
-            skipIfThrottled(test, result, ctx.tee);
+        const ctx = makeContext(test, `${SERVICE_NAME}-bursty`);
+        const events : number[] = [];
+        const opts = burstyLoad(PROFILE_DURATION_MS, 44);
+        opts.onEvent = (e) => events.push(e.durationMs);
+        const result = await runProfile(opts);
+        await logResult("bursty", result, ctx.tee);
+        skipIfThrottled(test, result, ctx.tee);
 
-            const smalls = events.filter((d) => d < 30).length;
-            const larges = events.filter((d) => d > 100).length;
-            console.log(`bursty smalls=${smalls} larges=${larges}`);
-            expect(smalls).toBeGreaterThan(0);
-            // Larges may not appear in a 10s window with 5% probability — check loosely
-            expect(result.eventCount).toBeGreaterThan(20);
-            if (larges > 0) {
-                // A ≥200ms block lands in DriftLag's 100ms windows
-                expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(100);
-            }
-        } finally {
-            await teardown(ctx);
+        const smalls = events.filter((d) => d < 30).length;
+        const larges = events.filter((d) => d > 100).length;
+        console.log(`bursty smalls=${smalls} larges=${larges}`);
+        expect(smalls).toBeGreaterThan(0);
+        // Larges may not appear in a 10s window with 5% probability — check loosely
+        expect(result.eventCount).toBeGreaterThan(20);
+        if (larges > 0) {
+            // A ≥200ms block lands in DriftLag's 100ms windows
+            expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(100);
         }
     }, 60_000);
 
     it("evolutionary load drifts upward over time", async (test) => {
-        const ctx = makeContext(`${SERVICE_NAME}-evolutionary`);
-        try {
-            const events : Array<{ elapsedMs : number; durationMs : number }> = [];
-            const opts = evolutionaryLoad(PROFILE_DURATION_MS, 55);
-            opts.onEvent = (e) => events.push({ elapsedMs : e.elapsedMs, durationMs : e.durationMs });
-            const result = await runProfile(opts);
-            await logResult("evolutionary", result, ctx.tee);
-            skipIfThrottled(test, result, ctx.tee);
+        const ctx = makeContext(test, `${SERVICE_NAME}-evolutionary`);
+        const events : Array<{ elapsedMs : number; durationMs : number }> = [];
+        const opts = evolutionaryLoad(PROFILE_DURATION_MS, 55);
+        opts.onEvent = (e) => events.push({ elapsedMs : e.elapsedMs, durationMs : e.durationMs });
+        const result = await runProfile(opts);
+        await logResult("evolutionary", result, ctx.tee);
+        skipIfThrottled(test, result, ctx.tee);
 
-            expect(events.length).toBeGreaterThan(5);
-            const half = Math.floor(events.length / 2);
-            const firstHalf = events.slice(0, half);
-            const secondHalf = events.slice(half);
-            const avg1 = firstHalf.reduce((s, e) => s + e.durationMs, 0) / firstHalf.length;
-            const avg2 = secondHalf.reduce((s, e) => s + e.durationMs, 0) / secondHalf.length;
-            console.log(`evolutionary first-half avg=${avg1.toFixed(1)} second-half avg=${avg2.toFixed(1)}`);
-            // Random walk: not guaranteed to drift up, but the distributions of
-            // first and second halves should differ noticeably
-            expect(Math.abs(avg2 - avg1)).toBeGreaterThan(1);
-        } finally {
-            await teardown(ctx);
-        }
+        expect(events.length).toBeGreaterThan(5);
+        const half = Math.floor(events.length / 2);
+        const firstHalf = events.slice(0, half);
+        const secondHalf = events.slice(half);
+        const avg1 = firstHalf.reduce((s, e) => s + e.durationMs, 0) / firstHalf.length;
+        const avg2 = secondHalf.reduce((s, e) => s + e.durationMs, 0) / secondHalf.length;
+        console.log(`evolutionary first-half avg=${avg1.toFixed(1)} second-half avg=${avg2.toFixed(1)}`);
+        // Random walk: not guaranteed to drift up, but the distributions of
+        // first and second halves should differ noticeably
+        expect(Math.abs(avg2 - avg1)).toBeGreaterThan(1);
     }, 60_000);
 
     it("kitchen sink profile exercises all generators", async (test) => {
-        const ctx = makeContext(`${SERVICE_NAME}-kitchen`);
-        try {
-            const result = await runProfile(kitchenSink(PROFILE_DURATION_MS, 66));
-            await logResult("kitchen-sink", result, ctx.tee);
-            skipIfThrottled(test, result, ctx.tee);
+        const ctx = makeContext(test, `${SERVICE_NAME}-kitchen`);
+        const result = await runProfile(kitchenSink(PROFILE_DURATION_MS, 66));
+        await logResult("kitchen-sink", result, ctx.tee);
+        skipIfThrottled(test, result, ctx.tee);
 
-            // The seeded sequence reaches more of the 8 spec types when more events fit in the time:
-            // 6 or more types from 40 events. Safari 26 made 28 events in 10 s (5 types).
-            const types = Object.keys(result.eventsByName).length;
-            expect(types).toBeGreaterThanOrEqual(result.eventCount >= 40 ? 6 : 5);
-            expect(result.eventCount).toBeGreaterThan(20);
-            expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(30);
-        } finally {
-            await teardown(ctx);
-        }
+        // The seeded sequence reaches more of the 8 spec types when more events fit in the time:
+        // 6 or more types from 40 events. Safari 26 made 28 events in 10 s (5 types).
+        const types = Object.keys(result.eventsByName).length;
+        expect(types).toBeGreaterThanOrEqual(result.eventCount >= 40 ? 6 : 5);
+        expect(result.eventCount).toBeGreaterThan(20);
+        expect(ctx.tee.max("lag.drift.delay")).toBeGreaterThan(30);
     }, 60_000);
 
     it("exports the heavy profile to Mimir", async (ctx) => {
