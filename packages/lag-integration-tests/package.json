@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@mark1russell7/grafana-infra": "github:mark1russell7/grafana-infra#ae23ab1937c51f68109bdd69a0f0e99598da4082",
-    "@mark1russell7/site-pages": "^0.14.0",
+    "@mark1russell7/site-pages": "^0.14.2",
     "@types/node": "^26.0.0",
     "@vitest/browser": "^5.0.0",
     "@vitest/browser-playwright": "^5.0.0",

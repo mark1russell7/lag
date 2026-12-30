@@ -1,15 +1,16 @@
 import { ThemeToggle } from "@mark1russell7/site-pages/react";
 import { classNames } from "@mark1russell7/text/class-names";
 import { useEffect, useId, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import { BrandMark } from "./BrandMark";
 import { useSections } from "./SectionsContext";
 import { SITE_NAME } from "./site";
 import styles from "./SiteHeader.module.css";
 
-/** The site header: the name, the main navigation (from the section list) and the theme button. */
+/** The site header. The shared site bar (`site-bar` in `.github/site.json`) has the link to the home. The header has the name, the main navigation (from the section list) and the theme button. */
 export function SiteHeader() {
-    const sections = useSections();
+    // The site bar has the link to the home
+    const sections = useSections().filter(section => section.path !== "/");
     const [open, setOpen] = useState(false);
     const listId = useId();
     const { pathname } = useLocation();
@@ -19,10 +20,10 @@ export function SiteHeader() {
     return (
         <header className={styles["header"]}>
             <div className={styles["inner"]}>
-                <Link to="/" className={styles["brand"]}>
+                <span className={styles["brand"]}>
                     <BrandMark />
                     <span>{SITE_NAME}</span>
-                </Link>
+                </span>
                 <nav className={styles["nav"]} aria-label="Main">
                     <button
                         type="button"
@@ -36,7 +37,7 @@ export function SiteHeader() {
                     <ul id={listId} className={styles["list"]} data-open={open ? "true" : undefined}>
                         {sections.map(section => (
                             <li key={section.id}>
-                                <NavLink to={section.path} end={section.path === "/"} className={classNames(styles["link"])}>
+                                <NavLink to={section.path} className={classNames(styles["link"])}>
                                     {section.label}
                                 </NavLink>
                             </li>
