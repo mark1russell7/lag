@@ -38,12 +38,12 @@ jobs:
         repeat: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@638388e7584fef9d643a876bc618c4c6cea918f3 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@638388e7584fef9d643a876bc618c4c6cea918f3 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
       - run: pnpm build
       - name: Enable safaridriver
         run: sudo safaridriver --enable
