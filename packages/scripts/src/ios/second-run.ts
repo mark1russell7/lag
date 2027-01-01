@@ -1,4 +1,4 @@
-import { OPEN_RESULT_PREFIX, sessionLossRetry } from "../results/session-loss.js";
+import { OPEN_RESULT_PREFIX, sessionLossRetry, sessionOpened } from "../results/session-loss.js";
 import { SAFARI } from "./simulator.js";
 
 /** The end of one run of the tests: its exit code and its output. */
@@ -43,7 +43,7 @@ export async function testIos(host : TestHost) : Promise<number> {
             if (run.status !== 0) {
                 host.print(`::error title=iOS tests::${retry ? `The tests had ${number} runs, and the WebDriver session ${fault === "open" ? "did not open" : "was lost"} in the last run.` : reason}`);
             }
-            const opened = run.status === 0 || fault !== "open";
+            const opened = sessionOpened(run.status, run.output);
             host.print(`${OPEN_RESULT_PREFIX} runs=${number} opened=${opened ? "yes" : "no"}`);
             return run.status;
         }

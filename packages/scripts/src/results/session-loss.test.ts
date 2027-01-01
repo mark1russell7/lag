@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { OPEN_FAILURE_OUTPUT } from "./session-loss-fixtures.js";
-import { LOSS_RUNS, OPEN_RUNS, sessionFault, sessionLossRetry } from "./session-loss.js";
+import { LOSS_RUNS, OPEN_RUNS, sessionFault, sessionLossRetry, sessionOpened } from "./session-loss.js";
 
 describe("sessionLossRetry", () => {
     it("operates the tests a second time after a lost session without a failed test, also with the colors of Vitest", () => {
@@ -21,6 +21,22 @@ describe("sessionLossRetry", () => {
 
     it("does not operate the tests again for another failure", () => {
         expect(sessionLossRetry("Error: Cannot find module 'vitest'\n").retry).toBe(false);
+    });
+});
+
+describe("sessionOpened", () => {
+    it("is true for a run that passed, a lost session, and a failure with a test that operated", () => {
+        expect(sessionOpened(0, "")).toBe(true);
+        expect(sessionOpened(1, "invalid session id")).toBe(true);
+        expect(sessionOpened(1, " FAIL  src/a.test.ts > a")).toBe(true);
+        // All the tests passed, and an error outside a test failed the run
+        expect(sessionOpened(1, "      Tests  35 passed (35)\n     Errors  1 error")).toBe(true);
+    });
+
+    it("is false for an open failure and for a failure with no test", () => {
+        expect(sessionOpened(1, OPEN_FAILURE_OUTPUT)).toBe(false);
+        expect(sessionOpened(1, "Error: Cannot find module 'vitest'")).toBe(false);
+        expect(sessionOpened(1, "      Tests  no tests\n     Errors  1 error")).toBe(false);
     });
 });
 

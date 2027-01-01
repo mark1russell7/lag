@@ -1,6 +1,9 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { OPEN_FAILURE_OUTPUT } from "./session-loss-fixtures.js";
-import { countIosAttempts, isWrongRecord, needsIssue, readIosLog, renderIosCount, type IosAttempt } from "./ios-count.js";
+import { countIosAttempts, IOS_JOB, IOS_WORKFLOWS, isWrongRecord, listIosRuns, needsIssue, readIosLog, renderIosCount, type GitHubReply, type IosAttempt } from "./ios-count.js";
 
 const OFF_TEST = "src/offscreen-frame.test.ts > A frame off the screen > without the frame viewport, DriftLag finds the throttled timers of WebKit and records no window of them";
 
@@ -60,6 +63,61 @@ describe("the session of a try", () => {
         const lost = countIosAttempts([attempt("iOS session: runs=3 opened=no", "success"), attempt(OPEN_FAILURE_OUTPUT, "success")]);
         expect(lost).toMatchObject({ retriedAttempts : 1, notOpenedAttempts : 2 });
         expect(needsIssue(lost)).toBe(true);
+    });
+});
+
+describe("the open rate", () => {
+    const opened = attempt("iOS session: runs=2 opened=yes", "success");
+    const notOpened = attempt("iOS session: runs=3 opened=no");
+
+    it("is the share of the attempts that opened a session, with the new runs", () => {
+        const count = countIosAttempts([opened, opened, notOpened]);
+        expect(count).toMatchObject({ openedAttempts : 2, notOpenedAttempts : 1 });
+        expect(renderIosCount(count, 7)).toContain("opened in 2 of 3 attempts (66 percent)");
+    });
+
+    it("counts an attempt with no session line as not opened, and tells the number of them", () => {
+        const text = renderIosCount(countIosAttempts([opened, attempt("", "failure")]), 7);
+        expect(text).toContain("opened in 1 of 2 attempts (50 percent)");
+        expect(text).toContain("1 attempts have no session line");
+    });
+
+    it("shows no rate for a week with no attempt", () => {
+        expect(renderIosCount(countIosAttempts([]), 7)).not.toContain("Open rate");
+    });
+});
+
+describe("listIosRuns", () => {
+    const reply = (status : number, ids : readonly number[] = []) : GitHubReply => ({
+        ok : status === 200,
+        status,
+        json : async () => ({ workflow_runs : ids.map(id => ({ id, run_attempt : 1 })) }),
+    });
+    const range = (from : number, length : number) : number[] => Array.from({ length }, (_, index) => from + index);
+
+    it("reads the runs of each workflow, page after page", async () => {
+        const runs = await listIosRuns(async (url) => {
+            if (url.includes("/ios.yml/")) return reply(200, [1]);
+            return url.endsWith("&page=1") ? reply(200, range(100, 100)) : reply(200, [200]);
+        }, "2026-12-25");
+        expect(runs.map(run => run.id)).toEqual([1, ...range(100, 100), 200]);
+    });
+
+    it("skips a workflow that GitHub does not know, but not both", async () => {
+        const runs = await listIosRuns(async url => (url.includes("/ios.yml/") ? reply(404) : reply(200, [7])), "2026-12-25");
+        expect(runs.map(run => run.id)).toEqual([7]);
+        await expect(listIosRuns(async () => reply(404), "2026-12-25")).rejects.toThrow("none of the workflows");
+    });
+
+    it("gives an error for each other failure", async () => {
+        await expect(listIosRuns(async () => reply(403), "2026-12-25")).rejects.toThrow("GitHub gave 403");
+    });
+
+    it("reads each workflow file that holds the job", () => {
+        const folder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../.github/workflows");
+        const holders = readdirSync(folder).filter(file => readFileSync(path.join(folder, file), "utf8").includes(`name: ${IOS_JOB}\n`));
+        expect(holders).not.toEqual([]);
+        expect(IOS_WORKFLOWS).toEqual(expect.arrayContaining(holders));
     });
 });
 

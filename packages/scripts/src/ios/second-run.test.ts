@@ -77,6 +77,7 @@ describe("testIos", () => {
 const NOT_OPENED : TestRun = { status : 1, output : OPEN_FAILURE_OUTPUT };
 const NOT_OPENED_AND_FAILED : TestRun = { status : 1, output : `${OPEN_FAILURE_OUTPUT}\n FAIL  src/a.test.ts > a\n` };
 const OTHER : TestRun = { status : 1, output : "Error: Cannot find module 'vitest'\n" };
+const FAILED : TestRun = { status : 1, output : "\u001b[31m FAIL \u001b[39m src/a.test.ts > a\n      Tests  1 failed | 34 passed (35)\n" };
 
 describe("the runs after a fault of the session", () => {
     const scenarios : ReadonlyArray<readonly [name : string, runs : readonly TestRun[], expectedRuns : number, status : number, opened : "yes" | "no"]> = [
@@ -89,7 +90,8 @@ describe("the runs after a fault of the session", () => {
         ["a lost session in each run", [LOST, LOST], 2, 1, "yes"],
         ["a lost session with a failed test", [LOST_AND_FAILED, PASSED], 1, 1, "yes"],
         ["an open failure with a failed test", [NOT_OPENED_AND_FAILED, PASSED], 1, 1, "no"],
-        ["another failure", [OTHER, PASSED], 1, 1, "yes"],
+        ["a failure before Safari starts", [OTHER, PASSED], 1, 1, "no"],
+        ["a failed test", [FAILED, PASSED], 1, 1, "yes"],
     ];
     for (const [name, runs, expectedRuns, status, opened] of scenarios) {
         it(`gives ${expectedRuns} runs for ${name}, and tells it in the last line`, async () => {
