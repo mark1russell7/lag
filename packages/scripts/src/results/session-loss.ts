@@ -15,6 +15,9 @@ const SESSION_OPEN_FAILURE : RegExp = /Could not create a session|session timed 
 /** A failed test in the summary of Vitest, or in the list of failed tests. */
 const FAILED_TEST = /^ *FAIL |^ *Tests +\d+ failed/m;
 
+/** A test that operated, in the summary of Vitest or in the list of failed tests. Without a test, Vitest writes "no tests". */
+const TEST_RESULT = /^ *FAIL |^ *Tests +\d+ /m;
+
 /** The number of runs of the tests after a lost session, with the first run: one more run is permitted. */
 export const LOSS_RUNS = 2;
 
@@ -38,6 +41,17 @@ export function sessionFault(output : string) : SessionFault {
     if (plain.match(SESSION_OPEN_FAILURE) !== null) return "open";
     if (plain.match(SESSION_LOSS) !== null) return "lost";
     return "none";
+}
+
+/**
+ * This function tells if a WebDriver session opened in a run of the tests. A run that passed had a session, and a
+ * lost session was open before. For each other failure, the output must show a test that operated: an error in the
+ * configuration stops Vitest before it starts Safari.
+ */
+export function sessionOpened(status : number, output : string) : boolean {
+    if (status === 0) return true;
+    const fault = sessionFault(output);
+    return fault === "lost" || (fault === "none" && TEST_RESULT.test(plainText(output)));
 }
 
 /** The decision for a failed run of the tests. */

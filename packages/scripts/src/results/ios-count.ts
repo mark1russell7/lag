@@ -167,8 +167,10 @@ export function renderIosCount(count : IosCount, days : number) : string {
         `The job \`${IOS_JOB}\` had ${count.attempts} finished attempts in the last ${days} days. ${count.failedAttempts} failed. ${count.unread} logs were not read.`,
         "",
     ];
-    const sessions = count.openedAttempts + count.notOpenedAttempts;
-    if (sessions > 0) lines.push(`Open rate: a WebDriver session opened in ${count.openedAttempts} of ${sessions} attempts (${Math.floor((100 * count.openedAttempts) / sessions)} percent), with the new runs.`, "");
+    if (count.attempts > 0) {
+        const noLine = count.attempts - count.openedAttempts - count.notOpenedAttempts;
+        lines.push(`Open rate: a WebDriver session opened in ${count.openedAttempts} of ${count.attempts} attempts (${Math.floor((100 * count.openedAttempts) / count.attempts)} percent), with the new runs. ${noLine} attempts have no session line in the log: the job ended before the tests, and the rate counts them as not opened.`, "");
+    }
     lines.push(`Session: ${count.retriedAttempts} attempts needed more than one run of the tests, and in ${count.notOpenedAttempts} no WebDriver session opened. ${count.attempts - count.retriedAttempts} of ${count.attempts} attempts operated at the first run.`, "");
     if (count.byTest.length > 0) {
         lines.push("| Test | Attempts |", "| --- | ---: |");

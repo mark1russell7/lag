@@ -35,7 +35,7 @@ describe.skipIf(process.platform === "win32")("test-ios.sh", () => {
 
     it("gives the exit code of a failure that is not a fault of the session, after one run", () => {
         const { status, out } = runScript("Error: Cannot find module", 3);
-        expect(out).toContain(`${OPEN_RESULT_PREFIX} runs=1 opened=yes`);
+        expect(out).toContain(`${OPEN_RESULT_PREFIX} runs=1 opened=no`);
         expect(status).toBe(3);
     }, 30_000);
 });

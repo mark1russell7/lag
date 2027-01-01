@@ -76,10 +76,14 @@ describe("the open rate", () => {
         expect(renderIosCount(count, 7)).toContain("opened in 2 of 3 attempts (66 percent)");
     });
 
-    it("does not count an attempt with no session line, and shows no rate without one", () => {
-        const silent = attempt("", "failure");
-        expect(renderIosCount(countIosAttempts([opened, silent]), 7)).toContain("opened in 1 of 1 attempts (100 percent)");
-        expect(renderIosCount(countIosAttempts([silent]), 7)).not.toContain("Open rate");
+    it("counts an attempt with no session line as not opened, and tells the number of them", () => {
+        const text = renderIosCount(countIosAttempts([opened, attempt("", "failure")]), 7);
+        expect(text).toContain("opened in 1 of 2 attempts (50 percent)");
+        expect(text).toContain("1 attempts have no session line");
+    });
+
+    it("shows no rate for a week with no attempt", () => {
+        expect(renderIosCount(countIosAttempts([]), 7)).not.toContain("Open rate");
     });
 });
 
