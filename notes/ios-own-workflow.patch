@@ -1,0 +1,200 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 602bfc0..97675ad 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -235,40 +235,6 @@ jobs:
+             echo "$message"
+           } >> "$GITHUB_STEP_SUMMARY"
+ 
+-  # Safari on iOS in the iOS Simulator of a macOS runner, through safaridriver. The job reports,
+-  # but it does not block: a simulator has the CPU and the power of the Mac, not of a phone, and
+-  # its first page can take more than 60 s to open. It failed in 15 of 30 runs from 2026-12-04 to 2026-12-12.
+-  # release.yml calls this file, so with no continue-on-error a failure of this job stops each release. The
+-  # option advisory of the rule job-fails (package.json) keeps the key until a day, with its reason.
+-  ios:
+-    name: Browser tests (Safari on iOS, simulator)
+-    runs-on: macos-latest
+-    timeout-minutes: 45
+-    continue-on-error: true
+-    steps:
+-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+-      - uses: mark1russell7/template/.github/actions/setup-pnpm@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
+-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+-        with:
+-          node-version: 24
+-          cache: pnpm
+-      - uses: mark1russell7/template/.github/actions/pnpm-install@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
+-      - run: pnpm build
+-      - name: Show Xcode and the iOS runtimes
+-        run: |
+-          xcodebuild -version
+-          xcrun simctl list runtimes | grep iOS
+-      - name: Boot an iPhone simulator
+-        run: .github/scripts/boot-ios-simulator.sh
+-      # safaridriver needs a one-time permission for remote automation
+-      - name: Enable safaridriver
+-        run: sudo safaridriver --enable
+-      # Safari in the simulator sometimes closes its WebDriver session in the middle of a file. Then the
+-      # script operates the tests a second time, with a warning, but only if no test failed
+-      - name: Browser tests in Safari on iOS
+-        working-directory: packages/lag-integration-tests
+-        run: ../../.github/scripts/test-ios.sh
+-
+   site:
+     name: Site typecheck, tests, build
+     runs-on: ubuntu-latest
+@@ -319,7 +285,7 @@ jobs:
+   ci-ok:
+     name: CI OK
+     if: ${{ !cancelled() }}
+-    needs: [ci, build, browser, safari, ios, site, site-check]
++    needs: [ci, build, browser, safari, site, site-check]
+     runs-on: ubuntu-latest
+     timeout-minutes: 10
+     permissions: {}
+diff --git a/.github/workflows/ios-count.yml b/.github/workflows/ios-count.yml
+index c376efe..8973675 100644
+--- a/.github/workflows/ios-count.yml
++++ b/.github/workflows/ios-count.yml
+@@ -1,6 +1,6 @@
+ name: iOS count
+ 
+-# The iOS simulator job of CI does not block by its own workflow, so its failures need one place that a person reads.
++# The iOS simulator job (ios.yml) does not stop a merge or a release, so its failures need one place that a person reads.
+ # Each week this workflow counts them by test name, with each lag value of a frame off the screen, and opens an issue.
+ 
+ on:
+diff --git a/.github/workflows/ios.yml b/.github/workflows/ios.yml
+new file mode 100644
+index 0000000..43172c1
+--- /dev/null
++++ b/.github/workflows/ios.yml
+@@ -0,0 +1,54 @@
++name: iOS
++
++# Safari on iOS in the iOS Simulator of a macOS runner, through safaridriver. A failure fails this workflow, so it
++# shows on the commit and on the pull request. It does not stop a merge or a release: the ruleset of main does not
++# name this job, and release.yml calls ci.yml, which does not hold it.
++# The reason: a simulator cannot always open its WebDriver session. In the week to 2026-12-28, a session opened in
++# 63 of 82 attempts. ios-count.yml counts the attempts of this job each week.
++
++on:
++  push:
++    branches: [main]
++  pull_request:
++  # A person starts a run on a branch with no pull request: gh workflow run ios.yml --ref <branch>
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++concurrency:
++  group: ${{ github.workflow }}-${{ (github.event_name == 'pull_request' || github.event_name == 'push') && github.ref || github.sha }}
++  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
++
++defaults:
++  run:
++    shell: bash
++
++jobs:
++  ios:
++    name: Browser tests (Safari on iOS, simulator)
++    runs-on: macos-latest
++    timeout-minutes: 45
++    steps:
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
++      - uses: mark1russell7/template/.github/actions/setup-pnpm@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
++      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
++        with:
++          node-version: 24
++          cache: pnpm
++      - uses: mark1russell7/template/.github/actions/pnpm-install@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
++      - run: pnpm build
++      - name: Show Xcode and the iOS runtimes
++        run: |
++          xcodebuild -version
++          xcrun simctl list runtimes | grep iOS
++      - name: Boot an iPhone simulator
++        run: .github/scripts/boot-ios-simulator.sh
++      # safaridriver needs a one-time permission for remote automation
++      - name: Enable safaridriver
++        run: sudo safaridriver --enable
++      # Safari in the simulator sometimes closes its WebDriver session in the middle of a file. Then the
++      # script operates the tests a second time, with a warning, but only if no test failed
++      - name: Browser tests in Safari on iOS
++        working-directory: packages/lag-integration-tests
++        run: ../../.github/scripts/test-ios.sh
+diff --git a/.github/workflows/pages.yml b/.github/workflows/pages.yml
+index df13531..393e307 100644
+--- a/.github/workflows/pages.yml
++++ b/.github/workflows/pages.yml
+@@ -122,7 +122,7 @@ jobs:
+           path: reports/
+           if-no-files-found: ignore
+ 
+-  # Safari on iOS in the iOS Simulator of its own macOS runner, as in ci.yml
++  # Safari on iOS in the iOS Simulator of its own macOS runner, as in ios.yml
+   ios:
+     name: Results, browser tests (Safari on iOS, simulator)
+     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+diff --git a/README.md b/README.md
+index 1f1272f..1bf184d 100644
+--- a/README.md
++++ b/README.md
+@@ -204,7 +204,7 @@ To show the test results on the site, do these steps:
+ 
+ To include the soak test, the E2E tests, Safari or Safari on iOS (on macOS), add `--soak`, `--e2e`, `--safari` or `--ios` to `pnpm results`. The browser tests operate one project at a time, as in CI. To operate only some projects, add `--projects=<names>`, for example `--projects="browser (firefox),coi (firefox)"`.
+ 
+-GitHub Actions starts the build, the unit tests, the coverage, the browser tests and the site checks for each push and pull request (`ci.yml`). `e2e.yml` and `mutation.yml` start each week. You can also start them manually. `release.yml` publishes `@mark1russell7/lag` to npm when a new version in `packages/lag/package.json` is merged to `main`. `RELEASING.md` tells the procedure.
++GitHub Actions starts the build, the unit tests, the coverage, the browser tests and the site checks for each push and pull request (`ci.yml`). `ios.yml` starts the tests in Safari on iOS, and its failure does not stop a merge. `e2e.yml` and `mutation.yml` start each week. You can also start them manually. `release.yml` publishes `@mark1russell7/lag` to npm when a new version in `packages/lag/package.json` is merged to `main`. `RELEASING.md` tells the procedure.
+ 
+ ## AI-assisted text
+ 
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+index e3ed719..070a2c1 100644
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -10,7 +10,7 @@ This file is the plan of the lag repository. The Status page of the site reads i
+ | L4 | The metric names follow the OpenTelemetry naming rules | in progress | The metrics get dotted names, as the semantic conventions ask. This is a breaking change of the package, thus it is a new minor version before 1.0 (#259). |
+ | L5 | The dashboards and alerts read the new metric names | blocked by L4 | Each dashboard and each alert that reads an old metric name changes in the same step as the release of L4 (#261). |
+ | L6 | The option `reads` of `watchEventLoop()` | in progress | An option names the reads that the watch takes. A service that needs only the delay does not pay for the other reads (#260). |
+-| L7 | Safari on iOS is a gate of each pull request | blocked by the simulator | The simulator of the macOS runner cannot always open its WebDriver session. The job reports and does not gate. A weekly count of its failures shows when it can gate (#262). |
++| L7 | Safari on iOS is a gate of each pull request | blocked by the simulator | The simulator of the macOS runner cannot always open its WebDriver session. The job has its own workflow. Its failure shows on the pull request, but it does not stop a merge. A weekly count of its open sessions shows when it can gate (#262). |
+ | L8 | Safari on macOS is a gate of each pull request | done, 2026-12-12 | The Safari job stops a merge when a browser test fails (#242). |
+ | L9 | The versions come from Changesets | done, 2026-12-18 | A pull request adds a changeset, and a version pull request collects them (#250). |
+ | L10 | Each tsconfig extends a shared preset | done, 2026-12-22 | Each package extends a preset of `@mark1russell7/cue`. The local copy of the presets is gone, and no package turns off a strict option. |
+diff --git a/package.json b/package.json
+index a5ce061..eb3a51f 100644
+--- a/package.json
++++ b/package.json
+@@ -55,12 +55,6 @@
+   },
+   "conventions": {
+     "rules": {
+-      "job-fails": {
+-        "advisory": [
+-          "ci.yml#ios until 2027-01-11: the iOS simulator cannot open its WebDriver session; this job reports and does not gate. The job failed in 15 of 30 runs from 2026-12-04 to 2026-12-12. release.yml calls ci.yml, so with no continue-on-error each such failure stops a release."
+-        ],
+-        "reason": "The iOS simulator job reports, but it does not block a merge or a release. Each entry has its reason and its last day."
+-      },
+       "git-pin-on-npm": {
+         "allow": [
+           "@mark1russell7/otel-ts"
+diff --git a/packages/site/content/docs/testing/strategy.mdx b/packages/site/content/docs/testing/strategy.mdx
+index bc6c013..313a43f 100644
+--- a/packages/site/content/docs/testing/strategy.mdx
++++ b/packages/site/content/docs/testing/strategy.mdx
+@@ -154,10 +154,11 @@ The mutation report comes from the weekly mutation workflow, thus it is usually
+ 
+ | Workflow | When | What |
+ |---|---|---|
+-| `ci.yml` | Each push and each pull request | The build, the type check, the unit tests, the coverage, the browser tests in each engine, Safari on a macOS runner, Safari in the iOS Simulator, and the tests and the build of the site |
++| `ci.yml` | Each push and each pull request | The build, the type check, the unit tests, the coverage, the browser tests in each engine, Safari on a macOS runner, and the tests and the build of the site |
++| `ios.yml` | Each push to `main` and each pull request, or manually | The browser tests in Safari in the iOS Simulator of a macOS runner. A failure shows on the commit, but it does not stop a merge or a release |
+ | `e2e.yml` | Each week, or manually | The Grafana stack in Docker, and the E2E tests |
+ | `mutation.yml` | Each week, or manually | Stryker. A manual run uses the incremental file of its branch, or of `main`, from the cache. The weekly run tests all mutants again (`--force`). |
+-| `pages.yml` | Each push to `main`, or manually | The browser tests in each engine, Safari and Safari in the iOS Simulator, each on its own runner as in `ci.yml`. Then `pnpm results` with their reports and the mutation report of the newest completed `mutation.yml` run of `main`, and the build of this site. The shared Pages workflow of the template does this build, checks the pages in a browser and deploys them to GitHub Pages |
++| `pages.yml` | Each push to `main`, or manually | The browser tests in each engine, Safari and Safari in the iOS Simulator, each on its own runner as in `ci.yml` and `ios.yml`. Then `pnpm results` with their reports and the mutation report of the newest completed `mutation.yml` run of `main`, and the build of this site. The shared Pages workflow of the template does this build, checks the pages in a browser and deploys them to GitHub Pages |
+ 
+ ## Limits
+ 
