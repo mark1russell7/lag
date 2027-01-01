@@ -151,14 +151,14 @@ index 1f1272f..1bf184d 100644
  ## AI-assisted text
  
 diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
-index e3ed719..070a2c1 100644
+index dc5041b..070a2c1 100644
 --- a/docs/ROADMAP.md
 +++ b/docs/ROADMAP.md
 @@ -10,7 +10,7 @@ This file is the plan of the lag repository. The Status page of the site reads i
  | L4 | The metric names follow the OpenTelemetry naming rules | in progress | The metrics get dotted names, as the semantic conventions ask. This is a breaking change of the package, thus it is a new minor version before 1.0 (#259). |
  | L5 | The dashboards and alerts read the new metric names | blocked by L4 | Each dashboard and each alert that reads an old metric name changes in the same step as the release of L4 (#261). |
  | L6 | The option `reads` of `watchEventLoop()` | in progress | An option names the reads that the watch takes. A service that needs only the delay does not pay for the other reads (#260). |
--| L7 | Safari on iOS is a gate of each pull request | blocked by the simulator | The simulator of the macOS runner cannot always open its WebDriver session. The job reports and does not gate. A weekly count of its failures shows when it can gate (#262). |
+-| L7 | Safari on iOS is a gate of each pull request | blocked by the simulator | The simulator of the macOS runner cannot always open its WebDriver session. The job reports and does not gate. The patch `notes/ios-own-workflow.patch` moves it to its own workflow, where its failure shows. Apply the patch before 2027-01-11, and then remove its file. A weekly count of its open sessions shows when it can gate (#262). |
 +| L7 | Safari on iOS is a gate of each pull request | blocked by the simulator | The simulator of the macOS runner cannot always open its WebDriver session. The job has its own workflow. Its failure shows on the pull request, but it does not stop a merge. A weekly count of its open sessions shows when it can gate (#262). |
  | L8 | Safari on macOS is a gate of each pull request | done, 2026-12-12 | The Safari job stops a merge when a browser test fails (#242). |
  | L9 | The versions come from Changesets | done, 2026-12-18 | A pull request adds a changeset, and a version pull request collects them (#250). |
