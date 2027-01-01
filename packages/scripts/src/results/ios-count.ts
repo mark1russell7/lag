@@ -1,13 +1,51 @@
 /**
- * This module counts the failures of the iOS simulator job of CI. A failure of this job does not fail its workflow,
+ * This module counts the failures of the iOS simulator job. A failure of this job does not stop a merge or a release,
  * so a person needs one place that shows the failures. The count goes by test name. A wrong record is a lag value
  * that a frame off the screen recorded: the monitors must pause there, so that value did not happen.
  */
 
 import { OPEN_RESULT_PREFIX, sessionFault } from "./session-loss.js";
 
-/** The name of the job in the workflow CI. */
+/** The name of the job in its workflow. */
 export const IOS_JOB = "Browser tests (Safari on iOS, simulator)";
+
+/**
+ * The workflows that can hold the job. The count reads the runs of each of them, so a move of the job from one
+ * to the other loses no try. A test compares this list with the files of `.github/workflows`.
+ */
+export const IOS_WORKFLOWS = ["ios.yml", "ci.yml"] as const;
+
+/** One run of a workflow. */
+export type WorkflowRun = { readonly id : number; readonly run_attempt : number };
+
+/** The part of a reply of GitHub that the count reads. */
+export type GitHubReply = Pick<Response, "ok" | "status" | "json">;
+
+const RUNS_PER_PAGE = 100;
+const MAX_PAGES = 5;
+
+/**
+ * This function lists the runs of `IOS_WORKFLOWS` from a day. GitHub gives 404 for a workflow that is not yet on the
+ * main branch, and the function skips it. It gives an error for each other failure, and when GitHub knows none of the workflows.
+ */
+export async function listIosRuns(get : (path : string) => Promise<GitHubReply>, since : string) : Promise<WorkflowRun[]> {
+    const runs : WorkflowRun[] = [];
+    let known = 0;
+    for (const workflow of IOS_WORKFLOWS) {
+        for (let page = 1; page <= MAX_PAGES; page++) {
+            const path = `actions/workflows/${workflow}/runs?created=%3E%3D${since}&per_page=${RUNS_PER_PAGE}&page=${page}`;
+            const reply = await get(path);
+            if (reply.status === 404 && page === 1) break;
+            if (!reply.ok) throw new Error(`GitHub gave ${reply.status} for ${path}.`);
+            if (page === 1) known++;
+            const { workflow_runs : found } = (await reply.json()) as { workflow_runs : WorkflowRun[] };
+            runs.push(...found);
+            if (found.length < RUNS_PER_PAGE) break;
+        }
+    }
+    if (known === 0) throw new Error(`GitHub knows none of the workflows ${IOS_WORKFLOWS.join(", ")}.`);
+    return runs;
+}
 
 /** A frame gap of this duration or more, off the screen, is a wrong record. The test of the frame has the same limit. */
 export const WRONG_FRAME_GAP_MS = 1_000;
@@ -58,6 +96,8 @@ export type IosCount = {
     readonly retriedAttempts : number;
     /** The tries in which no session opened in the last run: the tests did not operate. */
     readonly notOpenedAttempts : number;
+    /** The tries in which a WebDriver session opened, also after a new run. */
+    readonly openedAttempts : number;
     /** The tries with no log to read. The count does not hold them. */
     readonly unread : number;
 };
@@ -108,6 +148,7 @@ export function countIosAttempts(attempts : readonly IosAttempt[], unread = 0) :
         wrong : attempts.flatMap(attempt => attempt.offScreen.filter(isWrongRecord).map(read => ({ ...read, url : attempt.url }))),
         retriedAttempts : attempts.filter(attempt => (attempt.session?.runs ?? 1) > 1).length,
         notOpenedAttempts : attempts.filter(attempt => attempt.session?.opened === false).length,
+        openedAttempts : attempts.filter(attempt => attempt.session?.opened === true).length,
         unread,
     };
 }
@@ -126,6 +167,8 @@ export function renderIosCount(count : IosCount, days : number) : string {
         `The job \`${IOS_JOB}\` had ${count.attempts} finished attempts in the last ${days} days. ${count.failedAttempts} failed. ${count.unread} logs were not read.`,
         "",
     ];
+    const sessions = count.openedAttempts + count.notOpenedAttempts;
+    if (sessions > 0) lines.push(`Open rate: a WebDriver session opened in ${count.openedAttempts} of ${sessions} attempts (${Math.floor((100 * count.openedAttempts) / sessions)} percent), with the new runs.`, "");
     lines.push(`Session: ${count.retriedAttempts} attempts needed more than one run of the tests, and in ${count.notOpenedAttempts} no WebDriver session opened. ${count.attempts - count.retriedAttempts} of ${count.attempts} attempts operated at the first run.`, "");
     if (count.byTest.length > 0) {
         lines.push("| Test | Attempts |", "| --- | ---: |");

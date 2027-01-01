@@ -3,11 +3,9 @@
  * the workflow run. When the count holds a failure or a wrong record, the script opens one issue, so a person reads it.
  */
 import { appendFileSync } from "node:fs";
-import { countIosAttempts, IOS_JOB, needsIssue, readIosLog, renderIosCount, type IosAttempt } from "./ios-count.js";
+import { countIosAttempts, IOS_JOB, listIosRuns, needsIssue, readIosLog, renderIosCount, type IosAttempt } from "./ios-count.js";
 
 const DAYS = 7;
-const CI_WORKFLOW = "ci.yml";
-const MAX_PAGES = 5;
 
 const token = process.env["GITHUB_TOKEN"];
 const repo = process.env["GITHUB_REPOSITORY"];
@@ -23,16 +21,10 @@ const json = async <T>(path : string) : Promise<T> => {
     return (await response.json()) as T;
 };
 
-type Run = { id : number; run_attempt : number };
 type Job = { id : number; name : string; conclusion : string | null; html_url : string };
 
 const since = new Date(Date.now() - DAYS * 86_400_000).toISOString().slice(0, 10);
-const runs : Run[] = [];
-for (let page = 1; page <= MAX_PAGES; page++) {
-    const { workflow_runs : found } = await json<{ workflow_runs : Run[] }>(`actions/workflows/${CI_WORKFLOW}/runs?created=%3E%3D${since}&per_page=100&page=${page}`);
-    runs.push(...found);
-    if (found.length < 100) break;
-}
+const runs = await listIosRuns(api, since);
 
 const attempts : IosAttempt[] = [];
 let unread = 0;
