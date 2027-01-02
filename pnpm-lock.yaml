@@ -27,8 +27,8 @@ importers:
         specifier: ^0.74.20
         version: 0.74.20(ad7ad0be2391d44bd5085cc4f809c390)
       '@mark1russell7/cue':
-        specifier: ^9.0.0
-        version: 9.0.0
+        specifier: ^10.0.0
+        version: 10.0.0
       '@mark1russell7/ste-lint':
         specifier: ^0.14.0
         version: 0.14.0
@@ -294,8 +294,8 @@ importers:
         version: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@mark1russell7/text':
-        specifier: ^0.2.0
-        version: 0.2.1
+        specifier: ^0.3.0
+        version: 0.3.0
       '@mdx-js/mdx':
         specifier: ^3.1.1
         version: 3.1.1
@@ -1168,8 +1168,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/cue@9.0.0':
-    resolution: {integrity: sha512-9Bqys10J2t6fTEfjmcry8jdlQXQJfDTjLA1MqferLTo/4m7gb/od9GV05cIezusZ8jNBapo7BE3eEVZx0Mp/iA==}
+  '@mark1russell7/cue@10.0.0':
+    resolution: {integrity: sha512-MeCDMvSy0OHz2+bhZGCXkAt4vN6RvnT+sC27fPT720JSEksF5nYl9GaU1bERF0TIz5qBbqPXLbRZ6GSHWdPdHA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1510,12 +1510,8 @@ packages:
     resolution: {integrity: sha512-IwKQHx9U+k5AbEzZ8q4CxImQCuYXSFhvzMOSgy5UGYrZRIBO9RES7SYrXDrKqQFtMl5qD2QbibffevUPsrUW+A==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/text@0.2.0':
-    resolution: {integrity: sha512-RwATyhH9VchY4BdPh46isz+Zi7ebZwF89JcvKnZ+Cr4ie/FAPZSpfZu50ziHxtnLCzAxgNddit0CuYDPZs5TEQ==}
-    engines: {node: '>=22.12'}
-
-  '@mark1russell7/text@0.2.1':
-    resolution: {integrity: sha512-ct6MZyZMu8jAWH3JRGx63sjQpZUOKxOOSA89kZKAuyslBkJfV1/PUQ9GwoLfd578hJTAVNXuIMpdli1kuIdGkg==}
+  '@mark1russell7/text@0.3.0':
+    resolution: {integrity: sha512-2OHF4nxqeMi5g7t0b32HiIdpwrJcmxlXaLybXMbwLFf+8Ll56UA4Zq/jWl8qWZsL56Oade/VaPPdGuDyQQ7e8A==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/vex-domains@0.25.0':
@@ -5570,9 +5566,9 @@ snapshots:
       - pg
       - ws
 
-  '@mark1russell7/cue@9.0.0':
+  '@mark1russell7/cue@10.0.0':
     dependencies:
-      '@mark1russell7/text': 0.2.0
+      '@mark1russell7/text': 0.3.0
 
   '@mark1russell7/files@0.0.13': {}
 
@@ -5736,9 +5732,7 @@ snapshots:
 
   '@mark1russell7/text@0.0.6': {}
 
-  '@mark1russell7/text@0.2.0': {}
-
-  '@mark1russell7/text@0.2.1': {}
+  '@mark1russell7/text@0.3.0': {}
 
   '@mark1russell7/vex-domains@0.25.0(@grafana/faro-web-sdk@2.18.0)(@mark1russell7/lag@packages+lag)(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(async-browser-context@0.3.3(@opentelemetry/api@1.10.0)(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(page-lifecycle-tracker@0.1.5)(zod@4.6.7)':
     dependencies:
