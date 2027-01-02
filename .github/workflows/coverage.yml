@@ -25,19 +25,19 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - run: pnpm build
       # The browser tests of the site use Chromium
-      - uses: mark1russell7/template/.github/actions/setup-playwright@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/setup-playwright@7a8e9470b1db32c76773fb594dd023c3927456cf # main
         with:
           browsers: chromium
           command: pnpm exec playwright
           working-directory: packages/site
-      - uses: mark1russell7/template/.github/actions/coverage@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/coverage@7a8e9470b1db32c76773fb594dd023c3927456cf # main
         with:
           strict: "false"
